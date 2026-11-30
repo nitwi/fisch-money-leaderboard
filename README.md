@@ -16,6 +16,10 @@ For a later **single-player profile photo**, use `python tools/import_profile_up
 
 The site is deployed to GitHub Pages from `site/` via `.github/workflows/pages.yml`. No ShockieWockie dashboard or Worker resources are used. The public URL is `https://nitwi.github.io/fisch-money-leaderboard/`.
 
+## Standout severity (reviewed November 30, 2026)
+
+High now begins at **≥12B C$** of verified net held-balance increase (previously ≥20B), while Notable remains ≥8B and Extreme remains ≥25B. Rank-climb and repeat-pattern overrides are unchanged. The change is supported by the 50-point dataset: 16 of 2,418 measured same-account intervals had ≥12B gains, 8 had ≥20B, and 5 had ≥25B. A fixed threshold is applied to all history. Saturday gains keep their own settlement context and are not hourly earning rates. See [the threshold review](data/standout_threshold_review_2026-11-30.md) for methodology and the exact rule hierarchy.
+
 ## Moderator graph exclusions
 
 The November 25 capture retains `Holladayyyyyyy` at board rank 3 while omitting the username from graph traces at the ledger owner's request. The owner identified the account as a trial moderator. Its exact Roblox numeric ID has not been independently resolved; no judgment is inferred from its balance.

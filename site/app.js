@@ -271,6 +271,7 @@ function renderMovement() {
     const known=delta!==null;
     const tentative=!confirmed(row)||(old&&!confirmed(old));
     const large=known && !tentative && delta>=BigInt(state.data.threshold);
+    const gainTierBadge=large?(delta>=25_000_000_000n?"EXTREME +25B":delta>=12_000_000_000n?"HIGH +12B":"NOTABLE +8B"):null;
     const entry=!old?floorEntry(cp,row,previous):null;
     const entryLabel=previous?.complete&&confirmed(row)?memberHistory(row.key).some(reading=>new Date(reading.at)<new Date(row.at))?"RETURNED TO TOP 50":"FIRST SEEN IN TOP 50":"PREVIOUS UNKNOWN";
     const previousText=old?exact(old.balance):entry?`prior #50 floor ${exact(boardAmount(entry.floor))} (upper bound; player's previous amount unknown)`:"previous amount unknown";
@@ -279,12 +280,19 @@ function renderMovement() {
     const quality="Photo checked";
     const update=state.profileUpdates.get(row.profile_update);
     const profileNote=update?`<p class="profile-update-inline">Player profile at ${safe(labelDate(update.at,{second:"2-digit"}))}: ${signed(BigInt(update.balance)-BigInt(update.source_balance))} observed net C$ since the #${update.source_rank} board photo at ${safe(labelDate(update.source_at,{second:"2-digit"}))} (${elapsedLabel(hours(update.source_at,update.at))}, no multiplier ${rateText(timeRate(BigInt(update.balance)-BigInt(update.source_balance),hours(update.source_at,update.at)))}). Rank and neighboring gaps remain from the board photo; no later rank was photographed.</p>`:"";
-    return `<button class="movement-item ${state.selected===row.key?"selected":""}" data-player="${safe(row.key)}" type="button"><div class="top"><strong>${avatar(player(row.key))}${safe(row.username)}</strong><span>${rank} ${positionChange}</span></div><p>${safe(previousText)} → <strong title="${safe(exact(row.balance))}">${tentative?"≈":""}${compact(row.balance)}</strong> · <span class="${known?(delta<0n?"negative":"positive"):entry?"positive":"muted"}">${safe(deltaText)}</span></p>${rateLine?`<p class="rate-compare">${rateLine}</p>`:""}${profileNote}<p class="gaps">${nearbyLabel("↑",currentGap.ahead,oldGap.ahead)}<br>${nearbyLabel("↓",currentGap.behind,oldGap.behind)}</p><div class="badges"><span class="badge ${tentative?"gold":""}">${quality}${tentative?" · check proof":""}</span>${weekendSettlement(cp)?'<span class="badge gold">WEEKEND SETTLEMENT BASELINE</span>':""}${entry?'<span class="badge gold">MAJOR TOP-50 ENTRY · FLOOR-BOUND ≥8B</span>':""}${update?'<span class="badge gold">LATER PROFILE BALANCE</span>':""}${large?'<span class="badge gold">NOTABLE +8B</span>':""}${old?"":`<span class="badge">${entryLabel}</span>`}${cp.precision.includes("approximate")||previous?.precision?.includes("approximate")?'<span class="badge gold">TIME APPROX.</span>':""}</div></button>`;
+    return `<button class="movement-item ${state.selected===row.key?"selected":""}" data-player="${safe(row.key)}" type="button"><div class="top"><strong>${avatar(player(row.key))}${safe(row.username)}</strong><span>${rank} ${positionChange}</span></div><p>${safe(previousText)} → <strong title="${safe(exact(row.balance))}">${tentative?"≈":""}${compact(row.balance)}</strong> · <span class="${known?(delta<0n?"negative":"positive"):entry?"positive":"muted"}">${safe(deltaText)}</span></p>${rateLine?`<p class="rate-compare">${rateLine}</p>`:""}${profileNote}<p class="gaps">${nearbyLabel("↑",currentGap.ahead,oldGap.ahead)}<br>${nearbyLabel("↓",currentGap.behind,oldGap.behind)}</p><div class="badges"><span class="badge ${tentative?"gold":""}">${quality}${tentative?" · check proof":""}</span>${weekendSettlement(cp)?'<span class="badge gold">WEEKEND SETTLEMENT BASELINE</span>':""}${entry?'<span class="badge gold">MAJOR TOP-50 ENTRY · FLOOR-BOUND ≥8B</span>':""}${update?'<span class="badge gold">LATER PROFILE BALANCE</span>':""}${gainTierBadge?`<span class="badge gold">${gainTierBadge}</span>`:""}${old?"":`<span class="badge">${entryLabel}</span>`}${cp.precision.includes("approximate")||previous?.precision?.includes("approximate")?'<span class="badge gold">TIME APPROX.</span>':""}</div></button>`;
   }).join("");
   const prior=previous?.complete && cp.complete && state.view!=="gains" ? (state.byCapture.get(previous.id)||[]).filter(row=>!point(cp,row.key)) : [];
   const departures=prior.map(row=>`<button class="movement-item" type="button" data-player="${safe(row.key)}"><div class="top"><strong>${avatar(player(row.key))}${safe(row.username)}</strong><span>#${row.rank} → outside Top 50</span></div><p>Last observed ${compact(row.balance)}. Current amount unknown; last captured floor ${compact(atRank(cp,50)?.balance||null)}.</p><div class="badges"><span class="badge gold">LEFT PICTURED TOP 50</span></div></button>`).join("");
   $("movement-list").innerHTML=markup+departures||`<p class="profile-empty">${cp.visible?"No pictured rows match this filter.":"No readable screenshot rows for this capture yet. Open its original proof images below."}</p>`;
   $("movement-list").querySelectorAll("[data-player]").forEach((el)=>el.addEventListener("click",()=>setSelected(el.dataset.player)));
+}
+// Classify observed net held-balance movements, not confirmed sales.
+// High was calibrated against the 50-day photo-verified ledger on 2026-11-30.
+function classifyStandoutMovement(item) {
+  if (item.repeatWith || item.change.delta >= 25_000_000_000n) return "extreme";
+  if (item.change.delta >= 12_000_000_000n || item.climb >= 10 || (item.bigGain && item.climb >= 5)) return "high";
+  return "notable";
 }
 function standoutRows() {
   const cps=state.data.checkpoints, threshold=BigInt(state.data.threshold), flags=[], recentLarge=new Map();
@@ -321,8 +329,7 @@ function standoutRows() {
   }
   for(const item of flags){
     if(item.kind==="appearance")continue;
-    if(item.repeatWith||item.change.delta>=25_000_000_000n)item.severity="extreme";
-    else if(item.change.delta>=20_000_000_000n||item.climb>=10||(item.bigGain&&item.climb>=5))item.severity="high";
+    item.severity=classifyStandoutMovement(item);
   }
   return flags.sort((a,b)=>b.index-a.index || (a.kind!==b.kind?(a.kind==="appearance"?-1:1):a.kind==="appearance"?a.row.rank-b.row.rank:a.change.delta===b.change.delta?b.climb-a.climb:a.change.delta>b.change.delta?-1:1));
 }
