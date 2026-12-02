@@ -22,6 +22,7 @@ jobs:
       - name: Validate screenshot proof, generated ledger, and calculations
         run: |
           python tools/promote_photo_review.py
+          python tools/resolve_roblox.py
           python tools/build.py --no-copy
           python tools/build_network_ranks.py
           python -m unittest discover -s tests
@@ -36,10 +37,10 @@ jobs:
           node --test tests/test_networker.cjs tests/test_networker_focus.cjs tests/test_username_patterns.cjs tests/test_network_graph.cjs tests/network-graph-evidence.test.cjs
       - name: Commit photo-verified generated artifacts if refreshed
         run: |
-          if ! git diff --quiet -- data/photo_verified.csv site/data.json; then
+          if ! git diff --quiet -- data/photo_verified.csv data/roblox.json site/data.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add data/photo_verified.csv site/data.json
+            git add data/photo_verified.csv data/roblox.json site/data.json
             git commit -m "Update photo-verified ledger data"
             git push origin HEAD:main
           fi
