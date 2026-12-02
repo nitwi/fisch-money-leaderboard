@@ -21,7 +21,7 @@ REVIEWED = (ROOT / "data/reviewed.csv", ROOT / "data/photo_verified.csv")
 OUTPUT = ROOT / "data/roblox.json"
 USERS_URL = "https://users.roblox.com/v1/usernames/users"
 THUMBS_URL = "https://thumbnails.roblox.com/v1/users/avatar-headshot"
-USERNAME = re.compile(r"[A-Za-z0-9_]{3,20}\\Z")
+USERNAME = re.compile(r"[A-Za-z0-9_]{3,20}\Z")
 
 
 def chunks(items, size=50):
@@ -99,7 +99,7 @@ def completed_headshots(response, requested_ids):
         url = item.get("imageUrl")
         if (item["targetId"] in requested_ids and item.get("state") == "Completed"
                 and isinstance(url, str) and re.fullmatch(
-                    r"https://[A-Za-z0-9.-]+\\.(?:rbxcdn\\.com|roblox\\.com)/[^\\s]+", url)):
+                    r"https://[A-Za-z0-9.-]+\.(?:rbxcdn\.com|roblox\.com)/[^\s]+", url)):
             images[item["targetId"]] = url
     return images
 
@@ -148,7 +148,7 @@ def main():
     known = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
     identities, added, unresolved = resolve(known, names)
     if identities != known:
-        OUTPUT.write_text(json.dumps(identities, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        OUTPUT.write_text(json.dumps(identities, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Roblox profile resolution: {len(added)} newly verified, {len(unresolved)} unresolved of {len(names)} exact usernames.")
     for name in added:
         item = identities[name]
