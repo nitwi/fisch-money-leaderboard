@@ -473,8 +473,14 @@ test('published avatar observations reproduce independently audited all-history 
   if (newcomer && checkpoint === '2026-11-26_0010') {
     assert.equal(newcomer.latest_rank, null, 'newcomer rank belongs to the ledger overlay, not this historical snapshot');
     assert.equal(network.reviewAvatar(newcomer.avatar).status, 'unknown');
-    assert.equal(newcomer.friends.status, 'partial');
-    assert.equal(newcomer.friends.items.length, 8);
+    assert.equal(newcomer.friends.status, 'complete');
+    assert.equal(new Set(newcomer.friends.items.map(item => item.id)).size, 11);
+    assert.ok(newcomer.friend_evidence.website_observation_ids.includes('web_47544e9617d3b15f2026e9f92bc14c52'), 'preserve the earlier partial Friends observation');
+    for (const relation of ['followers', 'following']) {
+      assert.equal(newcomer[relation].status, 'complete');
+      assert.equal(newcomer[relation].method, 'roblox_website');
+      assert.equal(newcomer[relation].items.length, 0);
+    }
   }
   const archivedCohort = checkpoint === '2026-11-26_0010'
     ? snapshot.accounts.filter(item => item !== newcomer) : snapshot.accounts;
