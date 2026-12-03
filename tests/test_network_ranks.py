@@ -55,6 +55,24 @@ class NetworkRankTests(unittest.TestCase):
         self.assertEqual(result["resolved_ranked_accounts"],49)
         self.assertFalse(any(entry["rank"]==50 for entry in result["entries"]))
 
+    def test_verified_census_supplies_only_missing_identity_not_rank(self):
+        source = self.fixture()
+        row = source["observations"][-1]
+        row.update(key="name:user50", username="User50")
+        source["players"] = source["players"][:-1]
+        plan = {"method": "roblox_website", "targets": [
+            {"id": "50", "username": "User50", "ledger": True, "latest_rank": 9,
+             "profile_url": "https://www.roblox.com/users/50/profile"}
+        ]}
+        entry = current_rank_overlay(source, plan)["entries"][-1]
+        self.assertEqual((entry["rank"], entry["id"], entry["username"]), (50, "50", "User50"))
+        plan["targets"].append(dict(plan["targets"][0], id="80",
+                                    profile_url="https://www.roblox.com/users/80/profile"))
+        self.assertEqual(current_rank_overlay(source, plan)["resolved_ranked_accounts"], 49)
+        plan["targets"].pop()
+        row["username"] = "OtherName"
+        self.assertEqual(current_rank_overlay(source, plan)["resolved_ranked_accounts"], 49)
+
     def test_duplicate_ids_are_rejected(self):
         source=self.fixture()
         latest=[row for row in source["observations"] if row["checkpoint"]=="latest"]
