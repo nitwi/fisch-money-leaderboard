@@ -482,8 +482,15 @@ test('published avatar observations reproduce independently audited all-history 
       assert.equal(newcomer[relation].items.length, 0);
     }
   }
+  const postCheckpointIds = new Set(['11863369122', '4988814182']);
   const archivedCohort = checkpoint === '2026-11-26_0010'
-    ? snapshot.accounts.filter(item => item !== newcomer) : snapshot.accounts;
+    ? snapshot.accounts.filter(item => !postCheckpointIds.has(item.id)) : snapshot.accounts;
+  const batman = snapshot.accounts.find(item => item.id === '4988814182');
+  if (batman && checkpoint === '2026-11-26_0010') {
+    assert.equal(batman.latest_rank, null, 'newcomer rank belongs to the live ledger overlay');
+    assert.ok(batman.friends.items.some(item => item.id === '1529100107'),
+      'keep the observed Renvuz friendship available to the published graph');
+  }
   assert.deepEqual(summarize(archivedCohort), expected.all);
   const latest = snapshot.accounts.filter(item => item.ledger && item.latest_rank >= 1 && item.latest_rank <= 50);
   assert.deepEqual(summarize(latest), expected.latest);
