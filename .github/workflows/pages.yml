@@ -55,6 +55,8 @@ jobs:
       - name: Merge saved website profile usernames into Networker
         run: |
           python tools/build_network_usernames.py --profiles-only --inherit-published
+      - name: Refresh names and headshots for saved Networker accounts and connected nodes
+        run: python tools/build_network_profiles.py --inherit-published
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

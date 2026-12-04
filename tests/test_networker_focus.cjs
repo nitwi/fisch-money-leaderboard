@@ -84,6 +84,64 @@ test('exact verified username overlay fills ID-only external accounts without re
   assert.equal(focus.resolveAccount(network,'VerifiedUser2',core).id,'2');
 });
 
+
+test('daily profile overlay updates saved and external graph nodes without touching relationship evidence',()=>{
+  const cached=person('11',{username:'OldHandle',display_name:'Old Label',avatar_thumbnail:'https://tr.rbxcdn.com/old-full.png',
+    headshot:'https://tr.rbxcdn.com/old-head.png',friends:{status:'partial',items:[{id:'12',username:'OldFriend'}]}});
+  const external=person('12',{username:'OldFriend',ledger:false});
+  const accounts=[cached];
+  const net=core.socialNetwork(accounts,[external]);
+  const relation=JSON.stringify(cached.friends);
+  const overlay={schema_version:1,source:'roblox_public_profile_refresh',generated_at:CHECKED,users:{
+    '11':{id:'11',username:'NewHandle',display_name:'New Label',aliases:['OldHandle'],
+      headshot:'https://tr.rbxcdn.com/new-head.png',profile_refreshed_at:CHECKED,headshot_refreshed_at:CHECKED},
+    '12':{id:'12',username:'CurrentFriend',display_name:'Friend Display',
+      headshot:'https://tr.rbxcdn.com/friend-head.png',profile_refreshed_at:CHECKED}
+  }};
+  assert.equal(focus.applyDailyProfiles(accounts,net,overlay,core),2);
+  assert.equal(accounts[0].username,'NewHandle');
+  assert.equal(net.nodes.get('11').username,'NewHandle');
+  assert.equal(net.nodes.get('11').profile_headshot,'https://tr.rbxcdn.com/new-head.png');
+  assert.equal(net.nodes.get('12').username,'CurrentFriend');
+  assert.deepEqual(focus.matchingPeople(net,'OldHandle',20).map(x=>x.id),['11']);
+  assert.deepEqual(focus.matchingPeople(net,'CurrentFriend',20).map(x=>x.id),['12']);
+  assert.equal(JSON.stringify(cached.friends),relation);
+  assert.equal(net.edges.length,1);
+});
+
+test('daily profile records must match exact Roblox IDs and trusted thumbnail domains',()=>{
+  const cached=person('11',{username:'Saved'});
+  const accounts=[cached], net=core.socialNetwork(accounts);
+  const payload={schema_version:1,source:'roblox_public_profile_refresh',users:{
+    '11':{id:'12',username:'Impostor',headshot:'https://tr.rbxcdn.com/impostor.png'},
+    '12':{id:'12',username:'NotInNetwork'},
+    '0011':{id:'0011',username:'LeadingZero'},
+  }};
+  assert.equal(focus.applyDailyProfiles(accounts,net,payload,core),0);
+  assert.equal(cached.username,'Saved');
+  payload.users['11']={id:'11',username:'RealUpdated',headshot:'https://tr.rbxcdn.com.evil.example/bad.png'};
+  assert.equal(focus.applyDailyProfiles(accounts,net,payload,core),1);
+  assert.equal(cached.username,'RealUpdated');
+  assert.equal(cached.profile_headshot,undefined);
+  assert.equal(focus.applyDailyProfiles(accounts,net,{...payload,source:'forged'},core),null);
+});
+
+test('current Networker daily names and headshots display over older full-avatar snapshot',async()=>{
+  const saved=person('11',{username:'CachedUser',latest_rank:1,
+    avatar_thumbnail:'https://tr.rbxcdn.com/cached-full.png',headshot:'https://tr.rbxcdn.com/cached-head.png'});
+  const overlay={schema_version:1,source:'roblox_public_profile_refresh',generated_at:CHECKED,
+    refresh_incomplete:false,users:{'11':{id:'11',username:'CurrentUser',
+      display_name:'Display Updated',headshot:'https://tr.rbxcdn.com/current-head.png',
+      profile_refreshed_at:CHECKED,headshot_refreshed_at:CHECKED}}};
+  const {elements,calls}=await renderSnapshot([saved],{},null,overlay);
+  assert.equal(elements.get('networker-app').hidden,false);
+  assert.match(elements.get('nwf-account-grid').textContent,/@CurrentUser/);
+  const card=elements.get('nwf-account-grid').children[0];
+  assert.equal(card.children[0].src,'https://tr.rbxcdn.com/current-head.png');
+  assert.equal(calls[0].network.nodes.get('11').username,'CurrentUser');
+  assert.match(elements.get('cache-coverage').textContent,/profile refresh/);
+});
+
 test('website profile observations label graph nodes by exact ID only', () => {
   const net=core.socialNetwork([person('1',{username:'Root'})],[
     {id:'2',username:'',ledger:false},{id:'3',username:'',ledger:false}]);
@@ -150,7 +208,7 @@ class Element {
   scrollIntoView(){}
   replaceWith(){}
 }
-async function renderSnapshot(accounts, extra={}, rankOverlay=null) {
+async function renderSnapshot(accounts, extra={}, rankOverlay=null, profileOverlay=null) {
   const elements=new Map();
   const document={
     getElementById(id){if(!elements.has(id))elements.set(id,new Element());return elements.get(id)},
@@ -167,6 +225,7 @@ async function renderSnapshot(accounts, extra={}, rankOverlay=null) {
     history:{replaceState(_s,_unused,url){location.href=String(url);location.search=new URL(url).search}},
     fetch:async(url)=>url==='network-ranks.json' ?
       ({ok:rankOverlay !== null,json:async()=>rankOverlay}) :
+      url==='network-profiles.json' ? ({ok:profileOverlay !== null,json:async()=>profileOverlay}) :
       ({ok:true,json:async()=>({schema_version:1,generated_at:CHECKED,
       accounts,network_nodes:[],historical_friend_edges:[],...extra})})};
   focus.start(browser);

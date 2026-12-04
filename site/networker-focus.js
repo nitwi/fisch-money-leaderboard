@@ -46,6 +46,53 @@
     }
     return changed;
   }
+
+  // Daily profile metadata is deliberately separate from social-list, avatar-
+  // equipment, and historical leaderboard evidence. Never merge by name.
+  function applyDailyProfiles(accounts, network, overlay, core) {
+    if (!Array.isArray(accounts) || !network?.nodes || overlay?.schema_version !== 1 ||
+        overlay?.source !== "roblox_public_profile_refresh" ||
+        !overlay.users || typeof overlay.users !== "object" || Array.isArray(overlay.users)) return null;
+    const accountIds = new Map(accounts.map(person => [core.normalizeId(person?.id), person]));
+    let refreshed = 0;
+    for (const [key, record] of Object.entries(overlay.users)) {
+      const id = core.normalizeId(key);
+      if (id !== key || !record || typeof record !== "object" ||
+          core.normalizeId(record.id) !== id || String(record.id) !== id) continue;
+      const person = network.nodes.get(id), cached = accountIds.get(id);
+      if (!person && !cached) continue;
+      const username = typeof record.username === "string" && /^[A-Za-z0-9_]{1,20}$/.test(record.username) ? record.username : null;
+      const display = typeof record.display_name === "string" && record.display_name.length > 0 &&
+        record.display_name.length <= 80 ? record.display_name : null;
+      const picture = core.thumbnailUrl(record.headshot);
+      if (!username && !display && !picture) continue;
+      const aliasList = Array.isArray(record.aliases) ?
+        record.aliases.filter(value => typeof value === "string" && /^[A-Za-z0-9_]{1,20}$/.test(value)).slice(0, 60) : [];
+      const profileDate = Date.parse(record.profile_refreshed_at || "");
+      const pictureDate = Date.parse(record.headshot_refreshed_at || "");
+      for (const target of [cached, person]) {
+        if (!target) continue;
+        if (username) {
+          target.aliases = [...new Set([...(target.aliases || []), target.username, ...aliasList]
+            .filter(value => typeof value === "string" && /^[A-Za-z0-9_]{1,20}$/.test(value)))];
+          target.username = username;
+          if (Number.isFinite(profileDate)) {
+            target.username_observed_at = record.profile_refreshed_at;
+            target.username_source_url = "https://users.roblox.com/v1/users";
+          }
+        }
+        if (display) target.display_name = display;
+        if (picture) {
+          target.profile_headshot = picture;
+          target.headshot = picture;
+          if (Number.isFinite(pictureDate)) target.headshot_refreshed_at = record.headshot_refreshed_at;
+        }
+      }
+      refreshed++;
+    }
+    return refreshed;
+  }
+
   // The leaderboard and social-census snapshots are updated separately.
   // Reconcile ranks by exact stable Roblox IDs from a small, photo-verified
   // overlay emitted alongside each site publication. Never infer identities,
@@ -182,7 +229,8 @@
       return el;
     }
     function imageFor(person) {
-      const src = core.thumbnailUrl(person && person.avatar_thumbnail) || core.thumbnailUrl(person && person.headshot);
+      const src = core.thumbnailUrl(person && person.profile_headshot) ||
+        core.thumbnailUrl(person && person.avatar_thumbnail) || core.thumbnailUrl(person && person.headshot);
       if (!src) return node("span", "nwf-avatar-empty", "◉");
       const image = node("img", "nwf-avatar");
       image.src = src;
@@ -402,6 +450,15 @@
           const namesResponse = await global.fetch("network-usernames.json", {cache: "no-cache"});
           if (namesResponse.ok) applyVerifiedUsernames(state.network, await namesResponse.json(), core);
         } catch { /* Preserve historical data when lookup is unavailable. */ }
+        let currentProfiles = null;
+        try {
+          const profilesResponse = await global.fetch("network-profiles.json", {cache: "no-cache"});
+          if (profilesResponse.ok) {
+            const profiles = await profilesResponse.json();
+            if (applyDailyProfiles(state.accounts, state.network, profiles, core) !== null)
+              currentProfiles = profiles;
+          }
+        } catch { /* Keep saved identities and images on an incomplete publication. */ }
         const params = new URLSearchParams(global.location.search);
         const requested = core.normalizeId(params.get("target"));
         const preferred = state.network.nodes.has("1316700350") ? "1316700350" :
@@ -416,7 +473,10 @@
         const rankCheckpoint = currentRanks?.checkpoint || data.ledger_latest_checkpoint;
         get("cache-coverage").textContent = state.accounts.length + " saved network accounts · leaderboard ranks as of " +
           (rankCheckpoint?.day_key || "last saved network snapshot") +
-          (currentRanks ? " (photo-verified)" : " (cached)");
+          (currentRanks ? " (photo-verified)" : " (cached)") +
+          (currentProfiles && Number.isFinite(Date.parse(currentProfiles.generated_at)) ?
+            " · profile refresh " + new Date(currentProfiles.generated_at).toLocaleDateString() +
+              (currentProfiles.refresh_incomplete ? " (partial)" : " (complete)") : " · profiles from saved snapshot");
         get("networker-app").hidden = false;
         setStatus("");
         if (params.has("target") && !state.rootId) setStatus("Requested ID is not present in the saved network. Choose another root.", true);
@@ -448,5 +508,5 @@
     }
     init();
   }
-  return Object.freeze({label, applyVerifiedUsernames, applyLeaderboardRanks, matchingPeople, resolveAccount, insights, start});
+  return Object.freeze({label, applyVerifiedUsernames, applyDailyProfiles, applyLeaderboardRanks, matchingPeople, resolveAccount, insights, start});
 });
