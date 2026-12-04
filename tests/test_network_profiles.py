@@ -80,6 +80,24 @@ class NetworkProfilesTests(unittest.TestCase):
         self.assertEqual(person["headshot_refreshed_at"], "2026-12-03T09:17:00Z")
         self.assertTrue(out["refresh_incomplete"])
 
+
+    def test_tracked_network_accounts_come_before_external_nodes_under_rate_limits(self):
+        # The reference ID is much larger than external IDs; sorting numerically
+        # would otherwise starve its daily refresh after a burst rate limit.
+        snap = {"accounts": [node(9999999, "Reference")],
+                "network_nodes": [node(1000 + i, "") for i in range(250)]}
+        calls = []
+        def lookup(url, body=None):
+            if url == PROFILES_URL:
+                calls.append(body["userIds"])
+                raise urllib.error.HTTPError(url, 429, "Too Many Requests",
+                                             {"Retry-After": "2"}, None)
+            return {"data": []}
+        result = collect(snap, {"players": []}, lookup=lookup, pause=lambda _: None, now=STAMP)
+        self.assertIn(9999999, calls[0])
+        self.assertIn("Reference", result["users"]["9999999"]["aliases"])
+        self.assertTrue(result["refresh_incomplete"])
+
     def test_untrusted_previous_record_or_wrong_ids_do_not_override_identity(self):
         self.assertEqual(valid_previous({"schema_version": 1, "source": "wrong", "users": {"8": {"id": "8"}}}), {})
         previous = {"schema_version": 1, "source": "roblox_public_profile_refresh",

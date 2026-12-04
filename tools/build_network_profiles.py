@@ -185,18 +185,52 @@ def collect(snapshot, ledger, *, previous=None, observed_names=None,
             if isinstance(player.get(field), str) and player[field].endswith("Z"):
                 entry[field] = player[field]
 
-    extras = [key for key in ids if key not in ledger_ids]
+    # Networker source accounts come first so the daily refresh reaches every
+    # tracked identity even when Roblox caps requests for external friend nodes.
+    tracked = {user_id(account.get("id")) for account in snapshot.get("accounts", [])
+               if isinstance(account, dict)}
+    primary = [key for key in ids if key not in ledger_ids and key in tracked]
+    external = [key for key in ids if key not in ledger_ids and key not in tracked]
+    # Rotate the best-effort external census every day instead of repeatedly
+    # checking the same first 200 identities after a strict API rate limit.
+    if external:
+        offset = (datetime.fromisoformat(stamp.replace("Z", "+00:00")).date().toordinal() * 200) % len(external)
+        external = external[offset:] + external[:offset]
+    extras = primary + external
     profile_updates, picture_updates, failures = set(), set(), []
+
     def groups():
         for index in range(0, len(extras), 50):
             yield extras[index:index + 50]
 
+    # Honor 429 retry guidance without unbounded delays or hammering a limited
+    # public API. Separate budgets let a user lookup failure leave images usable.
+    backoff_budget = {"profile": 90.0, "headshot": 90.0}
+
+    def checked_lookup(url, body=None, *, family):
+        for attempt in range(3):
+            try:
+                return lookup(url, body)
+            except urllib.error.HTTPError as exc:
+                if exc.code != 429 or attempt == 2:
+                    raise
+                headers = exc.headers or {}
+                raw = headers.get("Retry-After") or headers.get("x-ratelimit-reset")
+                try:
+                    delay = max(1.0, min(60.0, float(raw)))
+                except (ValueError, TypeError):
+                    delay = 10.0 * (attempt + 1)
+                if delay > backoff_budget[family]:
+                    raise
+                backoff_budget[family] -= delay
+                pause(delay)
+
     # Independent passes: a temporarily denied user API must not prevent pictures.
     for batch in groups():
         try:
-            response = lookup(PROFILES_URL, {
+            response = checked_lookup(PROFILES_URL, {
                 "userIds": [int(key) for key in batch], "excludeBannedUsers": False,
-            })
+            }, family="profile")
             records = profile_matches(response, {int(key) for key in batch})
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             failures.append("Usernames: " + str(exc)[:250])
@@ -211,7 +245,7 @@ def collect(snapshot, ledger, *, previous=None, observed_names=None,
                 result[key]["display_name"] = item["display_name"]
             profile_updates.add(key)
         if len(extras) > 50:
-            pause(.25)
+            pause(.8)
 
     for batch in groups():
         url = THUMBS_URL + "?" + urllib.parse.urlencode({
@@ -219,7 +253,7 @@ def collect(snapshot, ledger, *, previous=None, observed_names=None,
             "format": "Png", "isCircular": "false",
         })
         try:
-            pictures = completed_headshots(lookup(url), {int(key) for key in batch})
+            pictures = completed_headshots(checked_lookup(url, family="headshot"), {int(key) for key in batch})
         except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
             failures.append("Headshots: " + str(exc)[:250])
             if isinstance(exc, urllib.error.HTTPError) and exc.code in (401, 403, 429):
@@ -230,7 +264,7 @@ def collect(snapshot, ledger, *, previous=None, observed_names=None,
             result[key].update(headshot=value, headshot_refreshed_at=stamp)
             picture_updates.add(key)
         if len(extras) > 50:
-            pause(.25)
+            pause(.5)
 
     visible = {key: record for key, record in result.items()
                if record.get("username") or record.get("display_name") or record.get("headshot")}
