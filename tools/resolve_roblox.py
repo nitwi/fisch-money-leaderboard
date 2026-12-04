@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Resolve new, personally photo-reviewed Roblox usernames before publishing.
+"""Resolve reviewed Roblox identities and refresh their public profile metadata.
 
 Only the Roblox Users API's exact requestedUsername -> numeric id response can
 add an identity; never use display names, fuzzy matches or search suggestions.
-Already verified IDs/headshots are immutable. A failed lookup is not evidence
-that an account does not exist: keep it unlinked and print an Actions warning.
+Verified numeric IDs and historical aliases are immutable. Current usernames,
+display names and completed headshots can refresh by that verified ID. A failed
+lookup never removes a previously verified identity or a usable profile image.
 """
+import argparse
 import csv
 import json
 import re
@@ -14,14 +16,20 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REVIEWED = (ROOT / "data/reviewed.csv", ROOT / "data/photo_verified.csv")
 OUTPUT = ROOT / "data/roblox.json"
 USERS_URL = "https://users.roblox.com/v1/usernames/users"
+PROFILES_URL = "https://users.roblox.com/v1/users"
 THUMBS_URL = "https://thumbnails.roblox.com/v1/users/avatar-headshot"
 USERNAME = re.compile(r"[A-Za-z0-9_]{3,20}\Z")
+
+
+def valid_id(value):
+    return type(value) is int and value > 0
 
 
 def chunks(items, size=50):
@@ -82,6 +90,9 @@ def exact_matches(response, requested):
             continue
         # Detect an ambiguous response rather than taking whichever result is last.
         entry = {"id": user_id, "name": current, "headshot": None}
+        display = item.get("displayName")
+        if isinstance(display, str) and 0 < len(display) <= 80:
+            entry["display_name"] = display
         key = name.casefold()
         if key in result and result[key]["id"] != user_id:
             raise ValueError("Contradictory exact Roblox ID for " + name)
@@ -122,7 +133,7 @@ def resolve(known, names, lookup=request, pause=time.sleep):
             continue
         for normalized, entry in data.items():
             # Verify and preserve existing identity data; resolution never overwrites it.
-            if normalized in batch and normalized not in identities:
+            if normalized in batch and not valid_id(identities.get(normalized, {}).get("id")):
                 identities[normalized] = entry
                 added[normalized] = entry
         if len(missing) > 50:
@@ -143,10 +154,109 @@ def resolve(known, names, lookup=request, pause=time.sleep):
     return identities, sorted(added), unresolved
 
 
+def profile_matches(response, requested_ids):
+    """Accept current public names only for the exact IDs requested from Roblox."""
+    result = {}
+    if not isinstance(response, dict) or not isinstance(response.get("data"), list):
+        return result
+    for item in response["data"]:
+        if not isinstance(item, dict):
+            continue
+        user_id, name = item.get("id"), item.get("name")
+        if (not valid_id(user_id) or user_id not in requested_ids
+                or not isinstance(name, str) or not USERNAME.fullmatch(name)):
+            continue
+        entry = {"name": name}
+        display = item.get("displayName")
+        if isinstance(display, str) and 0 < len(display) <= 80:
+            entry["display_name"] = display
+        if user_id in result and result[user_id] != entry:
+            raise ValueError(f"Contradictory Roblox profile for ID {user_id}")
+        result[user_id] = entry
+    return result
+
+
+def refresh_profiles(known, lookup=request, pause=time.sleep, now=None):
+    """Refresh every verified account, keeping prior values on partial failures.
+
+    The keys in roblox.json are historical identity aliases used by screenshot
+    evidence. Update metadata for all aliases of an ID together, and only add a
+    new current-name alias if it does not belong to another verified account.
+    Profile and headshot timestamps are independent: a successful username
+    response must not make a failed thumbnail request appear freshly checked.
+    """
+    identities = {key: dict(value) for key, value in known.items()}
+    ids = sorted({entry["id"] for entry in identities.values() if valid_id(entry.get("id"))})
+    checked_at = now or datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    refreshed_profiles, refreshed_headshots, errors = set(), set(), []
+    for batch in chunks(ids):
+        requested = set(batch)
+        try:
+            profiles = profile_matches(lookup(PROFILES_URL, {
+                "userIds": batch, "excludeBannedUsers": False,
+            }), requested)
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+            errors.append("Roblox profile refresh unavailable: " + str(error))
+            profiles = {}
+        for entry in identities.values():
+            user_id = entry.get("id")
+            if valid_id(user_id) and user_id in profiles:
+                entry.update(profiles[user_id], profile_refreshed_at=checked_at)
+        refreshed_profiles.update(profiles)
+
+        url = THUMBS_URL + "?" + urllib.parse.urlencode({
+            "userIds": ",".join(map(str, batch)),
+            "size": "150x150", "format": "Png", "isCircular": "false",
+        })
+        try:
+            thumbs = completed_headshots(lookup(url), requested)
+        except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+            errors.append("Roblox headshot refresh unavailable: " + str(error))
+            thumbs = {}
+        for entry in identities.values():
+            user_id = entry.get("id")
+            if valid_id(user_id) and user_id in thumbs:
+                entry.update(headshot=thumbs[user_id], headshot_refreshed_at=checked_at)
+        refreshed_headshots.update(thumbs)
+        if len(ids) > 50:
+            pause(.25)
+
+    for entry in list(identities.values()):
+        if entry.get("id") not in refreshed_profiles:
+            continue
+        alias = entry["name"].casefold()
+        existing = identities.get(alias)
+        if existing is None:
+            identities[alias] = dict(entry)
+        elif existing.get("id") != entry["id"]:
+            message = f"Preserved existing alias @{alias}; refreshed account ID {entry['id']} cannot replace ID {existing.get('id')}"
+            if message not in errors:
+                errors.append(message)
+
+    summary = {
+        "requested": len(ids), "profiles_refreshed": len(refreshed_profiles),
+        "headshots_refreshed": len(refreshed_headshots),
+        "pending_profiles": sorted(set(ids) - refreshed_profiles),
+        "pending_headshots": sorted(set(ids) - refreshed_headshots), "errors": errors,
+    }
+    return identities, summary
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--refresh-profiles", action="store_true",
+                        help="Refresh current names, display names and headshots for every verified ID")
+    args = parser.parse_args()
     names = reviewed_names()
     known = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
     identities, added, unresolved = resolve(known, names)
+    if args.refresh_profiles:
+        identities, summary = refresh_profiles(identities)
+        print("Roblox daily profile refresh: " + json.dumps(summary, sort_keys=True))
+        for message in summary["errors"]:
+            print("::warning::" + message, file=sys.stderr)
+        if summary["pending_profiles"] or summary["pending_headshots"]:
+            print("::warning::Some Roblox profiles or headshots could not refresh; preserving their last verified values.", file=sys.stderr)
     if identities != known:
         OUTPUT.write_text(json.dumps(identities, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Roblox profile resolution: {len(added)} newly verified, {len(unresolved)} unresolved of {len(names)} exact usernames.")

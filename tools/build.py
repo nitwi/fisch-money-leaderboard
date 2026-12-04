@@ -260,10 +260,16 @@ def build(source, copy_images=True):
 
     people = {}
     people_ident = {}
+    people_aliases = defaultdict(set)
     for row in observations:
         if row["status"] == "verified":
             people[row["key"]] = row["username"]
             people_ident[row["key"]] = identities.get(row["username"].casefold(), {})
+            people_aliases[row["key"]].add(row["username"])
+    for alias, identity in identities.items():
+        user_id = identity.get("id")
+        if user_id:
+            people_aliases[f"id:{user_id}"].add(alias)
     players = []
     for key, display in sorted(people.items()):
         identity = people_ident[key]
@@ -271,9 +277,14 @@ def build(source, copy_images=True):
         if user_id is not None:
             if not str(user_id).isdigit():
                 raise ValueError(f"Ambiguous Roblox ID for {key}")
-        players.append({"key": key, "name": display, "roblox_id": str(user_id) if user_id else None,
+        current_name = (identity.get("name") if user_id else None) or display
+        players.append({"key": key, "name": current_name, "roblox_id": str(user_id) if user_id else None,
                         "roblox_name": identity.get("name") if user_id else None,
-                        "headshot": identity.get("headshot") if user_id else None})
+                        "display_name": identity.get("display_name") if user_id else None,
+                        "aliases": sorted(people_aliases[key], key=str.casefold),
+                        "headshot": identity.get("headshot") if user_id else None,
+                        "profile_refreshed_at": identity.get("profile_refreshed_at") if user_id else None,
+                        "headshot_refreshed_at": identity.get("headshot_refreshed_at") if user_id else None})
 
     selected_sessions = {cp["id"] for cp in daily}
     archived_sessions = [{**cp, "day_key": assignment[cp["id"]], "used_as_daily": cp["id"] in selected_sessions} for cp in sessions]

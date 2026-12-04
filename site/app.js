@@ -12,7 +12,7 @@ const chartExcludedKeys = new Set(["id:8144154137","id:9579548886","id:120262342
 // Owner-requested chart-only moderator exclusion on 2026-11-25; keep source board rows.
 // Match username until the Roblox numeric account identity is independently resolved.
 const chartExcludedNames = new Set(["holladayyyyyyy"]);
-const isChartExcluded = (key) => chartExcludedKeys.has(key) || chartExcludedNames.has(String(player(key).name).toLowerCase());
+const isChartExcluded = (key) => chartExcludedKeys.has(key) || [player(key).roblox_name,player(key).name,...(player(key).aliases||[])].some(name=>chartExcludedNames.has(String(name).toLowerCase()));
 const state = {data:null, index:0, selected:null, view:"all", filter:"all", highlightPage:0, standoutSeverity:"all", standoutSearch:"", rangeStart:null, rangeEnd:null, byCapture:new Map(), byPlayer:new Map(), playerMeta:new Map(), proofs:new Map(), profileUpdates:new Map(), chartBound:false};
 const byId = (id) => state.proofs.get(id);
 const compact = (amount) => {
@@ -70,6 +70,28 @@ const rainbowBase = (delta) => delta > 0n ? BigInt(Math.round(Number(delta) / 1.
 const rainbowRateHtml = (rate) => rate === null || rate <= 0 ? "" : `<span class="rainbow-static">Rainbow-equivalent ${rateText(rate / 1.5)}</span> <span class="muted">(no multiplier ${rateText(rate)})</span>`;
 const evidenceUrl = (proof) => proof ? encodeURI(proof.url).replaceAll("#", "%23") : "#";
 function player(key) { return state.playerMeta.get(key) || {name:key, roblox_id:null, headshot:null}; }
+// Current profile labels are independent of the original photographed usernames.
+function playerName(value) {
+  const key=typeof value==="string"?value:value?.key;
+  const meta=state.playerMeta.get(key) || (typeof value==="object"?value:null);
+  return meta?.roblox_name || meta?.name || value?.username || key || "";
+}
+function playerSearchNames(meta,photographedName="") {
+  return [meta.roblox_name,meta.name,meta.display_name,...(Array.isArray(meta.aliases)?meta.aliases:[]),photographedName,meta.key]
+    .filter(name=>typeof name==="string"&&name.trim()).map(name=>name.trim().toLocaleLowerCase());
+}
+function matchesPlayerSearch(meta,term,photographedName="",exactMatch=false) {
+  const query=String(term||"").trim().replace(/^@/,"").toLocaleLowerCase();
+  return !query || playerSearchNames(meta,photographedName).some(name=>exactMatch?name===query:name.includes(query));
+}
+function findPlayerMatch(players,term) {
+  const query=String(term||"").trim().replace(/^@/,"").toLocaleLowerCase();
+  if(!query)return null;
+  // A current exact username takes precedence over another account's old alias.
+  return players.find(meta=>String(meta.roblox_name||meta.name||"").toLocaleLowerCase()===query || meta.key===query)
+    || players.find(meta=>matchesPlayerSearch(meta,query,"",true))
+    || players.find(meta=>matchesPlayerSearch(meta,query)) || null;
+}
 function avatar(meta) { const url = meta.headshot; return url && /^https:\/\/[a-z0-9.-]+\.(?:roblox\.com|rbxcdn\.com)\//i.test(url) ? `<img src="${safe(url)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""; }
 function point(cp,key) { return state.byCapture.get(cp.id)?.find((row)=>row.key===key) || null; }
 function atRank(cp,rank) { return state.byCapture.get(cp.id)?.find((row)=>row.rank===rank) || null; }
@@ -96,8 +118,8 @@ const boardAmount = (row) => row?.board_balance ?? row?.balance;
 function gapInfo(cp,row) {
   if (!row) return {ahead:null,behind:null};
   const ahead = atRank(cp,row.rank-1), behind = atRank(cp,row.rank+1);
-  return {ahead:ahead ? {name:ahead.username, key:ahead.key, gap:BigInt(boardAmount(ahead))-BigInt(boardAmount(row)), tentative:!confirmed(ahead)||!confirmed(row)} : null,
-          behind:behind ? {name:behind.username, key:behind.key, gap:BigInt(boardAmount(row))-BigInt(boardAmount(behind)), tentative:!confirmed(behind)||!confirmed(row)} : null};
+  return {ahead:ahead ? {name:playerName(ahead), key:ahead.key, gap:BigInt(boardAmount(ahead))-BigInt(boardAmount(row)), tentative:!confirmed(ahead)||!confirmed(row)} : null,
+          behind:behind ? {name:playerName(behind), key:behind.key, gap:BigInt(boardAmount(row))-BigInt(boardAmount(behind)), tentative:!confirmed(behind)||!confirmed(row)} : null};
 }
 function interval(cp,row,previous) {
   const old = previous ? point(previous,row.key) : null;
@@ -138,7 +160,7 @@ function nearbyLabel(position,current,previous) {
 }
 function setSelected(key) {
   state.selected = key;
-  $("search").value = key ? player(key).name : "";
+  $("search").value = key ? playerName(key) : "";
   const u = new URL(location.href);
   if (key) u.searchParams.set("player",key); else u.searchParams.delete("player");
   window.history.replaceState(null,"",u);
@@ -198,9 +220,9 @@ function renderControls() {
   $("stat-hours-note").textContent=weekendSettlement(cp)?"Time between photos; no hourly rate across Saturday settlement":cp.precision.includes("approximate")||previous?.precision?.includes("approximate")?"Capture time approximate; rate is indicative":"Between daily snapshot photos · UTC";
   const gains=(state.byCapture.get(cp.id)||[]).map((row)=>({row,change:interval(cp,row,previous)})).filter(({row,change})=>confirmed(row)&&confirmed(change.old)&&change.delta>0n).sort((a,b)=>a.change.delta>b.change.delta?-1:1);
   $("stat-largest").textContent=gains.length?signed(gains[0].change.delta):"—";
-  $("stat-largest-name").textContent=gains.length?`${gains[0].row.username}${weekendSettlement(cp)?" · weekly settlement step":""}`:"No photo-checked adjacent comparison";
+  $("stat-largest-name").textContent=gains.length?`${playerName(gains[0].row)}${weekendSettlement(cp)?" · weekly settlement step":""}`:"No photo-checked adjacent comparison";
   const floor=atRank(cp,50); $("stat-floor").textContent=floor?compact(floor.balance):"UNKNOWN";
-  $("stat-floor-note").textContent=floor?`#50 ${floor.username}`:"Rank #50 not pictured or unreadable";
+  $("stat-floor-note").textContent=floor?`#50 ${playerName(floor)}`:"Rank #50 not pictured or unreadable";
   const notice=$("notice");
   notice.hidden=cp.complete;
   if (!cp.complete) notice.textContent=`${cp.verified} of ${cp.coverage} photographed rank slots have legible values confirmed against the original PNGs.${cp.coverage>cp.verified?` ${cp.coverage-cp.verified} cropped or unreadable slots remain unknown.`:""} Confirmed Top-50 exits require two complete captures; a missing image never means a player had zero C$.`;
@@ -221,7 +243,7 @@ function renderChart() {
     if (!rows.some(Boolean))return;
     const color=graphedSelected && graphedSelected!==key?"rgba(125,151,164,.22)":palette[i%palette.length];
     const xs=days, ys=rows.map((row)=>row?Number(row.balance):null);
-    plot.push({type:"scatter",mode:"lines+markers",name:player(key).name,x:xs,y:ys,connectgaps:false,meta:{key},
+    plot.push({type:"scatter",mode:"lines+markers",name:playerName(key),x:xs,y:ys,connectgaps:false,meta:{key},
       line:{color,width:graphedSelected===key?3.5:1.5,shape:"linear"},marker:{size:rows.map(row=>row?(graphedSelected===key?8:5):0),symbol:"circle",color},
       customdata:rows.map((row,index)=>row?[`#${row.rank}`,exact(row.balance),(row.balance_evidence||row.evidence).join(", "),labelDate(row.at),row.board_at?`Rank pictured ${labelDate(row.board_at)} · board balance ${exact(row.board_balance)}`:"Rank and balance pictured together",dayLabel(slots[index].day),weekendSettlement(slots[index].cp)?"Saturday settlement baseline · no hourly earning pace":"Selected daily photo",slots[index].cp.id]:["unknown","unknown","","unknown","",dayLabel(slots[index].day),"No photo",""]),
       hovertemplate:"<b>%{fullData.name}</b><br>Leaderboard day %{customdata[5]}<br>%{customdata[6]}<br>Balance photo %{customdata[3]}<br>%{customdata[0]} · %{customdata[1]}<br>%{customdata[4]}<br>Balance proof: %{customdata[2]}<extra></extra>",showlegend:false});
@@ -253,7 +275,7 @@ function renderChart() {
     });
     state.chartBound=true;
   }
-  $("chart-title").textContent=selected?isChartExcluded(selected)?`${player(selected).name} · omitted from graph`:`${player(selected).name} · balance history`:"Leaderboard trajectories";
+  $("chart-title").textContent=selected?isChartExcluded(selected)?`${playerName(selected)} · omitted from graph`:`${playerName(selected)} · balance history`:"Leaderboard trajectories";
 }
 function renderMovement() {
   const cp=state.data.checkpoints[state.index], previous=state.data.checkpoints[state.index-1];
@@ -280,10 +302,10 @@ function renderMovement() {
     const quality="Photo checked";
     const update=state.profileUpdates.get(row.profile_update);
     const profileNote=update?`<p class="profile-update-inline">Player profile at ${safe(labelDate(update.at,{second:"2-digit"}))}: ${signed(BigInt(update.balance)-BigInt(update.source_balance))} observed net C$ since the #${update.source_rank} board photo at ${safe(labelDate(update.source_at,{second:"2-digit"}))} (${elapsedLabel(hours(update.source_at,update.at))}, no multiplier ${rateText(timeRate(BigInt(update.balance)-BigInt(update.source_balance),hours(update.source_at,update.at)))}). Rank and neighboring gaps remain from the board photo; no later rank was photographed.</p>`:"";
-    return `<button class="movement-item ${state.selected===row.key?"selected":""}" data-player="${safe(row.key)}" type="button"><div class="top"><strong>${avatar(player(row.key))}${safe(row.username)}</strong><span>${rank} ${positionChange}</span></div><p>${safe(previousText)} → <strong title="${safe(exact(row.balance))}">${tentative?"≈":""}${compact(row.balance)}</strong> · <span class="${known?(delta<0n?"negative":"positive"):entry?"positive":"muted"}">${safe(deltaText)}</span></p>${rateLine?`<p class="rate-compare">${rateLine}</p>`:""}${profileNote}<p class="gaps">${nearbyLabel("↑",currentGap.ahead,oldGap.ahead)}<br>${nearbyLabel("↓",currentGap.behind,oldGap.behind)}</p><div class="badges"><span class="badge ${tentative?"gold":""}">${quality}${tentative?" · check proof":""}</span>${weekendSettlement(cp)?'<span class="badge gold">WEEKEND SETTLEMENT BASELINE</span>':""}${entry?'<span class="badge gold">MAJOR TOP-50 ENTRY · FLOOR-BOUND ≥8B</span>':""}${update?'<span class="badge gold">LATER PROFILE BALANCE</span>':""}${gainTierBadge?`<span class="badge gold">${gainTierBadge}</span>`:""}${old?"":`<span class="badge">${entryLabel}</span>`}${cp.precision.includes("approximate")||previous?.precision?.includes("approximate")?'<span class="badge gold">TIME APPROX.</span>':""}</div></button>`;
+    return `<button class="movement-item ${state.selected===row.key?"selected":""}" data-player="${safe(row.key)}" type="button"><div class="top"><strong>${avatar(player(row.key))}${safe(playerName(row))}</strong><span>${rank} ${positionChange}</span></div><p>${safe(previousText)} → <strong title="${safe(exact(row.balance))}">${tentative?"≈":""}${compact(row.balance)}</strong> · <span class="${known?(delta<0n?"negative":"positive"):entry?"positive":"muted"}">${safe(deltaText)}</span></p>${rateLine?`<p class="rate-compare">${rateLine}</p>`:""}${profileNote}<p class="gaps">${nearbyLabel("↑",currentGap.ahead,oldGap.ahead)}<br>${nearbyLabel("↓",currentGap.behind,oldGap.behind)}</p><div class="badges"><span class="badge ${tentative?"gold":""}">${quality}${tentative?" · check proof":""}</span>${weekendSettlement(cp)?'<span class="badge gold">WEEKEND SETTLEMENT BASELINE</span>':""}${entry?'<span class="badge gold">MAJOR TOP-50 ENTRY · FLOOR-BOUND ≥8B</span>':""}${update?'<span class="badge gold">LATER PROFILE BALANCE</span>':""}${gainTierBadge?`<span class="badge gold">${gainTierBadge}</span>`:""}${old?"":`<span class="badge">${entryLabel}</span>`}${cp.precision.includes("approximate")||previous?.precision?.includes("approximate")?'<span class="badge gold">TIME APPROX.</span>':""}</div></button>`;
   }).join("");
   const prior=previous?.complete && cp.complete && state.view!=="gains" ? (state.byCapture.get(previous.id)||[]).filter(row=>!point(cp,row.key)) : [];
-  const departures=prior.map(row=>`<button class="movement-item" type="button" data-player="${safe(row.key)}"><div class="top"><strong>${avatar(player(row.key))}${safe(row.username)}</strong><span>#${row.rank} → outside Top 50</span></div><p>Last observed ${compact(row.balance)}. Current amount unknown; last captured floor ${compact(atRank(cp,50)?.balance||null)}.</p><div class="badges"><span class="badge gold">LEFT PICTURED TOP 50</span></div></button>`).join("");
+  const departures=prior.map(row=>`<button class="movement-item" type="button" data-player="${safe(row.key)}"><div class="top"><strong>${avatar(player(row.key))}${safe(playerName(row))}</strong><span>#${row.rank} → outside Top 50</span></div><p>Last observed ${compact(row.balance)}. Current amount unknown; last captured floor ${compact(atRank(cp,50)?.balance||null)}.</p><div class="badges"><span class="badge gold">LEFT PICTURED TOP 50</span></div></button>`).join("");
   $("movement-list").innerHTML=markup+departures||`<p class="profile-empty">${cp.visible?"No pictured rows match this filter.":"No readable screenshot rows for this capture yet. Open its original proof images below."}</p>`;
   $("movement-list").querySelectorAll("[data-player]").forEach((el)=>el.addEventListener("click",()=>setSelected(el.dataset.player)));
 }
@@ -350,10 +372,10 @@ function appearanceBeforeProof(item){
 function appearanceCard(item){
   const {index,cp,previous,row,lowerBound,previousFloor,severity}=item;
   const firstSeen=!memberHistory(row.key).some(reading=>new Date(reading.at)<new Date(row.at));
-  return `<article class="highlight-card appearance ${state.index===index?"active":""}" data-severity="${severity}" data-flag-kind="appearance" data-highlight-day="${safe(cp.day_key)}" data-highlight-player="${safe(row.key)}"><button class="highlight-open" type="button" data-highlight-open="${index}" data-player="${safe(row.key)}" aria-label="Open ${safe(row.username)} top-50 entry on ${safe(dayLabel(cp.day_key))}"><span class="highlight-head"><span class="highlight-player">${avatar(player(row.key))}${safe(row.username)}</span><span class="highlight-badges"><b class="severity-badge">${severity.toUpperCase()}</b>${weekendSettlement(cp)?'<b class="settlement-badge">WEEKEND SELL CONTEXT</b>':""}<b>${firstSeen?"FIRST SEEN":"RETURNED"} · TOP 50</b></span></span><p><strong>${safe(dayLabel(previous.day_key))} outside pictured Top 50 → ${safe(dayLabel(cp.day_key))} #${row.rank}</strong></p><p class="highlight-amounts">Previous exact balance unknown · pictured #50 floor ${safe(exact(boardAmount(previousFloor)))}<br>Current ${safe(exact(row.balance))} · <strong>floor-derived minimum net increase ≥${safe(exact(lowerBound))}</strong></p><p>${weekendSettlement(cp)?"Weekend settlement entry · new held-balance baseline.":"Ranked entry from a complete previous board."} Neither the exact prior balance nor an hourly rate is known.</p></button><div class="highlight-proof-links">${appearanceBeforeProof(item)}${standoutProof(row,"Current rank proof")}</div></article>`;
+  return `<article class="highlight-card appearance ${state.index===index?"active":""}" data-severity="${severity}" data-flag-kind="appearance" data-highlight-day="${safe(cp.day_key)}" data-highlight-player="${safe(row.key)}"><button class="highlight-open" type="button" data-highlight-open="${index}" data-player="${safe(row.key)}" aria-label="Open ${safe(playerName(row))} top-50 entry on ${safe(dayLabel(cp.day_key))}"><span class="highlight-head"><span class="highlight-player">${avatar(player(row.key))}${safe(playerName(row))}</span><span class="highlight-badges"><b class="severity-badge">${severity.toUpperCase()}</b>${weekendSettlement(cp)?'<b class="settlement-badge">WEEKEND SELL CONTEXT</b>':""}<b>${firstSeen?"FIRST SEEN":"RETURNED"} · TOP 50</b></span></span><p><strong>${safe(dayLabel(previous.day_key))} outside pictured Top 50 → ${safe(dayLabel(cp.day_key))} #${row.rank}</strong></p><p class="highlight-amounts">Previous exact balance unknown · pictured #50 floor ${safe(exact(boardAmount(previousFloor)))}<br>Current ${safe(exact(row.balance))} · <strong>floor-derived minimum net increase ≥${safe(exact(lowerBound))}</strong></p><p>${weekendSettlement(cp)?"Weekend settlement entry · new held-balance baseline.":"Ranked entry from a complete previous board."} Neither the exact prior balance nor an hourly rate is known.</p></button><div class="highlight-proof-links">${appearanceBeforeProof(item)}${standoutProof(row,"Current rank proof")}</div></article>`;
 }
 function renderHighlights() {
-  const flags=standoutRows().filter(item=>(state.standoutSeverity==="all"||item.severity===state.standoutSeverity) && item.row.username.toLocaleLowerCase().includes(state.standoutSearch)), pageSize=8, lastPage=Math.max(0,Math.ceil(flags.length/pageSize)-1);
+  const flags=standoutRows().filter(item=>(state.standoutSeverity==="all"||item.severity===state.standoutSeverity) && matchesPlayerSearch(player(item.row.key),state.standoutSearch,item.row.username)), pageSize=8, lastPage=Math.max(0,Math.ceil(flags.length/pageSize)-1);
   state.highlightPage=Math.max(0,Math.min(state.highlightPage,lastPage));
   const start=state.highlightPage*pageSize;
   $("highlight-count").textContent=`${flags.length} FLAG${flags.length===1?"":"S"}`;
@@ -362,8 +384,8 @@ function renderHighlights() {
     const {index,cp,previous,row,change,climb,bigGain,repeatWith,severity}=item;
     return `
     <article class="highlight-card ${state.index===index?"active":""}" data-severity="${severity}" data-highlight-day="${safe(cp.day_key)}" data-highlight-player="${safe(row.key)}">
-      <button class="highlight-open" type="button" data-highlight-open="${index}" data-player="${safe(row.key)}" aria-label="Open ${safe(row.username)} on ${safe(dayLabel(cp.day_key))}">
-        <span class="highlight-head"><span class="highlight-player">${avatar(player(row.key))}${safe(row.username)}</span>
+      <button class="highlight-open" type="button" data-highlight-open="${index}" data-player="${safe(row.key)}" aria-label="Open ${safe(playerName(row))} on ${safe(dayLabel(cp.day_key))}">
+        <span class="highlight-head"><span class="highlight-player">${avatar(player(row.key))}${safe(playerName(row))}</span>
           <span class="highlight-badges"><b class="severity-badge">${severity.toUpperCase()}</b>${weekendSettlement(cp)?'<b class="settlement-badge">WEEKEND SELL CONTEXT</b>':""}${bigGain?'<b>+8B NET</b>':""}${climb>=5?'<b>↑5+ RANKS</b>':""}</span></span>
         <p><strong>${safe(dayLabel(previous.day_key))} #${change.old.rank} → ${safe(dayLabel(cp.day_key))} #${row.rank}</strong> · ${signed(change.delta)} observed net C$${climb>0?` · ↑${climb} ranks`:""}</p>
         <p class="highlight-amounts">${safe(exact(change.old.balance))} → ${safe(exact(row.balance))}<br>Photos ${safe(labelDate(change.old.at))} → ${safe(labelDate(row.at))} · ${elapsedLabel(change.elapsed)} elapsed${weekendSettlement(cp)?' · Saturday settlement baseline; no hourly earning rate inferred':""}</p>
@@ -395,12 +417,12 @@ function renderProfile() {
   $("profile-clear").hidden=!key;
   $("profile-range").hidden=!key;
   if(!key){$("profile-title").textContent="Select a player";$("profile-hint").textContent="Search, click a chart line, or choose a movement row.";wrapper.className="profile-empty";wrapper.textContent="Historical balances, rates and position changes appear here.";return;}
-  const rows=rangedHistory(key), first=rows[0], last=rows.at(-1), meta=player(key);
-  $("profile-title").textContent=meta.name;
+  const rows=rangedHistory(key), first=rows[0], last=rows.at(-1), meta=player(key), name=playerName(key);
+  $("profile-title").textContent=name;
   $("profile-hint").textContent=`${dayLabel(state.rangeStart)} – ${dayLabel(state.rangeEnd)} · ${rows.length} photo-checked point${rows.length===1?"":"s"} in range`;
   const settlementBetween=rows.length>=2&&crossesSettlement(first.at,last.at);
-  $("range-summary").textContent=rows.length>=2?`${meta.name}: ${rows.length} pictured readings · first ${labelDate(first.at)} → last ${labelDate(last.at)} · ${elapsedLabel(hours(first.at,last.at))} elapsed${settlementBetween?" · includes Saturday settlement; average normalized per week rather than per hour":""}`:`${meta.name}: ${rows.length} pictured reading${rows.length===1?"":"s"} in this window · two are required for an average`;
-  if(!rows.length){wrapper.className="profile-empty";wrapper.textContent=`No photo-checked ${meta.name} balance appears between ${dayLabel(state.rangeStart)} and ${dayLabel(state.rangeEnd)}. Widen the range to compare two photographed amounts.`;return;}
+  $("range-summary").textContent=rows.length>=2?`${name}: ${rows.length} pictured readings · first ${labelDate(first.at)} → last ${labelDate(last.at)} · ${elapsedLabel(hours(first.at,last.at))} elapsed${settlementBetween?" · includes Saturday settlement; average normalized per week rather than per hour":""}`:`${name}: ${rows.length} pictured reading${rows.length===1?"":"s"} in this window · two are required for an average`;
+  if(!rows.length){wrapper.className="profile-empty";wrapper.textContent=`No photo-checked ${name} balance appears between ${dayLabel(state.rangeStart)} and ${dayLabel(state.rangeEnd)}. Widen the range to compare two photographed amounts.`;return;}
   const gain=BigInt(last.balance)-BigInt(first.balance), time=hours(first.at,last.at), hasEndpoints=rows.length>=2&&time>0;
   const hourly=hasEndpoints?timeRate(gain,time):null;
   const average=hourly===null?null:settlementBetween?hourly*168:hourly;
@@ -446,7 +468,7 @@ function renderProfile() {
     const settlement=weekendSettlement(state.data.checkpoints[ix]);
     return `<a href="#evidence" data-capture="${ix}" data-proof="${safe((row.balance_evidence||row.evidence)[0]||"")}"><span>${safe(dayLabel(row.day_key))} · photo ${safe(photoTime)} · #${row.rank} ${rankChange}${row.board_at?` · rank photo ${safe(labelDate(row.board_at))}`:""}</span><strong title="${safe(exact(row.balance))}">${compact(row.balance)}</strong><span>${change!==null?`${signed(change)} · ${settlement?"WEEKEND SETTLEMENT · no hourly rate":rate>0?rainbowRateHtml(rate):rateText(rate)}`:settlement?"WEEKEND BASELINE":"—"} ↗</span></a>`;
   }).join("");
-  wrapper.innerHTML=`<div class="profile-head">${avatar(meta)||'<span class="avatar-fallback">@</span>'}<div><strong>${safe(meta.name)}</strong><small>${meta.roblox_name&&meta.roblox_name!==meta.name?`Current Roblox name: ${safe(meta.roblox_name)}`:"Historical screenshot name"}</small>${link}</div></div>${profileNote}<div class="profile-stats">${stats.map(([title,value,detail,rainbow])=>`<div><span>${safe(title)}</span><b class="${rainbow?"rainbow-static":""}" title="${safe(value)}">${safe(value)}</b><small>${safe(detail)}</small></div>`).join("")}</div><p class="card-title"><small>Peak pictured ${compact(peak.balance)} · ${BigInt(peak.balance)-BigInt(last.balance)>0n?`${compact(BigInt(peak.balance)-BigInt(last.balance))} below peak`:"at peak"}. Rainbow 1.5× figures are hypothetical base equivalents if all positive net balance change came from boosted sales. Spending, stored fish, and other changes cannot be inferred from the board.</small></p><div class="profile-history">${historyRows}</div>`;
+  wrapper.innerHTML=`<div class="profile-head">${avatar(meta)||'<span class="avatar-fallback">@</span>'}<div><strong>${safe(name)}</strong><small>${meta.display_name?`Display name: ${safe(meta.display_name)}`:meta.roblox_name?"Current Roblox username":"Historical screenshot name"}</small>${link}</div></div>${profileNote}<div class="profile-stats">${stats.map(([title,value,detail,rainbow])=>`<div><span>${safe(title)}</span><b class="${rainbow?"rainbow-static":""}" title="${safe(value)}">${safe(value)}</b><small>${safe(detail)}</small></div>`).join("")}</div><p class="card-title"><small>Peak pictured ${compact(peak.balance)} · ${BigInt(peak.balance)-BigInt(last.balance)>0n?`${compact(BigInt(peak.balance)-BigInt(last.balance))} below peak`:"at peak"}. Rainbow 1.5× figures are hypothetical base equivalents if all positive net balance change came from boosted sales. Spending, stored fish, and other changes cannot be inferred from the board.</small></p><div class="profile-history">${historyRows}</div>`;
   wrapper.querySelectorAll("[data-capture]").forEach((el)=>el.addEventListener("click",(event)=>{event.preventDefault();moveTo(Number(el.dataset.capture));document.querySelector(".evidence-section").scrollIntoView({behavior:"smooth"});spotlight(el.dataset.proof);}));
 }
 function spotlight(id){document.querySelectorAll(".proof").forEach((el)=>el.classList.toggle("spotlit",el.dataset.proof===id));}
@@ -486,7 +508,7 @@ function renderCommandTimestamp() {
     checkpoint: cp,
     row: state.selected ? point(cp, state.selected) : null,
     selectedKey: state.selected,
-    playerName: state.selected ? player(state.selected).name : null,
+    playerName: state.selected ? playerName(state.selected) : null,
     captures: state.data.captures,
     proofs: state.proofs
   });
@@ -528,7 +550,7 @@ async function init(){
     $("top-filter").addEventListener("change",(ev)=>{state.filter=ev.target.value;renderChart();});
     let resizeTimer;
     window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.data&&window.Plotly)renderChart();},120);});
-    $("search").addEventListener("input",(ev)=>{const term=ev.target.value.trim().toLocaleLowerCase();if(!term){setSelected(null);return;}const meta=data.players.find(p=>p.name.toLocaleLowerCase()===term || p.key===term)||data.players.find(p=>p.name.toLocaleLowerCase().includes(term)||p.roblox_name?.toLocaleLowerCase().includes(term));if(meta){state.selected=meta.key;const u=new URL(location.href);u.searchParams.set("player",meta.key);history.replaceState(null,"",u);render();$("search").focus();$("search").setSelectionRange(ev.target.value.length,ev.target.value.length);}});
+    $("search").addEventListener("input",(ev)=>{const term=ev.target.value.trim().toLocaleLowerCase();if(!term){setSelected(null);return;}const meta=findPlayerMatch(data.players,term);if(meta){state.selected=meta.key;const u=new URL(location.href);u.searchParams.set("player",meta.key);history.replaceState(null,"",u);render();$("search").focus();$("search").setSelectionRange(ev.target.value.length,ev.target.value.length);}});
     document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener("click",()=>{state.view=el.dataset.view;document.querySelectorAll("[data-view]").forEach(btn=>btn.classList.toggle("active",btn===el));renderMovement();}));
     $("lightbox").addEventListener("click",(ev)=>{if(ev.target===$("lightbox"))$("lightbox").close();});
     render();
