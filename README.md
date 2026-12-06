@@ -2,9 +2,15 @@
 
 Independent, public, screenshot-backed history of the Fisch Top C$ board. The charts show *observed net held-balance changes*, not verified sales, earnings, or misconduct.
 
-Source window: October 10–December 5, 2026 leaderboard days (America/Chicago). Latest complete Top-50 capture was supplied as four unchanged owner JPEGs with EXIF times December 5 02:09:22–02:09:53 (2026-12-05T08:09:53Z session anchor; America/Chicago inferred from upload context). Original December 3 at 23:36 CST and earlier captures remain preserved. Earlier owner-approved daily-mark exceptions and all previous photo timestamps remain unchanged. Each original screenshot remains linked to its captured rank slots.
+Source window: October 10–December 5, 2026 leaderboard days (America/Chicago). Latest complete Top-50 capture was supplied December 6 at 1:18 AM CST as four unchanged owner WebP screenshots (original UTC filenames 07:18:13–07:18:49; 2026-12-06T07:18:49Z session anchor). Under the existing pre-2-AM rollover rule, this updates December 5's Saturday settlement baseline; the earlier December 5 2:09 AM capture and every prior photo remain preserved. Earlier owner-approved daily-mark exceptions and all previous photo timestamps remain unchanged. Each original screenshot remains linked to its captured rank slots.
 
-**Current coverage:** 62 original board captures and 271 board images form 60 reconciled screenshot sessions and **55 displayed daily points across 55 leaderboard days**, all complete Top 50. One additional original player-profile screenshot updates a single photographed balance without asserting a new rank. I read and checked **2,960 of 2,963 pictured rank slots** directly from the board originals, including all **58 complete Top-50 captures**. Three partly pictured historical raw readings remain cropped/unreadable; 137 raw rank slots were not photographed, but every displayed point has all 50 confirmed ranks. **October 18 has no photo or daily point.** The latest complete Saturday photo is the end-of-week settlement baseline; Sunday starts a separate ordinary point. Every public measurement is photo-checked; no OCR-only suggestions are published.
+**Current coverage:** 63 original board captures and 275 board images form 61 reconciled screenshot sessions and **55 displayed daily points across 55 leaderboard days**, all complete Top 50. One additional original player-profile screenshot updates a single photographed balance without asserting a new rank. I read and checked **3,010 of 3,013 pictured rank slots** directly from the board originals, including all **59 complete Top-50 captures**. Three partly pictured historical raw readings remain cropped/unreadable; 137 raw rank slots were not photographed, but every displayed point has all 50 confirmed ranks. **October 18 has no photo or daily point.** The latest complete Saturday photo is the end-of-week settlement baseline; Sunday starts a separate ordinary point. Every public measurement is photo-checked; no OCR-only suggestions are published.
+
+December 6 01:18 CST original WebP capture closes the December 5 Saturday cycle without altering the actual Sunday photo time.
+
+Original unchanged screenshot bytes are archived under EV0272–EV0275 with their SHA-256 hashes; all 50 rows are directly photo-checked.
+
+The later complete Saturday-cycle capture supersedes the 02:09 photo only for the selected daily point; the earlier board remains archived.
 
 ## Refresh the data
 
