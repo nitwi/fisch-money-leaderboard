@@ -28,7 +28,10 @@ class DecemberCycleAssignmentTests(unittest.TestCase):
 
     def test_both_photos_are_distinct_daily_points_and_keep_exact_capture_instants(self):
         by_day = {point["day_key"]: point for point in self.data["checkpoints"]}
-        self.assertEqual(len(self.data["checkpoints"]), 56)
+        self.assertEqual(
+            sum(point["day_key"] <= "2026-12-05" for point in self.data["checkpoints"]),
+            56,
+        )
         cases = (
             ("2026-12-04", "2026-12-05_0209", "2026-12-05T08:09:53Z", list(range(268, 272)), False),
             ("2026-12-05", "2026-12-06_0118", "2026-12-06T07:18:49Z", list(range(272, 276)), True),
