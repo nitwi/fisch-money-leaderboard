@@ -1,0 +1,58 @@
+/* Shared navigation: stay above every page's own sticky controls. */
+:root {
+  --site-nav-height: 92px;
+  --site-toolbar-space: 0px;
+  scroll-padding-top: calc(var(--site-nav-height) + var(--site-toolbar-space) + 12px);
+}
+.site-head,
+.networker-page .site-head,
+.timestamp-page .site-head {
+  position: sticky;
+  top: 0;
+  z-index: 1200;
+  width: 100%;
+  height: auto;
+  min-height: 76px;
+  padding: 10px max(30px, calc((100% - 1550px) / 2));
+  gap: 10px 18px;
+  flex-wrap: wrap;
+  background: #071927;
+  box-shadow: 0 4px 18px rgba(0,0,0,.22);
+}
+.site-head .site-nav {
+  min-width: 0;
+  max-width: 100%;
+  justify-content: flex-start;
+  gap: 8px;
+}
+/* Preserve Networker's own sticky investigation bar, below the measured header. */
+.nwf-sticky, .nw-inspection-bar {
+  top: calc(var(--site-nav-height) + 8px);
+}
+.nw-comparison {
+  top: calc(var(--site-nav-height) + var(--site-toolbar-space) + 16px);
+}
+.standout-overview {
+  top: calc(var(--site-nav-height) + 20px);
+}
+/* Root scroll padding replaces the old fixed offsets for these jump targets. */
+#nwf-graph, .nwf-picker, .nwf-raw, #target-form, #comparison-panel {
+  scroll-margin-top: 0;
+}
+@media (max-width: 700px) {
+  :root { --site-nav-height: 145px; }
+  .site-head, .networker-page .site-head, .timestamp-page .site-head {
+    padding: 8px 13px;
+    min-height: 0;
+    gap: 8px;
+  }
+  .site-head .brand { font-size: 12px; gap: 9px; }
+  .site-head .mark { width: 34px; height: 34px; border-radius: 10px; font-size: 16px; }
+  .site-head .brand small { margin-top: 3px; font-size: 8px; }
+  .site-head .site-nav { flex: 1 1 100%; width: 100%; gap: 6px; font-size: 12px; }
+  .site-head .site-nav a { padding: 7px 8px; min-height: 36px; display: flex; align-items: center; }
+}
+@media (max-width: 520px) {
+  .site-head .site-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-head .site-nav a { white-space: normal; line-height: 1.2; justify-content: center; text-align: center; }
+}
