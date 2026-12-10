@@ -13,7 +13,7 @@ const chartExcludedKeys = new Set(["id:8144154137","id:9579548886","id:120262342
 // Match username until the Roblox numeric account identity is independently resolved.
 const chartExcludedNames = new Set(["holladayyyyyyy"]);
 const isChartExcluded = (key) => chartExcludedKeys.has(key) || [player(key).roblox_name,player(key).name,...(player(key).aliases||[])].some(name=>chartExcludedNames.has(String(name).toLowerCase()));
-const state = {data:null, index:0, selected:null, view:"all", filter:"all", highlightPage:0, standoutSeverity:"all", standoutSearch:"", rangeStart:null, rangeEnd:null, byCapture:new Map(), byPlayer:new Map(), playerMeta:new Map(), proofs:new Map(), profileUpdates:new Map(), chartBound:false};
+const state = {goldCoin:false,data:null, index:0, selected:null, view:"all", filter:"all", highlightPage:0, standoutSeverity:"all", standoutSearch:"", rangeStart:null, rangeEnd:null, byCapture:new Map(), byPlayer:new Map(), playerMeta:new Map(), proofs:new Map(), profileUpdates:new Map(), chartBound:false};
 const byId = (id) => state.proofs.get(id);
 const compact = (amount) => {
   if (amount === null || amount === undefined) return "—";
@@ -66,8 +66,42 @@ const timeRate = (delta, intervalHours) => Number.isFinite(intervalHours) && int
 const rateText = (amount,unit="hr") => amount === null ? "—" : `${amount >= 0 ? "+" : "−"}${compact(BigInt(Math.round(Math.abs(amount))))}/${unit}`;
 const confirmed = (row) => row?.status === "verified";
 const crossesSettlement = (first,last) => state.data.checkpoints.some(cp=>weekendSettlement(cp) && new Date(cp.at)>new Date(first) && new Date(cp.at)<=new Date(last));
-const rainbowBase = (delta) => delta > 0n ? BigInt(Math.round(Number(delta) / 1.5)) : null;
-const rainbowRateHtml = (rate) => rate === null || rate <= 0 ? "" : `<span class="rainbow-static">Rainbow-equivalent ${rateText(rate / 1.5)}</span> <span class="muted">(no multiplier ${rateText(rate)})</span>`;
+// The sell assumption is a display-only scenario; observed balances and flag thresholds never change.
+const sellMode = () => state.goldCoin
+  ? {factor:1.75, multiplier:"1.75×", name:"Rainbow + Gold Coin", upper:"RAINBOW + GOLD COIN", numerator:4n, denominator:7n}
+  : {factor:1.5, multiplier:"1.5×", name:"Rainbow", upper:"RAINBOW", numerator:2n, denominator:3n};
+const rainbowBase = (delta) => {
+  if (delta <= 0n) return null;
+  const {numerator, denominator}=sellMode();
+  // Nearest whole C$, with integer arithmetic even for very large recorded balances.
+  return (delta*numerator+denominator/2n)/denominator;
+};
+const rainbowRateHtml = (rate) => rate === null || rate <= 0 ? "" : `<span class="rainbow-static">${sellMode().name}-equivalent ${rateText(rate / sellMode().factor)}${state.goldCoin?" (1.75×)":""}</span> <span class="muted">(no multiplier ${rateText(rate)})</span>`;
+function bindGoldCoinToggle(){
+  const toggle=$("gold-coin-toggle");
+  if(!toggle)return;
+  const update=()=>{
+    state.goldCoin=toggle.checked;
+    document.documentElement.dataset.goldCoin=state.goldCoin?"true":"false";
+    const label=$("sell-mode-status");
+    if(label)label.textContent=`${sellMode().name} · ${sellMode().multiplier} total`;
+  };
+  // Each page starts at the normal Rainbow assumption. Gold Coin is explicitly opt-in.
+  toggle.checked=false;
+  update();
+  toggle.addEventListener("change",()=>{
+    update();
+    if(!state.data)return;
+    if($("chart")){
+      const movement=$("movement-list"),history=$("profile-content")?.querySelector(".profile-history");
+      const movementScroll=movement?.scrollTop||0,historyScroll=history?.scrollTop||0;
+      renderMovement();renderProfile();
+      if(movement)movement.scrollTop=movementScroll;
+      const updatedHistory=$("profile-content")?.querySelector(".profile-history");
+      if(updatedHistory)updatedHistory.scrollTop=historyScroll;
+    }else if(typeof overviewRate==="function")overviewRate();
+  });
+}
 const evidenceUrl = (proof) => proof ? encodeURI(proof.url).replaceAll("#", "%23") : "#";
 function player(key) { return state.playerMeta.get(key) || {name:key, roblox_id:null, headshot:null}; }
 // Current profile labels are independent of the original photographed usernames.
@@ -298,7 +332,7 @@ function renderMovement() {
     const entryLabel=previous?.complete&&confirmed(row)?memberHistory(row.key).some(reading=>new Date(reading.at)<new Date(row.at))?"RETURNED TO TOP 50":"FIRST SEEN IN TOP 50":"PREVIOUS UNKNOWN";
     const previousText=old?exact(old.balance):entry?`prior #50 floor ${exact(boardAmount(entry.floor))} (upper bound; player's previous amount unknown)`:"previous amount unknown";
     const deltaText=known?`${tentative?"≈":""}${signed(delta)} observed net C$`:entry?`at least ${signed(entry.lowerBound)} floor-derived net C$; exact prior balance unknown`:"no adjacent measurement";
-    const rateLine=known?(weekendSettlement(cp)?'<span class="muted">Saturday end-of-week balance settlement · new baseline for following photos · no hourly rate inferred</span>':rate>0 ? `<span class="rainbow-rate">${rainbowRateHtml(rate)}</span><span class="muted">Rainbow base-equivalent ≈${signed(rainbowBase(delta))} C$ if all net change were 1.5× sales</span>` : `<span class="muted">Observed no-multiplier rate ${rateText(rate)}</span>`):"";
+    const rateLine=known?(weekendSettlement(cp)?'<span class="muted">Saturday end-of-week balance settlement · new baseline for following photos · no hourly rate inferred</span>':rate>0 ? `<span class="rainbow-rate">${rainbowRateHtml(rate)}</span><span class="muted">${sellMode().name} base-equivalent ≈${signed(rainbowBase(delta))} C$ if all net change were ${sellMode().multiplier} sales</span>` : `<span class="muted">Observed no-multiplier rate ${rateText(rate)}</span>`):"";
     const quality="Photo checked";
     const update=state.profileUpdates.get(row.profile_update);
     const profileNote=update?`<p class="profile-update-inline">Player profile at ${safe(labelDate(update.at,{second:"2-digit"}))}: ${signed(BigInt(update.balance)-BigInt(update.source_balance))} observed net C$ since the #${update.source_rank} board photo at ${safe(labelDate(update.source_at,{second:"2-digit"}))} (${elapsedLabel(hours(update.source_at,update.at))}, no multiplier ${rateText(timeRate(BigInt(update.balance)-BigInt(update.source_balance),hours(update.source_at,update.at)))}). Rank and neighboring gaps remain from the board photo; no later rank was photographed.</p>`:"";
@@ -449,10 +483,10 @@ function renderProfile() {
     ["DAILY AVG (WEEKLY ÷ 7)",rateText(week.daily,"day"),weekDetail],
     [settlementBetween?"WEEKLY AVG OBSERVED NET CHANGE":"AVERAGE OBSERVED NET RATE",rateText(average,rateUnit),settlementBetween?`${elapsedLabel(time)} observed span · normalized to seven days · settlement and gaps included; not an earning rate`:hasEndpoints?`${elapsedLabel(time)} first-to-last photos · gaps included`:"At least two photo readings required"],
     ["NET IN RANGE",hasEndpoints?signed(gain):"—",hasEndpoints?`${rows.length} pictured photo points · ${settlementBetween?"includes weekly balance step":"held C$ change"}`:"Only one pictured balance"],
-    ["RAINBOW 1.5× BASE EQUIVALENT",hasEndpoints&&gain>0n?`≈${signed(rainbowBase(gain))}`:"—",hasEndpoints&&gain>0n?`Hypothetical base for ${signed(gain)} observed net C$ in window` : "Only positive net changes have a base equivalent",hasEndpoints&&gain>0n],
-    [settlementBetween?"RAINBOW 1.5× WEEKLY BASE-EQUIV.":"RAINBOW-EQUIVALENT NET RATE",average>0?rateText(average/1.5,rateUnit):"—",`(no multiplier ${rateText(average,rateUnit)}) · ${hasEndpoints?elapsedLabel(time):"unknown interval"} · hypothetical`,average>0],
+    [`${sellMode().upper} ${sellMode().multiplier} BASE EQUIVALENT`,hasEndpoints&&gain>0n?`≈${signed(rainbowBase(gain))}`:"—",hasEndpoints&&gain>0n?`Hypothetical base for ${signed(gain)} observed net C$ in window` : "Only positive net changes have a base equivalent",hasEndpoints&&gain>0n],
+    [settlementBetween?`${sellMode().upper} ${sellMode().multiplier} WEEKLY BASE-EQUIV.`:state.goldCoin?"RAINBOW + GOLD COIN-EQUIVALENT NET RATE (1.75×)":"RAINBOW-EQUIVALENT NET RATE",average>0?rateText(average/sellMode().factor,rateUnit):"—",`(no multiplier ${rateText(average,rateUnit)}) · ${hasEndpoints?elapsedLabel(time):"unknown interval"} · hypothetical`,average>0],
     ["LARGEST NON-SETTLEMENT INTERVAL",maximum?signed(maximum.delta):"—",maximum?`${maximum.elapsed.toFixed(1)}h between pictured readings`:"No non-settlement increase measured"],
-    ["PEAK RAINBOW-EQUIVALENT RATE",fastest?rateText(timeRate(fastest.delta,fastest.elapsed)/1.5):"—",fastest?`(no multiplier ${rateText(timeRate(fastest.delta,fastest.elapsed))}) · ${fastest.elapsed.toFixed(1)}h`:"No positive interval",Boolean(fastest)],
+    [state.goldCoin?"PEAK RAINBOW + GOLD COIN-EQUIVALENT RATE (1.75×)":"PEAK RAINBOW-EQUIVALENT RATE",fastest?rateText(timeRate(fastest.delta,fastest.elapsed)/sellMode().factor):"—",fastest?`(no multiplier ${rateText(timeRate(fastest.delta,fastest.elapsed))}) · ${fastest.elapsed.toFixed(1)}h`:"No positive interval",Boolean(fastest)],
     ["CHANGE IN RANGE",hasEndpoints&&BigInt(first.balance)>0n?`${(Number(gain)/Number(first.balance)*100).toFixed(1)}%`:"—","Observed held balance only"]
   ];
   if(latestUpdate){const delta=BigInt(latestUpdate.balance)-BigInt(latestUpdate.source_balance), elapsed=hours(latestUpdate.source_at,latestUpdate.at);stats.splice(1,0,["SINCE BOARD PHOTO",signed(delta),`${elapsedLabel(elapsed)} · no multiplier ${rateText(timeRate(delta,elapsed))}`]);}
@@ -468,7 +502,7 @@ function renderProfile() {
     const settlement=weekendSettlement(state.data.checkpoints[ix]);
     return `<a href="#evidence" data-capture="${ix}" data-proof="${safe((row.balance_evidence||row.evidence)[0]||"")}"><span>${safe(dayLabel(row.day_key))} · photo ${safe(photoTime)} · #${row.rank} ${rankChange}${row.board_at?` · rank photo ${safe(labelDate(row.board_at))}`:""}</span><strong title="${safe(exact(row.balance))}">${compact(row.balance)}</strong><span>${change!==null?`${signed(change)} · ${settlement?"WEEKEND SETTLEMENT · no hourly rate":rate>0?rainbowRateHtml(rate):rateText(rate)}`:settlement?"WEEKEND BASELINE":"—"} ↗</span></a>`;
   }).join("");
-  wrapper.innerHTML=`<div class="profile-head">${avatar(meta)||'<span class="avatar-fallback">@</span>'}<div><strong>${safe(name)}</strong><small>${meta.display_name?`Display name: ${safe(meta.display_name)}`:meta.roblox_name?"Current Roblox username":"Historical screenshot name"}</small>${link}</div></div>${profileNote}<div class="profile-stats">${stats.map(([title,value,detail,rainbow])=>`<div><span>${safe(title)}</span><b class="${rainbow?"rainbow-static":""}" title="${safe(value)}">${safe(value)}</b><small>${safe(detail)}</small></div>`).join("")}</div><p class="card-title"><small>Peak pictured ${compact(peak.balance)} · ${BigInt(peak.balance)-BigInt(last.balance)>0n?`${compact(BigInt(peak.balance)-BigInt(last.balance))} below peak`:"at peak"}. Rainbow 1.5× figures are hypothetical base equivalents if all positive net balance change came from boosted sales. Spending, stored fish, and other changes cannot be inferred from the board.</small></p><div class="profile-history">${historyRows}</div>`;
+  wrapper.innerHTML=`<div class="profile-head">${avatar(meta)||'<span class="avatar-fallback">@</span>'}<div><strong>${safe(name)}</strong><small>${meta.display_name?`Display name: ${safe(meta.display_name)}`:meta.roblox_name?"Current Roblox username":"Historical screenshot name"}</small>${link}</div></div>${profileNote}<div class="profile-stats">${stats.map(([title,value,detail,rainbow])=>`<div><span>${safe(title)}</span><b class="${rainbow?"rainbow-static":""}" title="${safe(value)}">${safe(value)}</b><small>${safe(detail)}</small></div>`).join("")}</div><p class="card-title"><small>Peak pictured ${compact(peak.balance)} · ${BigInt(peak.balance)-BigInt(last.balance)>0n?`${compact(BigInt(peak.balance)-BigInt(last.balance))} below peak`:"at peak"}. ${sellMode().name} ${sellMode().multiplier} figures are hypothetical base equivalents if all positive net balance change came from boosted sales. Spending, stored fish, and other changes cannot be inferred from the board.</small></p><div class="profile-history">${historyRows}</div>`;
   wrapper.querySelectorAll("[data-capture]").forEach((el)=>el.addEventListener("click",(event)=>{event.preventDefault();moveTo(Number(el.dataset.capture));document.querySelector(".evidence-section").scrollIntoView({behavior:"smooth"});spotlight(el.dataset.proof);}));
 }
 function spotlight(id){document.querySelectorAll(".proof").forEach((el)=>el.classList.toggle("spotlit",el.dataset.proof===id));}
@@ -521,7 +555,7 @@ async function init(){
     const pictured=data.captures.reduce((sum,cp)=>sum+cp.coverage,0);
     const confirmed=data.captures.reduce((sum,cp)=>sum+cp.verified,0);
     const days=new Set(data.checkpoints.map(cp=>cp.day_key)).size;
-    $("global-review-note").textContent=`${data.checkpoints.length} displayed photo points across ${days} leaderboard days (distinct complete Saturday captures since Nov 14, 2026) from ${data.sessions.length} sessions and ${data.captures.length} original board captures, plus ${data.profile_updates.length} separate player-profile balance update${data.profile_updates.length===1?"":"s"}. ${confirmed.toLocaleString()} of ${pictured.toLocaleString()} board readings were checked directly against original images; ${pictured-confirmed} cropped readings remain unknown, and ${data.capture_status_counts.not_captured} raw rank slots were not pictured. Photo times and SHA-256 proofs are retained. Rainbow 1.5× figures are hypothetical base equivalents, not confirmed sales.`;
+    $("global-review-note").textContent=`${data.checkpoints.length} displayed photo points across ${days} leaderboard days (distinct complete Saturday captures since Nov 14, 2026) from ${data.sessions.length} sessions and ${data.captures.length} original board captures, plus ${data.profile_updates.length} separate player-profile balance update${data.profile_updates.length===1?"":"s"}. ${confirmed.toLocaleString()} of ${pictured.toLocaleString()} board readings were checked directly against original images; ${pictured-confirmed} cropped readings remain unknown, and ${data.capture_status_counts.not_captured} raw rank slots were not pictured. Photo times and SHA-256 proofs are retained. Rainbow 1.5× and optional Rainbow + Gold Coin 1.75× figures are hypothetical base equivalents, not confirmed sales.`;
     data.checkpoints.forEach(cp=>state.byCapture.set(cp.id,[]));
     data.observations.filter(row=>row.status==="verified").forEach(row=>{state.byCapture.get(row.checkpoint).push(row);if(!state.byPlayer.has(row.key))state.byPlayer.set(row.key,[]);state.byPlayer.get(row.key).push(row);});
     data.players.forEach(meta=>state.playerMeta.set(meta.key,meta));
@@ -558,4 +592,5 @@ async function init(){
   }catch(error){$("notice").hidden=false;$("notice").textContent=`Could not load the evidence ledger: ${error.message}`;$("capture-date").textContent="Data unavailable";}
 }
 renderTimeZoneNote();
+bindGoldCoinToggle();
 if($("chart"))init();

@@ -28,3 +28,16 @@
 .profile-history .rank-move{font-size:10px;padding:1px 4px}
 .proof.earlier-proof{border-color:rgba(255,209,102,.25)}
 .proof.earlier-proof small{color:#ffdd99}
+
+/* Optional Gold Coin sell scenario: static gold instead of the normal rainbow gradient. */
+.sell-mode{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;padding:13px 16px;margin:0 0 18px;border:1px solid var(--border);border-radius:12px;background:var(--panel)}
+.sell-mode-toggle{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--text);min-width:0}
+.sell-mode-toggle input{appearance:auto;accent-color:var(--gold);width:20px;height:20px;flex:none;cursor:pointer}
+.sell-mode-toggle strong,.sell-mode-toggle small{display:block}
+.sell-mode-toggle small{font-size:.75rem;color:var(--muted);margin-top:3px}
+.sell-mode-detail{flex:1 1 280px;min-width:0}
+.sell-mode-detail strong{display:inline-block;font-size:.85rem}
+.sell-mode-detail p{font-size:.75rem;color:var(--muted);line-height:1.4;margin:3px 0 0}
+html[data-gold-coin="true"] .sell-mode{border-color:rgba(255,209,102,.55)}
+html[data-gold-coin="true"] .rainbow-static{background:none;-webkit-text-fill-color:currentColor;color:var(--gold)}
+@media(max-width:600px){.sell-mode{gap:9px;padding:12px}.sell-mode-detail{flex-basis:100%}}

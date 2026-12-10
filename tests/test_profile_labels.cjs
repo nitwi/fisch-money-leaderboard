@@ -90,3 +90,50 @@ test("username refresh preserves historical chart exclusions",()=>{
   api.state.playerMeta.set("unrelated",{name:"OtherAccount",display_name:"holladayyyyyyy"});
   assert.equal(api.isChartExcluded("unrelated"),false);
 });
+
+test("Gold Coin is opt-in and changes only hypothetical conversions",()=>{
+  const {api,elements,context,observations}=fixture();
+  const evaluate=expression=>vm.runInContext(expression,context);
+  api.state.selected="id:7";
+  const beforeFlags=api.standoutRows().map(item=>[item.cp.day_key,item.row.key,item.severity,item.change.delta]);
+  assert.equal(api.state.goldCoin,false);
+  assert.equal(evaluate("sellMode().factor"),1.5);
+  assert.equal(evaluate("rainbowBase(15000000000n)"),10000000000n);
+  assert.equal(evaluate("rainbowBase(0n)"),null);
+  assert.equal(evaluate("rainbowBase(-100n)"),null);
+  api.renderMovement();api.renderProfile();
+  assert.match(elements.get("movement-list").innerHTML,/Rainbow-equivalent/);
+  assert.match(elements.get("profile-content").innerHTML,/RAINBOW 1.5× BASE EQUIVALENT/);
+  vm.runInContext("focusedFlag=standoutRows()[0]",context);
+  api.renderOverview();
+  assert.match(elements.get("overview-rate").innerHTML,/HYPOTHETICAL RAINBOW 1.5× BASE/);
+
+  api.state.goldCoin=true;
+  assert.equal(evaluate("sellMode().factor"),1.75);
+  assert.equal(evaluate("rainbowBase(17500000000n)"),10000000000n);
+  assert.equal(evaluate("rainbowBase(15000000000n)"),8571428571n);
+  assert.equal(evaluate("rainbowBase(1n)"),1n);
+  assert.equal(evaluate("rainbowBase(0n)"),null);
+  assert.equal(evaluate("rainbowBase(-100n)"),null);
+  assert.equal(evaluate("rainbowRateHtml(-1)"),"");
+  api.renderMovement();api.renderProfile();api.renderOverview();
+  assert.match(elements.get("movement-list").innerHTML,/Rainbow \+ Gold Coin-equivalent/);
+  assert.match(elements.get("profile-content").innerHTML,/RAINBOW \+ GOLD COIN 1.75× BASE EQUIVALENT/);
+  assert.match(elements.get("overview-rate").innerHTML,/HYPOTHETICAL RAINBOW \+ GOLD COIN 1.75× BASE/);
+  assert.deepEqual(api.standoutRows().map(item=>[item.cp.day_key,item.row.key,item.severity,item.change.delta]),beforeFlags);
+  assert.equal(observations[2].balance,"25000000000");
+  api.state.goldCoin=false;
+  api.renderMovement();api.renderProfile();api.renderOverview();
+  assert.match(elements.get("profile-content").innerHTML,/RAINBOW 1.5× BASE EQUIVALENT/);
+  assert.doesNotMatch(elements.get("overview-rate").innerHTML,/GOLD COIN/);
+});
+
+test("both ledger pages provide an unchecked Gold Coin control",()=>{
+  for(const name of ["index.html","standouts.html"]){
+    const html=fs.readFileSync(path.join(__dirname,"../site",name),"utf8");
+    const toggle=html.match(/<input id="gold-coin-toggle"[^>]*>/)?.[0];
+    assert.ok(toggle);
+    assert.doesNotMatch(toggle,/\bchecked\b/);
+    assert.match(html,/1\.75×/);
+  }
+});
