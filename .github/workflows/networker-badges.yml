@@ -1,0 +1,51 @@
+name: Collect public badge evidence
+
+on:
+  workflow_dispatch:
+    inputs:
+      user_id:
+        description: Optional exact saved Roblox account ID; blank collects ledger and saved reference accounts
+        required: false
+        default: ''
+        type: string
+      max_pages:
+        description: Maximum pages per account; capped scans remain partial
+        required: true
+        default: '10'
+        type: choice
+        options: ['1', '5', '10']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: networker-badges
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate inventory contracts without credentials
+        run: |
+          python -m unittest discover -s tests -p 'test_network_badges.py'
+          node --test tests/test_network_badges.cjs
+      - name: Collect a bounded review artifact
+        env:
+          ROBLOX_OPEN_CLOUD_API_KEY: ${{ secrets.ROBLOX_OPEN_CLOUD_API_KEY }}
+          NETWORKER_USER_ID: ${{ inputs.user_id }}
+          NETWORKER_MAX_PAGES: ${{ inputs.max_pages }}
+        run: |
+          if [ -n "$NETWORKER_USER_ID" ]; then
+            python tools/scan_network_badges.py --user-id "$NETWORKER_USER_ID" --max-pages "$NETWORKER_MAX_PAGES" --max-requests 200 --output network-badges.json
+          else
+            python tools/scan_network_badges.py --max-pages "$NETWORKER_MAX_PAGES" --max-requests 200 --output network-badges.json
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-badge-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: network-badges.json
+          if-no-files-found: error
+          retention-days: 30
