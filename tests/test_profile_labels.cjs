@@ -80,7 +80,7 @@ test("profile and standalone standout show current names and preserve proof labe
   assert.match(elements.get("overview-content").innerHTML,/FreshUsername/);
   api.state.selected=null;
   api.renderEvidence();
-  assert.match(elements.get("evidence-grid").innerHTML,/Player profile balance · OriginalUsername/);
+  assert.match(elements.get("evidence-grid").innerHTML,/Player balance photo · OriginalUsername/);
 });
 
 test("username refresh preserves historical chart exclusions",()=>{

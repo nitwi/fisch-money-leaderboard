@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Preview/apply an untouched player-profile PNG as one unranked balance reading.
+"""Preview/apply an untouched PNG as one unranked player-balance reading.
 
 The referenced full-board photo supplies rank context and the earlier balance;
-the profile screenshot never asserts a new Top-50 position for other players.
+the later screenshot never asserts a new Top-50 position for other players.
 """
 import argparse
 import csv
@@ -10,7 +10,7 @@ import hashlib
 import json
 import re
 import shutil
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -29,9 +29,14 @@ def read_csv(path):
 
 
 def photo_time(name):
+    """Read local Screenshot PNG times or UTC chat image WebP times exactly."""
     match=re.fullmatch(r'Screenshot (\d{4}-\d{2}-\d{2}) (\d{6})\.png',name)
-    if not match:raise ValueError(f'Exact screenshot filename timestamp required: {name}')
-    local=datetime.strptime(' '.join(match.groups()),'%Y-%m-%d %H%M%S').replace(tzinfo=CHICAGO)
+    if match:
+        local=datetime.strptime(' '.join(match.groups()),'%Y-%m-%d %H%M%S').replace(tzinfo=CHICAGO)
+    else:
+        match=re.fullmatch(r'image\((\d{8})-(\d{6})\)\.webp',name)
+        if not match:raise ValueError(f'Exact screenshot filename timestamp required: {name}')
+        local=datetime.strptime(' '.join(match.groups()),'%Y%m%d %H%M%S').replace(tzinfo=timezone.utc).astimezone(CHICAGO)
     return local.isoformat(timespec='seconds')
 
 

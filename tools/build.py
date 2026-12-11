@@ -73,8 +73,12 @@ def add_profile_updates(site, manifest, evidence, raw_captures, capture_rows, se
         if source_time!=item['source_at_local']:
             raise ValueError(f'Profile update source photo time mismatch: {key}')
         source_at=datetime.fromisoformat(source_time)
-        session_at=datetime.fromisoformat(source_checkpoints[source['checkpoint']]['at'].replace('Z','+00:00'))
-        if not timedelta(0)<=session_at-source_at<=timedelta(minutes=5):
+        checkpoint=source_checkpoints[source['checkpoint']]
+        session_at=datetime.fromisoformat(checkpoint['at'].replace('Z','+00:00'))
+        within_owner_minute=(checkpoint['precision']=='user-supplied'
+                             and session_at.second==0 and session_at.microsecond==0
+                             and timedelta(0)<=source_at-session_at<timedelta(minutes=1))
+        if not (timedelta(0)<=session_at-source_at<=timedelta(minutes=5) or within_owner_minute):
             raise ValueError(f'Profile update source photo is outside its session: {key}')
         captured=datetime.fromisoformat(item['captured_at_local'])
         original_name=Path(item['image_path']).name.removeprefix(key+'_').replace('_',' ')

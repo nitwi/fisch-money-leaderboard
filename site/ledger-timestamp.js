@@ -24,9 +24,9 @@
       return captures.find(capture => capture.id === reading.source_checkpoint)?.precision || checkpoint.precision;
     }
     if (row) {
-      add("balance", row.profile_update ? "Selected balance · later profile photo" : "Selected balance photo", row.at,
+      add("balance", row.profile_update ? "Selected balance · later photo" : "Selected balance photo", row.at,
         row.balance_evidence || row.evidence, row.profile_update ? "profile-photo" : precisionFor(row),
-        row.profile_update ? "This plotted balance comes from the later player-profile photo." : "This is the recorded photo time for the selected balance.");
+        row.profile_update ? "This plotted balance comes from the later photo of this player's balance." : "This is the recorded photo time for the selected balance.");
       if (!choices.length) return { choices, message: "This balance has no valid recorded timestamp." };
       if (row.board_at && time.toUTC(row.board_at) !== choices[0].iso) {
         add("rank", "Earlier rank / board photo", row.board_at, row.evidence, "board-photo",

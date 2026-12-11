@@ -598,8 +598,7 @@ class LedgerTests(unittest.TestCase):
     def test_apathy_profile_photo_updates_only_the_balance_and_uses_exact_photo_interval(self):
         data=self.data
         self.assertEqual(data['version'],6)
-        self.assertEqual(len(data['profile_updates']),1)
-        update=data['profile_updates'][0]
+        update=next(item for item in data['profile_updates'] if item['id']=='PU0001')
         old=next(row for row in data['capture_observations'] if row['id']=='2026-11-12_2258_R02')
         latest=next(row for row in data['observations'] if row['day_key']=='2026-11-12' and row['key']==old['key'])
         previous=next(row for row in data['observations'] if row['day_key']=='2026-11-11' and row['key']==old['key'])
@@ -620,6 +619,39 @@ class LedgerTests(unittest.TestCase):
         proof=next(proof for proof in data['evidence'] if proof['id']=='PU0001')
         self.assertEqual((proof['kind'],proof['min'],proof['max']),("profile",None,None))
         self.assertEqual(proof['captured_at'],latest['at'])
+        self.assertEqual(hashlib.sha256((ROOT/'site'/proof['url']).read_bytes()).hexdigest(),proof['sha256'])
+
+    def test_apathy_later_board_crop_updates_only_december_10_balance(self):
+        data=self.data
+        checkpoint='2026-12-10_2252'
+        update=next(item for item in data['profile_updates'] if item['id']=='PU0002')
+        raw={row['rank']:row for row in data['capture_observations'] if row['checkpoint']==checkpoint}
+        session={row['rank']:row for row in data['session_observations'] if row['checkpoint']==checkpoint}
+        displayed={row['rank']:row for row in data['observations'] if row['day_key']=='2026-12-10'}
+        self.assertEqual((len(raw),len(session),len(displayed)),(50,50,50))
+        self.assertEqual((update['key'],update['source_rank'],update['source_evidence']),
+                         ('id:1316700350',1,'EV0292'))
+        self.assertEqual((raw[1]['balance'],session[1]['balance']),('373170663146','373170663146'))
+        self.assertEqual((raw[1]['at'],session[1]['at']),('2026-12-11T04:52:00Z','2026-12-11T04:52:00Z'))
+        self.assertEqual((update['source_at'],update['at']),('2026-12-11T04:52:35Z','2026-12-11T05:02:35Z'))
+        self.assertEqual((displayed[1]['balance'],displayed[1]['at']),('376395783521','2026-12-11T05:02:35Z'))
+        self.assertEqual((displayed[1]['board_balance'],displayed[1]['board_at']),
+                         ('373170663146','2026-12-11T04:52:35Z'))
+        self.assertEqual((displayed[1]['rank'],displayed[1]['evidence'],displayed[1]['balance_evidence']),
+                         (1,['EV0292'],['PU0002']))
+        self.assertEqual(int(update['balance'])-int(update['source_balance']),3_225_120_375)
+        for rank in range(2,51):
+            with self.subTest(rank=rank):
+                for field in ('balance','at','rank','key','evidence'):
+                    self.assertEqual(displayed[rank][field],session[rank][field])
+                    self.assertEqual(session[rank][field],raw[rank][field])
+                self.assertNotIn('profile_update',displayed[rank])
+        selected=next(cp for cp in data['checkpoints'] if cp['day_key']=='2026-12-10')
+        self.assertEqual((selected['id'],selected['at']),(checkpoint,'2026-12-11T04:52:00Z'))
+        self.assertEqual(selected['profile_updates'],['PU0002'])
+        proof=next(item for item in data['evidence'] if item['id']=='PU0002')
+        self.assertEqual((proof['kind'],proof['captured_at']),('profile','2026-12-11T05:02:35Z'))
+        self.assertTrue(proof['url'].endswith('PU0002_image(20261211-050235).webp'))
         self.assertEqual(hashlib.sha256((ROOT/'site'/proof['url']).read_bytes()).hexdigest(),proof['sha256'])
 
     def test_daily_import_rejects_duplicate_checkpoint_without_changing_originals(self):

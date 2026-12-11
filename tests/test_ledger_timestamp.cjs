@@ -43,6 +43,18 @@ test("another player on the board never inherits a later profile time", () => {
   assert.equal(result.choices.length, 1);
 });
 
+test("later leaderboard crop retains its balance time, original rank photo, and owner minute anchor", () => {
+  const result = timestampChoices(selected("2026-12-10_2252"));
+  assert.deepEqual(result.choices.map(item => [item.id, item.iso]), [
+    ["balance", "2026-12-11T05:02:35.000Z"],
+    ["rank", "2026-12-11T04:52:35.000Z"],
+    ["snapshot", "2026-12-11T04:52:00.000Z"]
+  ]);
+  assert.deepEqual(result.choices[0].evidence, ["PU0002"]);
+  assert.deepEqual(result.choices[1].evidence, ["EV0292"]);
+  assert.equal(result.choices[0].label, "Selected balance · later photo");
+});
+
 test("an early morning photo uses its actual date, not the previous leaderboard day", () => {
   const context = selected("2026-11-20_0008");
   assert.equal(context.checkpoint.day_key, "2026-11-19");
