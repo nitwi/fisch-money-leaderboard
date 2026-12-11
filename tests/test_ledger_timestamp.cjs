@@ -44,7 +44,12 @@ test("another player on the board never inherits a later profile time", () => {
 });
 
 test("later leaderboard crop retains its balance time, original rank photo, and owner minute anchor", () => {
-  const result = timestampChoices(selected("2026-12-10_2252"));
+  // This utility gate also runs before the publishing job rebuilds site/data.json.
+  const result = timestampChoices({
+    checkpoint: { id: "2026-12-10_2252", at: "2026-12-11T04:52:00Z", precision: "user-supplied", primary_evidence: ["EV0292"] },
+    row: { key: "id:1316700350", at: "2026-12-11T05:02:35Z", board_at: "2026-12-11T04:52:35Z", profile_update: "PU0002", evidence: ["EV0292"], balance_evidence: ["PU0002"] },
+    selectedKey: "id:1316700350"
+  });
   assert.deepEqual(result.choices.map(item => [item.id, item.iso]), [
     ["balance", "2026-12-11T05:02:35.000Z"],
     ["rank", "2026-12-11T04:52:35.000Z"],
