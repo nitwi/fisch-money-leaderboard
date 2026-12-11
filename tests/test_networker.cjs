@@ -482,7 +482,18 @@ test('published avatar observations reproduce independently audited all-history 
       assert.equal(newcomer[relation].items.length, 0);
     }
   }
-  const postCheckpointIds = new Set(['11863369122', '4988814182']);
+  const narwal = snapshot.accounts.find(item => item.id === '41686539');
+  if (narwal && checkpoint === '2026-11-26_0010') {
+    assert.equal(narwal.latest_rank, null, 'current rank belongs to the live ledger overlay');
+    assert.equal(network.reviewAvatar(narwal.avatar).status, 'unknown');
+    assert.equal(narwal.friends.status, 'unavailable');
+    assert.equal(narwal.friend_evidence.latest_website.displayed_total_count, 75);
+    assert.equal(narwal.followers.status, 'partial');
+    assert.equal(new Set(narwal.followers.items.map(item => item.id)).size, 36);
+    assert.equal(narwal.following.status, 'complete');
+    assert.deepEqual(narwal.following.items.map(item => item.id).sort(), ['102293970', '4682123']);
+  }
+  const postCheckpointIds = new Set(['11863369122', '4988814182', '41686539']);
   const archivedCohort = checkpoint === '2026-11-26_0010'
     ? snapshot.accounts.filter(item => !postCheckpointIds.has(item.id)) : snapshot.accounts;
   const batman = snapshot.accounts.find(item => item.id === '4988814182');
