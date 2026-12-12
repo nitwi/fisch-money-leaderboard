@@ -489,7 +489,7 @@ test('published avatar observations reproduce independently audited all-history 
     assert.equal(narwal.friends.status, 'unavailable');
     assert.equal(narwal.friend_evidence.latest_website.displayed_total_count, 75);
     assert.equal(narwal.followers.status, 'partial');
-    assert.equal(new Set(narwal.followers.items.map(item => item.id)).size, 36);
+    assert.equal(new Set(narwal.followers.items.map(item => item.id)).size, 72);
     assert.equal(narwal.following.status, 'complete');
     assert.deepEqual(narwal.following.items.map(item => item.id).sort(), ['102293970', '4682123']);
   }
