@@ -258,7 +258,9 @@ def append_journal(records, path=JOURNAL, *, allowed_sources=None):
 
 def avatar_source_url(value, user_id):
     """Keep only attributable, session-free Roblox equipped-avatar sources."""
-    if isinstance(value, str) and value == f"https://avatar.roblox.com/v1/users/{user_id}/avatar":
+    if isinstance(value, str) and value in {
+            f"https://avatar.roblox.com/v1/users/{user_id}/avatar",
+            f"https://avatar.roblox.com/v4/avatar/users/{user_id}?selectionTypes=AvatarModel"}:
         return value
     return website_url(value, user_id, profile=True)
 

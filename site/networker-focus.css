@@ -79,3 +79,26 @@
 .nwf-map .fng-inspector{max-height:640px}
 @media(max-width:850px){.nwf-map .fng-svg{height:490px}.nwf-map .fng-inspector{max-height:none}}
 @media(max-width:600px){.nwf-map .fng-svg{height:450px}}
+
+/* Badge evidence follows the inspected node; it never changes graph edges. */
+.nwf-badges{margin:0 0 14px}
+.nwf-badges h2{margin:3px 0 6px;font-size:1.3rem}
+.nwf-badges h3{font-size:.86rem;margin:14px 0 8px}
+.nwf-badge-account{font-size:.83rem;font-weight:750;color:var(--text);overflow-wrap:anywhere;margin:4px 0 10px}
+.nwf-badge-meta{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;margin-top:10px;font-size:.74rem;color:var(--muted)}
+.nwf-badge-status{display:inline-block;border:1px solid var(--border);border-radius:999px;padding:4px 9px;background:rgba(255,255,255,.04);color:var(--text);font-weight:750}
+.nwf-badge-status.is-complete{color:var(--cyan);border-color:rgba(41,248,255,.35)}
+.nwf-badge-status.is-partial{color:#f4d58d;border-color:rgba(244,213,141,.4)}
+.nwf-badge-counts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:11px 0}
+.nwf-badge-counts .nwf-stat strong{font-size:1.25rem}
+.nwf-badge-sources{display:flex;flex-wrap:wrap;align-items:center;gap:6px 15px;margin:10px 0;font-size:.73rem;color:var(--muted)}
+.nwf-badge-link{color:var(--cyan);font-size:.78rem;overflow-wrap:anywhere}
+.nwf-badge-list{display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin:6px 0}
+.nwf-badge-list li{padding:5px 8px;border:1px solid var(--border);background:rgba(255,255,255,.02);border-radius:7px}
+.nwf-badge-shared{border-top:1px solid var(--border);margin-top:14px;padding-top:1px}
+.nwf-badge-timeline{margin-top:14px;border-top:1px solid var(--border);padding-top:12px}
+.nwf-badge-timeline summary{cursor:pointer;color:var(--text);font-size:.82rem;font-weight:750}
+.nwf-badge-timeline ol{list-style:none;padding:0;margin:5px 0}
+.nwf-badge-timeline li{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:6px 0;border-bottom:1px solid rgba(104,166,190,.12)}
+.nwf-badge-timeline time{font-size:.73rem;color:var(--muted);flex-shrink:0}
+@media(max-width:600px){.nwf-badge-counts{grid-template-columns:1fr}.nwf-badge-counts .nwf-stat{display:flex;align-items:center;gap:10px}.nwf-badge-counts .nwf-stat strong{min-width:75px}.nwf-badge-timeline li{align-items:flex-start;flex-direction:column;gap:3px}}

@@ -1,0 +1,38 @@
+name: Networker API and evidence checks
+
+on:
+  pull_request:
+    paths:
+      - 'tools/*network*.py'
+      - 'site/network*'
+      - 'site/username-patterns.js'
+      - 'tests/*network*'
+      - 'tests/test_username_patterns.cjs'
+      - '.github/workflows/networker*.yml'
+      - '.github/workflows/pages.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/*network*.py'
+      - 'site/network*'
+      - 'site/username-patterns.js'
+      - 'tests/*network*'
+      - 'tests/test_username_patterns.cjs'
+      - '.github/workflows/networker*.yml'
+      - '.github/workflows/pages.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check collection, coverage and evidence boundaries
+        run: |
+          python -m unittest discover -s tests -p 'test_network*.py'
+          node --check site/network-badges.js
+          node --check site/networker-focus.js
+          node --test tests/test_networker.cjs tests/test_networker_focus.cjs tests/test_network_badges.cjs tests/test_network_avatar_v4.cjs tests/test_username_patterns.cjs tests/test_network_graph.cjs tests/network-graph-evidence.test.cjs
