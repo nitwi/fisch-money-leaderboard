@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-12T06:19:34.493Z",
+  "generated_at": "2026-12-14T20:46:46.293Z",
   "scan_started_at": "2026-11-24T08:34:44Z",
   "ledger_latest_checkpoint": {
     "id": "2026-11-26_0010",
@@ -200254,7 +200254,8 @@
           "api": {},
           "website_observation_ids": [
             "web_4629093cf0315796d4f53c787a7a1396",
-            "web_5fef6f87a476f3a6e2be7544d3d4734a"
+            "web_5fef6f87a476f3a6e2be7544d3d4734a",
+            "web_2c5ab29f062a2c11e81d386f4ca3984b"
           ]
         },
         "following": {
@@ -200272,7 +200273,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/25070710/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200286,6 +200287,38 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/25070710/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "25070710",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/25070710/profile"
+              }
+            ]
+          },
+          {
+            "id": "36130351",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/36130351/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "36130351",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/36130351/profile"
               }
             ]
           },
@@ -200294,7 +200327,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/123039974/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200308,6 +200341,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/123039974/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "123039974",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/123039974/profile"
               }
             ]
           },
@@ -200316,7 +200359,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/129141829/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200340,6 +200383,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/129141829/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "129141829",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/129141829/profile"
               }
             ]
           },
@@ -200348,7 +200401,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/164727485/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200362,6 +200415,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/164727485/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "164727485",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/164727485/profile"
               }
             ]
           },
@@ -200370,7 +200433,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/169092171/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200384,6 +200447,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/169092171/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "169092171",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/169092171/profile"
               }
             ]
           },
@@ -200392,7 +200465,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/182899764/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200406,6 +200479,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/182899764/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "182899764",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/182899764/profile"
               }
             ]
           },
@@ -200414,7 +200497,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/232597858/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200428,6 +200511,82 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/232597858/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "232597858",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/232597858/profile"
+              }
+            ]
+          },
+          {
+            "id": "698626995",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/698626995/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "698626995",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/698626995/profile"
+              }
+            ]
+          },
+          {
+            "id": "762628051",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/762628051/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "762628051",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/762628051/profile"
+              }
+            ]
+          },
+          {
+            "id": "1285990037",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/1285990037/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1285990037",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1285990037/profile"
               }
             ]
           },
@@ -200436,7 +200595,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1323165757/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200450,6 +200609,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1323165757/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1323165757",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1323165757/profile"
               }
             ]
           },
@@ -200458,7 +200627,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1336891510/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200480,6 +200649,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1336891510/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1336891510",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1336891510/profile"
               }
@@ -200490,7 +200669,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1338063765/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200512,6 +200691,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1338063765/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1338063765",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1338063765/profile"
               }
@@ -200522,7 +200711,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1452856461/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200544,6 +200733,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1452856461/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1452856461",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1452856461/profile"
               }
@@ -200554,7 +200753,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1480675222/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200576,6 +200775,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1480675222/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1480675222",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1480675222/profile"
               }
@@ -200586,7 +200795,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1493640960/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200610,6 +200819,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1493640960/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1493640960",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1493640960/profile"
               }
             ]
           },
@@ -200618,7 +200837,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1518503300/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200632,6 +200851,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1518503300/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1518503300",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1518503300/profile"
               }
             ]
           },
@@ -200640,7 +200869,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1682509814/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200662,6 +200891,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1682509814/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1682509814",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1682509814/profile"
               }
@@ -200672,7 +200911,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1685439626/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200696,6 +200935,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1685439626/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1685439626",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1685439626/profile"
               }
             ]
           },
@@ -200704,7 +200953,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1721434882/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200718,6 +200967,60 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1721434882/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1721434882",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1721434882/profile"
+              }
+            ]
+          },
+          {
+            "id": "1762250104",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/1762250104/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1762250104",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1762250104/profile"
+              }
+            ]
+          },
+          {
+            "id": "1766465886",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/1766465886/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1766465886",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1766465886/profile"
               }
             ]
           },
@@ -200726,7 +201029,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/1888303500/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200748,6 +201051,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/1888303500/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "1888303500",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/1888303500/profile"
               }
@@ -200758,7 +201071,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/2021555298/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200782,6 +201095,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/2021555298/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2021555298",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2021555298/profile"
               }
             ]
           },
@@ -200790,7 +201113,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/2061018247/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200804,6 +201127,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/2061018247/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2061018247",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2061018247/profile"
               }
             ]
           },
@@ -200812,7 +201145,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/2229635846/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200826,6 +201159,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/2229635846/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2229635846",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2229635846/profile"
               }
             ]
           },
@@ -200834,7 +201177,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/2323611634/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200858,6 +201201,60 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/2323611634/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2323611634",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2323611634/profile"
+              }
+            ]
+          },
+          {
+            "id": "2346174499",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/2346174499/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2346174499",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2346174499/profile"
+              }
+            ]
+          },
+          {
+            "id": "2363177732",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/2363177732/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2363177732",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2363177732/profile"
               }
             ]
           },
@@ -200866,7 +201263,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/2441376421/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200888,6 +201285,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2441376421/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2441376421",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/2441376421/profile"
               }
@@ -200898,7 +201305,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/2481693201/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200912,6 +201319,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/2481693201/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2481693201",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2481693201/profile"
               }
             ]
           },
@@ -200920,7 +201337,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/2581691601/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200934,6 +201351,38 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/2581691601/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2581691601",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2581691601/profile"
+              }
+            ]
+          },
+          {
+            "id": "2679196762",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/2679196762/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2679196762",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2679196762/profile"
               }
             ]
           },
@@ -200942,7 +201391,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/2688683502/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200964,6 +201413,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2688683502/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2688683502",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/2688683502/profile"
               }
@@ -200974,7 +201433,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/2872157350/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -200996,6 +201455,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2872157350/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2872157350",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/2872157350/profile"
               }
@@ -201006,7 +201475,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/2911957575/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201030,6 +201499,82 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/2911957575/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2911957575",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2911957575/profile"
+              }
+            ]
+          },
+          {
+            "id": "2950512215",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/2950512215/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2950512215",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2950512215/profile"
+              }
+            ]
+          },
+          {
+            "id": "2974559914",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/2974559914/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "2974559914",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2974559914/profile"
+              }
+            ]
+          },
+          {
+            "id": "3020237423",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/3020237423/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "3020237423",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/3020237423/profile"
               }
             ]
           },
@@ -201038,7 +201583,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/3185782546/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201052,6 +201597,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/3185782546/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "3185782546",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/3185782546/profile"
               }
             ]
           },
@@ -201060,7 +201615,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/3274183856/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201074,6 +201629,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/3274183856/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "3274183856",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/3274183856/profile"
               }
             ]
           },
@@ -201082,7 +201647,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/3536363675/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201106,6 +201671,38 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/3536363675/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "3536363675",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/3536363675/profile"
+              }
+            ]
+          },
+          {
+            "id": "3749523725",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/3749523725/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "3749523725",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/3749523725/profile"
               }
             ]
           },
@@ -201114,7 +201711,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/3908226802/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201128,6 +201725,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/3908226802/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "3908226802",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/3908226802/profile"
               }
             ]
           },
@@ -201136,7 +201743,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4104437361/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201158,6 +201765,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4104437361/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4104437361",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4104437361/profile"
               }
@@ -201168,7 +201785,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4130603341/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201190,6 +201807,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4130603341/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4130603341",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4130603341/profile"
               }
@@ -201200,7 +201827,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4339057577/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201222,6 +201849,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4339057577/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4339057577",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4339057577/profile"
               }
@@ -201232,7 +201869,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4428595919/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201254,6 +201891,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4428595919/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4428595919",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4428595919/profile"
               }
@@ -201264,7 +201911,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4439743665/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201288,6 +201935,38 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4439743665/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4439743665",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4439743665/profile"
+              }
+            ]
+          },
+          {
+            "id": "4596431916",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/4596431916/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4596431916",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4596431916/profile"
               }
             ]
           },
@@ -201296,7 +201975,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4697536066/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201318,6 +201997,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4697536066/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4697536066",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4697536066/profile"
               }
@@ -201328,7 +202017,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4711830649/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201352,6 +202041,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4711830649/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4711830649",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4711830649/profile"
               }
             ]
           },
@@ -201360,7 +202059,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4714275087/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201374,6 +202073,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4714275087/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4714275087",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4714275087/profile"
               }
             ]
           },
@@ -201382,7 +202091,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4784880387/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201396,6 +202105,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4784880387/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4784880387",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4784880387/profile"
               }
             ]
           },
@@ -201404,7 +202123,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4828747516/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201418,6 +202137,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4828747516/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4828747516",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4828747516/profile"
               }
             ]
           },
@@ -201426,7 +202155,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4906570287/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201440,6 +202169,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4906570287/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4906570287",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4906570287/profile"
               }
             ]
           },
@@ -201448,7 +202187,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/4923231448/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201462,6 +202201,60 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/4923231448/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4923231448",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4923231448/profile"
+              }
+            ]
+          },
+          {
+            "id": "4992979344",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/4992979344/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "4992979344",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/4992979344/profile"
+              }
+            ]
+          },
+          {
+            "id": "5007105186",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/5007105186/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5007105186",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5007105186/profile"
               }
             ]
           },
@@ -201470,7 +202263,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5081543938/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201494,6 +202287,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5081543938/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5081543938",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5081543938/profile"
               }
             ]
           },
@@ -201502,7 +202305,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5230896983/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201516,6 +202319,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5230896983/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5230896983",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5230896983/profile"
               }
             ]
           },
@@ -201524,7 +202337,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5236258565/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201538,6 +202351,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5236258565/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5236258565",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5236258565/profile"
               }
             ]
           },
@@ -201546,7 +202369,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5254341591/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201560,6 +202383,38 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5254341591/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5254341591",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5254341591/profile"
+              }
+            ]
+          },
+          {
+            "id": "5392659664",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/5392659664/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5392659664",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5392659664/profile"
               }
             ]
           },
@@ -201568,7 +202423,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5435079723/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201592,6 +202447,38 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5435079723/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5435079723",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5435079723/profile"
+              }
+            ]
+          },
+          {
+            "id": "5482300752",
+            "username": "",
+            "display_name": "",
+            "profile_url": "https://www.roblox.com/users/5482300752/profile",
+            "observed_at": "2026-12-14T20:46:13.649Z",
+            "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5482300752",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5482300752/profile"
               }
             ]
           },
@@ -201600,7 +202487,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5565797423/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201614,6 +202501,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5565797423/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5565797423",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5565797423/profile"
               }
             ]
           },
@@ -201622,7 +202519,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5614160500/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201636,6 +202533,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5614160500/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5614160500",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5614160500/profile"
               }
             ]
           },
@@ -201644,7 +202551,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5634306389/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201658,6 +202565,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5634306389/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5634306389",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5634306389/profile"
               }
             ]
           },
@@ -201666,7 +202583,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5639012129/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201690,6 +202607,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5639012129/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5639012129",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5639012129/profile"
               }
             ]
           },
@@ -201698,7 +202625,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5674624039/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201712,6 +202639,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5674624039/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5674624039",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5674624039/profile"
               }
             ]
           },
@@ -201720,7 +202657,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5677447880/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201734,6 +202671,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5677447880/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5677447880",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5677447880/profile"
               }
             ]
           },
@@ -201742,7 +202689,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5734860326/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201756,6 +202703,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5734860326/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5734860326",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5734860326/profile"
               }
             ]
           },
@@ -201764,7 +202721,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5744970499/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201778,6 +202735,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5744970499/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5744970499",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5744970499/profile"
               }
             ]
           },
@@ -201786,7 +202753,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5750498351/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201800,6 +202767,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5750498351/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5750498351",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5750498351/profile"
               }
             ]
           },
@@ -201808,7 +202785,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/5789447372/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201832,6 +202809,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/5789447372/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "5789447372",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/5789447372/profile"
               }
             ]
           },
@@ -201840,7 +202827,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/6078989173/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201854,6 +202841,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/6078989173/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "6078989173",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/6078989173/profile"
               }
             ]
           },
@@ -201862,7 +202859,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/7193516998/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201876,6 +202873,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/7193516998/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "7193516998",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/7193516998/profile"
               }
             ]
           },
@@ -201884,7 +202891,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/7222135451/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201898,6 +202905,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/7222135451/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "7222135451",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/7222135451/profile"
               }
             ]
           },
@@ -201906,7 +202923,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/7314514070/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201920,6 +202937,16 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/7314514070/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "7314514070",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/7314514070/profile"
               }
             ]
           },
@@ -201928,7 +202955,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/7486958702/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201950,6 +202977,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/7486958702/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "7486958702",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/7486958702/profile"
               }
@@ -201960,7 +202997,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/7718365446/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -201982,6 +203019,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/7718365446/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "7718365446",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/7718365446/profile"
               }
@@ -201992,7 +203039,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/7862848150/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -202014,6 +203061,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/7862848150/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "7862848150",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/7862848150/profile"
               }
@@ -202024,7 +203081,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/7974853994/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -202046,6 +203103,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/7974853994/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "7974853994",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/7974853994/profile"
               }
@@ -202056,7 +203123,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/8035058180/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -202078,6 +203145,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/8035058180/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "8035058180",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/8035058180/profile"
               }
@@ -202088,7 +203165,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/8108304858/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -202110,6 +203187,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/8108304858/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "8108304858",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/8108304858/profile"
               }
@@ -202120,7 +203207,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/8189656801/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -202142,6 +203229,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/8189656801/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "8189656801",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/8189656801/profile"
               }
@@ -202152,7 +203249,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/8415673158/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -202174,6 +203271,16 @@
                 "method": "roblox_website",
                 "source_label": "Roblox website",
                 "observed_at": "2026-12-12T06:18:43.489Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/8415673158/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "8415673158",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/8415673158/profile"
               }
@@ -202184,7 +203291,7 @@
             "username": "",
             "display_name": "",
             "profile_url": "https://www.roblox.com/users/10069032663/profile",
-            "observed_at": "2026-12-12T06:18:43.489Z",
+            "observed_at": "2026-12-14T20:46:13.649Z",
             "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
             "method": "roblox_website",
             "source_label": "Roblox website",
@@ -202208,12 +203315,22 @@
                 "observed_at": "2026-12-12T06:18:43.489Z",
                 "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
                 "profile_url": "https://www.roblox.com/users/10069032663/profile"
+              },
+              {
+                "observation_id": "web_2c5ab29f062a2c11e81d386f4ca3984b",
+                "source_id": "41686539",
+                "target_id": "10069032663",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-14T20:46:13.649Z",
+                "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/10069032663/profile"
               }
             ]
           }
         ],
-        "fetched_at": "2026-12-12T06:18:43.489Z",
-        "checked_at": "2026-12-12T06:18:43.489Z",
+        "fetched_at": "2026-12-14T20:46:13.649Z",
+        "checked_at": "2026-12-14T20:46:13.649Z",
         "source_url": "https://www.roblox.com/users/41686539/friends#!/followers",
         "attempted": true,
         "method": "roblox_website",
@@ -202221,7 +203338,8 @@
         "observation_ids": [
           "api_267975e10d73118e0ef61917396094c8",
           "web_4629093cf0315796d4f53c787a7a1396",
-          "web_5fef6f87a476f3a6e2be7544d3d4734a"
+          "web_5fef6f87a476f3a6e2be7544d3d4734a",
+          "web_2c5ab29f062a2c11e81d386f4ca3984b"
         ],
         "coverage_policy": "Latest complete observation replaces older positives; later partial positives are added. Later partial/unavailable checks make absence unknown.",
         "latest_complete_at": null
@@ -203327,6 +204445,16 @@
       "username": "",
       "display_name": "",
       "profile_url": "https://www.roblox.com/users/35963340/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
+      "id": "36130351",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/36130351/profile",
       "ledger": false,
       "target": false,
       "external": true,
@@ -215335,6 +216463,16 @@
       "aliases": []
     },
     {
+      "id": "698626995",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/698626995/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
       "id": "699064561",
       "username": "",
       "display_name": "",
@@ -216259,6 +217397,16 @@
       "username": "",
       "display_name": "",
       "profile_url": "https://www.roblox.com/users/762545902/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
+      "id": "762628051",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/762628051/profile",
       "ledger": false,
       "target": false,
       "external": true,
@@ -222953,6 +224101,16 @@
       ]
     },
     {
+      "id": "1285990037",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/1285990037/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
       "id": "1289229729",
       "username": "",
       "display_name": "",
@@ -228978,6 +230136,16 @@
       "aliases": []
     },
     {
+      "id": "1762250104",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/1762250104/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
       "id": "1763759427",
       "username": "",
       "display_name": "",
@@ -229002,6 +230170,16 @@
       "username": "",
       "display_name": "Unavailable",
       "profile_url": "https://www.roblox.com/users/1763992431/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
+      "id": "1766465886",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/1766465886/profile",
       "ledger": false,
       "target": false,
       "external": true,
@@ -235302,6 +236480,16 @@
       "aliases": []
     },
     {
+      "id": "2346174499",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/2346174499/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
       "id": "2346577959",
       "username": "",
       "display_name": "",
@@ -235396,6 +236584,16 @@
       "username": "",
       "display_name": "",
       "profile_url": "https://www.roblox.com/users/2361415519/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
+      "id": "2363177732",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/2363177732/profile",
       "ledger": false,
       "target": false,
       "external": true,
@@ -238412,6 +239610,16 @@
       "aliases": []
     },
     {
+      "id": "2679196762",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/2679196762/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
       "id": "2680363549",
       "username": "ethaaanm",
       "display_name": "ethan",
@@ -240188,6 +241396,16 @@
       "aliases": []
     },
     {
+      "id": "2950512215",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/2950512215/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
       "id": "2950562764",
       "username": "",
       "display_name": "",
@@ -240316,6 +241534,16 @@
       "username": "",
       "display_name": "",
       "profile_url": "https://www.roblox.com/users/2972875946/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
+      "id": "2974559914",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/2974559914/profile",
       "ledger": false,
       "target": false,
       "external": true,
@@ -240604,6 +241832,16 @@
       "aliases": [
         "Gursahil00"
       ]
+    },
+    {
+      "id": "3020237423",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/3020237423/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
     },
     {
       "id": "3020449991",
@@ -244912,6 +246150,16 @@
       "username": "",
       "display_name": "",
       "profile_url": "https://www.roblox.com/users/3748326679/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
+      "id": "3749523725",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/3749523725/profile",
       "ledger": false,
       "target": false,
       "external": true,
@@ -249343,6 +250591,16 @@
       "aliases": []
     },
     {
+      "id": "4596431916",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/4596431916/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
       "id": "4598984714",
       "username": "",
       "display_name": "",
@@ -252086,6 +253344,16 @@
       "aliases": []
     },
     {
+      "id": "4992979344",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/4992979344/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
       "id": "4993155780",
       "username": "",
       "display_name": "",
@@ -252150,6 +253418,16 @@
       "username": "",
       "display_name": "",
       "profile_url": "https://www.roblox.com/users/5003840223/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
+      "id": "5007105186",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/5007105186/profile",
       "ledger": false,
       "target": false,
       "external": true,
@@ -254843,6 +256121,16 @@
       "aliases": []
     },
     {
+      "id": "5392659664",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/5392659664/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
       "id": "5395661988",
       "username": "",
       "display_name": "",
@@ -255135,6 +256423,16 @@
       "username": "",
       "display_name": "",
       "profile_url": "https://www.roblox.com/users/5478696859/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": []
+    },
+    {
+      "id": "5482300752",
+      "username": "",
+      "display_name": "",
+      "profile_url": "https://www.roblox.com/users/5482300752/profile",
       "ledger": false,
       "target": false,
       "external": true,
@@ -272475,18 +273773,18 @@
   "website_observations": {
     "method": "roblox_website",
     "source_label": "Roblox website",
-    "journal_sha256": "d9d20a8f28136cac9217a2adfd58f0c434164288be32c0dac106a52665a27342",
+    "journal_sha256": "cdf673b91eb1b7ff47430edd61011efe806cd45a26a378e90a9b5b010f1b369a",
     "journal_hash_format": "canonical_jsonl_v1",
-    "observation_count": 338,
+    "observation_count": 339,
     "source_account_count": 69,
-    "latest_observed_at": "2026-12-12T06:18:43.489Z",
-    "follow_observation_count": 194,
+    "latest_observed_at": "2026-12-14T20:46:13.649Z",
+    "follow_observation_count": 195,
     "follow_source_count": 67,
     "ledger_source_count": 68,
     "complete_source_count": 15,
     "partial_source_count": 52,
     "unavailable_source_count": 2,
-    "external_node_count": 6391,
+    "external_node_count": 6409,
     "scope": "Directly visible friend and follow lists only; no recursive collection. API capabilities remain unchanged and separately attributable."
   },
   "historical_friend_edges": [],
