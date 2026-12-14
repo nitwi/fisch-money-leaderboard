@@ -10,14 +10,22 @@
 .range-controls input{color-scheme:dark;max-width:160px}
 .range-controls button:hover,.range-controls button:focus-visible{border-color:var(--cyan)}
 .range-explanation{grid-column:1/-1}
-.event-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-top:16px}
+.event-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start;gap:12px;margin-top:12px;max-height:min(22rem,45vh);max-height:min(22rem,45dvh);overflow-y:auto;overscroll-behavior-y:contain;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:var(--cyan) var(--panel2);padding:3px 9px 3px 3px;border-radius:10px}
+.event-list:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+.event-list::-webkit-scrollbar{width:9px}
+.event-list::-webkit-scrollbar-track{background:var(--panel2);border-radius:9px}
+.event-list::-webkit-scrollbar-thumb{background:var(--cyan);border:2px solid var(--panel2);border-radius:9px}
+.event-section .event-scroll-hint{margin-top:10px;font-size:11px;color:var(--cyan)}
 .event-card{display:flex;gap:12px;align-items:start;border:1px solid var(--border);border-left:3px solid var(--event-color);border-radius:10px;background:rgba(4,19,31,.45);padding:13px;min-width:0}
+.event-card-major{border-color:var(--event-color)}
+.event-major{display:inline-block;margin-bottom:6px;padding:3px 6px;border:1px solid var(--event-color);border-radius:5px;color:var(--event-color);font-size:9px;font-weight:800;letter-spacing:.08em}
 .event-icon{display:grid;place-items:center;position:relative;flex:0 0 42px;width:42px;height:52px;border:1px solid var(--event-color);border-radius:8px;background:rgba(154,219,231,.08);font-size:21px}
 .event-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .event-copy{min-width:0}
 .event-copy .event-jump{display:block;width:100%;padding:0;border:0;background:none;color:var(--text);font-weight:800;font-size:13px;text-align:left;line-height:1.45;overflow-wrap:anywhere}
 .event-jump:hover,.event-jump:focus-visible{color:var(--event-color);text-decoration:underline}
 .event-copy p{margin:5px 0}
+.event-outlook strong{color:var(--text)}
 .event-copy a{font-size:11px;color:var(--cyan);text-decoration:underline;text-underline-offset:3px;margin-right:12px}
 .event-copy a:hover,.event-copy a:focus-visible{color:var(--text)}
 .chart-card #chart g.annotation{cursor:pointer}

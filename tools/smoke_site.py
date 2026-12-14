@@ -419,9 +419,19 @@ try:
             assert page.locator('#chart').evaluate("el=>el.layout.xaxis.tickvals.includes('2026-11-14') && !el.layout.xaxis.tickvals.includes('2026-11-14#2')")
             assert page.locator('#chart').evaluate("el=>el.layout.annotations.some(mark=>mark.text==='WEEKEND') && !el.layout.annotations.some(mark=>mark.text==='SELL')")
         assert [event['day_key'] for event in data['checkpoints'] if event['day_key'] in ('2026-10-31','2026-11-07')]==['2026-10-31','2026-11-07']
-        assert page.evaluate("patchEvents.map(event=>[event.day,localDay(event.at)])")==[['2026-10-31','2026-10-31'],['2026-11-07','2026-11-07']]
-        assert {'v2.08','v2.09.1'}.issubset(set(page.locator('#chart').evaluate('el=>el.layout.annotations.map(event=>event.text)')))
-        assert page.locator('.event-card').count()==(3 if any(cp['day_key']=='2026-11-14' and cp['weekend_settlement'] for cp in data['checkpoints']) else 2)
+        assert page.evaluate("patchEvents.every(event=>event.day===localDay(event.at))")
+        assert {'v2.08','v2.09.1','v2.14 · MAJOR'}.issubset(set(page.locator('#chart').evaluate('el=>el.layout.annotations.map(event=>event.text)')))
+        assert page.locator('.event-card').count()==page.evaluate('patchEvents.length')+int(any(cp['day_key']=='2026-11-14' and cp['weekend_settlement'] for cp in data['checkpoints']))
+        fischmas=page.locator('.event-card[data-event="fischmas-3"]')
+        assert page.locator('.event-card').first.get_attribute('data-event')=='fischmas-3'
+        assert fischmas.locator('.event-major').inner_text()=='MAJOR META UPDATE'
+        assert 'Peppermints' in fischmas.inner_text() and '10× luck' in fischmas.inner_text()
+        assert 'Expected near term:' in fischmas.inner_text() and 'Potential later benefit:' in fischmas.inner_text()
+        assert 'https://fischipedia.org/wiki/2.14#2.14.0'==fischmas.locator('a').first.get_attribute('href')
+        assert fischmas.locator('a').nth(1).get_attribute('href')=='https://fischipedia.org/wiki/Weather#Northstar_Borealis'
+        assert fischmas.locator('a').last.get_attribute('href')=='https://fischipedia.org/wiki/File:Northstar_Borealis.png'
+        fischmas.locator('.event-jump').click()
+        assert page.locator('#capture-date').inner_text()=='Dec 12, 2026'
         assert 'https://fischipedia.org/wiki/2.08#2.08.0'==page.locator('.event-card[data-event="venue-encore"] a').first.get_attribute('href')
         assert 'https://fischipedia.org/wiki/2.09#2.09.1'==page.locator('.event-card[data-event="stellarwave-change"] a').first.get_attribute('href')
         assert 'Oct 31, 2026, 11:00 AM' in page.locator('.event-card[data-event="venue-encore"]').inner_text()
