@@ -5,7 +5,7 @@ const palette = ["#29f8ff","#ffd166","#c9a7ff","#61e5b3","#f990bd","#74a8ff","#f
 const patchEvents = [
   {id:"venue-encore",day:"2026-10-31",at:"2026-10-31T16:00:00Z",version:"v2.08",title:"Venue Encore · Black Fairy introduced",description:"Black Fairy became obtainable in Venue Encore; a new money-making option entered the game.",color:"#61e5b3",glyph:"✦",source:"https://fischipedia.org/wiki/2.08#2.08.0",icon:"https://static.wikitide.net/fischwiki/thumb/3/33/Black_Fairy.png/145px-Black_Fairy.png",credit:"https://fischipedia.org/wiki/File:Black_Fairy.png"},
   {id:"stellarwave-change",day:"2026-11-07",at:"2026-11-08T02:34:00Z",version:"v2.09.1",title:"Stellarwave Melody balance changes",description:"Sign and milestone bonuses and extra-catch benefits were sharply reduced; the patch also removed a weight penalty.",color:"#ffd166",glyph:"✧",source:"https://fischipedia.org/wiki/2.09#2.09.1",icon:"https://static.wikitide.net/fischwiki/thumb/4/45/Stellarwave_Melody.png/206px-Stellarwave_Melody.png",credit:"https://fischipedia.org/wiki/File:Stellarwave_Melody.png"},
-  {id:"fischmas-3",day:"2026-12-12",at:"2026-12-12T17:00:00Z",version:"v2.14",major:true,title:"Fischmas 3 · Northstar Borealis Totems",description:"Fischmas 3 introduces Peppermints and Northstar Borealis Totems, purchased with this event currency instead of C$. The totems summon Northstar Borealis weather, which grants 10× luck.",outlook:[{label:"Expected near term",text:"Lower C$ farming is expected as players focused on long-term progression grind Peppermints and stockpile totems for future play."},{label:"Potential later benefit",text:"Saved totems could boost future money making when used. Earnings effects are a forecast; they depend on player choices and future balance changes."}],color:"#b9b2ff",glyph:"❄",source:"https://fischipedia.org/wiki/2.14#2.14.0",resource:"https://fischipedia.org/wiki/Weather#Northstar_Borealis",resourceLabel:"Northstar Borealis effects",icon:"assets/meta/northstar-borealis.png",credit:"https://fischipedia.org/wiki/File:Northstar_Borealis.png",creditLabel:"Weather icon credit"}
+  {id:"fischmas-3",day:"2026-12-12",at:"2026-12-12T17:00:00Z",version:"v2.14",major:true,title:"Fischmas 3 · Northstar Borealis Totems",description:"Fischmas 3 introduces Peppermints and Northstar Borealis Totems, purchased with this event currency instead of C$. The totems summon Northstar Borealis weather, which grants 10× luck.",outlook:[{label:"Expected near term",text:"Lower C$ farming is expected as players focused on long-term progression grind Peppermints and stockpile totems for future play."},{label:"Potential later benefit",text:"Saved totems could boost future money making when used. Earnings effects are a forecast; they depend on player choices and future balance changes."}],color:"#b9b2ff",glyph:"❄",source:"https://fischipedia.org/wiki/2.14#2.14.0",resource:"https://fischipedia.org/wiki/Weather#Northstar_Borealis",resourceLabel:"Northstar Borealis effects",icon:"assets/meta/fischmas-3.png",artwork:true,credit:"https://fischipedia.org/wiki/File:Fischmas_3.png",creditLabel:"Fischmas artwork credit"}
 ];
 // Preserve photographed balances and proofs; moderator-requested exclusions affect graph traces only.
 // BloxHeroj8 and Nexvolt00: game bans reported by the ledger owner on 2026-11-24.
@@ -14,7 +14,7 @@ const chartExcludedKeys = new Set(["id:8144154137","id:9579548886","id:120262342
 // Match username until the Roblox numeric account identity is independently resolved.
 const chartExcludedNames = new Set(["holladayyyyyyy"]);
 const isChartExcluded = (key) => chartExcludedKeys.has(key) || [player(key).roblox_name,player(key).name,...(player(key).aliases||[])].some(name=>chartExcludedNames.has(String(name).toLowerCase()));
-const state = {goldCoin:false,data:null, index:0, selected:null, view:"all", filter:"all", highlightPage:0, standoutSeverity:"all", standoutSearch:"", rangeStart:null, rangeEnd:null, byCapture:new Map(), byPlayer:new Map(), playerMeta:new Map(), proofs:new Map(), profileUpdates:new Map(), chartBound:false};
+const state = {goldCoin:false,data:null, index:0, selected:null, metaEvent:null, chartRevision:0, view:"all", filter:"all", highlightPage:0, standoutSeverity:"all", standoutSearch:"", rangeStart:null, rangeEnd:null, byCapture:new Map(), byPlayer:new Map(), playerMeta:new Map(), proofs:new Map(), profileUpdates:new Map(), chartBound:false};
 const byId = (id) => state.proofs.get(id);
 const compact = (amount) => {
   if (amount === null || amount === undefined) return "—";
@@ -201,13 +201,15 @@ function setSelected(key) {
   window.history.replaceState(null,"",u);
   render();
 }
-function moveTo(index) { state.index=Math.max(0,Math.min(state.data.checkpoints.length-1,index)); $("capture-slider").value=state.index; const u=new URL(location.href),cp=state.data.checkpoints[state.index];if(u.searchParams.has("day"))u.searchParams.set("day",cp.day_key);if(u.searchParams.has("snapshot")||cp.day_snapshot_count>1)u.searchParams.set("snapshot",cp.id);if(u.searchParams.has("day")||u.searchParams.has("snapshot"))history.replaceState(null,"",u);render(); }
+function moveTo(index,{preserveMeta=false}={}) { if(!preserveMeta)clearMetaFocus();state.index=Math.max(0,Math.min(state.data.checkpoints.length-1,index)); $("capture-slider").value=state.index; const u=new URL(location.href),cp=state.data.checkpoints[state.index];if(u.searchParams.has("day"))u.searchParams.set("day",cp.day_key);if(u.searchParams.has("snapshot")||cp.day_snapshot_count>1)u.searchParams.set("snapshot",cp.id);if(u.searchParams.has("day")||u.searchParams.has("snapshot"))history.replaceState(null,"",u);render(); }
 function setRateRange(start,end) {
   const first=state.data.checkpoints[0].day_key, last=state.data.checkpoints.at(-1).day_key;
   const bound=(day)=>day<first?first:day>last?last:day;
   state.rangeStart=bound(start);
   const endDay=bound(end);
   state.rangeEnd=endDay<state.rangeStart?state.rangeStart:endDay;
+  const activeMeta=metaById(state.metaEvent);
+  if(activeMeta&&(activeMeta.day<state.rangeStart||activeMeta.day>state.rangeEnd))clearMetaFocus();
   $("range-start").value=state.rangeStart;$("range-end").value=state.rangeEnd;
   const u=new URL(location.href);
   if(state.rangeStart===first && state.rangeEnd===last){u.searchParams.delete("from");u.searchParams.delete("to");}
@@ -215,28 +217,82 @@ function setRateRange(start,end) {
   history.replaceState(null,"",u);
   renderChart();renderProfile();
 }
+function metaById(id) {
+  const patch=patchEvents.find(event=>event.id===id);
+  if(patch)return patch;
+  if(id!=="weekend-settlement")return null;
+  const cp=state.data?.checkpoints.find(item=>item.day_key==="2026-11-14"&&weekendSettlement(item));
+  return cp?{id,day:cp.day_key,at:cp.at,checkpoint:cp.id,title:"Saturday settlement baseline",version:"WEEKEND",color:"#61e5b3"}:null;
+}
+function renderMetaSelection() {
+  const event=metaById(state.metaEvent);
+  $("event-list")?.querySelectorAll(".event-card").forEach(card=>{
+    const selected=card.dataset.event===event?.id;
+    card.classList.toggle("is-selected",selected);
+    card.querySelector(".event-jump")?.setAttribute("aria-pressed",String(selected));
+  });
+  const note=$("meta-focus");
+  if(!note)return;
+  note.hidden=!event;
+  if(!event){note.textContent="";return;}
+  const captured=state.data.checkpoints.some(cp=>cp.day_key===event.day);
+  note.style.setProperty("--event-color",event.color);
+  note.innerHTML=`<strong>Selected meta · ${safe(event.title)}</strong><span>${safe(dayLabel(event.day))} · ${safe(event.version)}${captured?" · Highlighted on the chart":" · No leaderboard photo recorded for this date"}</span>`;
+}
+function clearMetaFocus() {
+  state.metaEvent=null;
+  const url=new URL(location.href);
+  if(url.searchParams.has("meta")){url.searchParams.delete("meta");history.replaceState(null,"",url);}
+  renderMetaSelection();
+}
+function focusMeta(id,{scroll=true}={}) {
+  const event=metaById(id);
+  if(!event)return;
+  const cps=state.data.checkpoints;
+  const index=event.checkpoint?cps.findIndex(cp=>cp.id===event.checkpoint):cps.findLastIndex(cp=>cp.day_key===event.day);
+  if(state.selected&&(event.day<state.rangeStart||event.day>state.rangeEnd))setRateRange(event.day<state.rangeStart?event.day:state.rangeStart,event.day>state.rangeEnd?event.day:state.rangeEnd);
+  state.metaEvent=event.id;
+  state.chartRevision+=1;
+  if(index>=0)moveTo(index,{preserveMeta:true});else render();
+  const url=new URL(location.href);
+  url.searchParams.set("meta",event.id);url.searchParams.set("day",event.day);
+  if(index>=0)url.searchParams.set("snapshot",cps[index].id);else url.searchParams.delete("snapshot");
+  url.hash="chart";
+  history.replaceState(null,"",url);
+  if(scroll)($("chart").closest(".chart-card")||$("chart")).scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+function bindEventScroller() {
+  const list=$("event-list"),previous=$("event-prev"),next=$("event-next");
+  if(!list||!previous||!next)return;
+  const behavior=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
+  const update=()=>{previous.disabled=list.scrollLeft<=1;next.disabled=list.scrollLeft>=list.scrollWidth-list.clientWidth-1;};
+  const step=direction=>list.scrollBy({left:direction*((list.querySelector(".event-card")?.getBoundingClientRect().width||list.clientWidth)+12),behavior:behavior()});
+  previous.addEventListener("click",()=>step(-1));next.addEventListener("click",()=>step(1));
+  list.addEventListener("scroll",update,{passive:true});
+  list.addEventListener("keydown",event=>{
+    if(event.target!==list)return;
+    if(event.key==="ArrowLeft"||event.key==="ArrowRight"){event.preventDefault();step(event.key==="ArrowLeft"?-1:1);}
+    if(event.key==="Home"||event.key==="End"){event.preventDefault();list.scrollTo({left:event.key==="Home"?0:list.scrollWidth,behavior:behavior()});}
+  });
+  window.addEventListener("resize",update);
+  update();
+}
 function renderEvents() {
-  const notices=patchEvents.map(event=>({at:event.at,html:`<article class="event-card${event.major?" event-card-major":""}" style="--event-color:${safe(event.color)}" data-event="${safe(event.id)}"><span class="event-icon"><span aria-hidden="true">${safe(event.glyph)}</span><img src="${safe(event.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span><div class="event-copy">${event.major?'<span class="event-major">MAJOR META UPDATE</span>':""}<button type="button" class="event-jump" data-event-day="${safe(event.day)}" aria-label="View ${safe(event.title)} on the ledger">${safe(event.version)} · ${safe(event.title)} ↗</button><p>${safe(labelDate(event.at))} · ${safe(event.description)}</p>${(event.outlook||[]).map(item=>`<p class="event-outlook"><strong>${safe(item.label)}:</strong> ${safe(item.text)}</p>`).join("")}<a href="${safe(event.source)}" target="_blank" rel="noopener noreferrer">Wiki patch notes ↗</a>${event.resource?`<a href="${safe(event.resource)}" target="_blank" rel="noopener noreferrer">${safe(event.resourceLabel)} ↗</a>`:""}<a href="${safe(event.credit)}" target="_blank" rel="noopener noreferrer">${safe(event.creditLabel||"Rod image credit")} ↗</a></div></article>`}));
+  const notices=patchEvents.map(event=>{
+    const media=`<span class="event-icon${event.artwork?" event-artwork":""}"><span aria-hidden="true">${safe(event.glyph)}</span><img src="${safe(event.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`;
+    return {at:event.at,html:`<article class="event-card${event.major?" event-card-major":""}" style="--event-color:${safe(event.color)}" data-event="${safe(event.id)}">${event.artwork?"":media}<div class="event-copy">${event.artwork?media:""}${event.major?'<span class="event-major">MAJOR META UPDATE</span>':""}<button type="button" class="event-jump" data-event-day="${safe(event.day)}" aria-pressed="false" aria-label="View ${safe(event.title)} on the ledger">${safe(event.version)} · ${safe(event.title)} ↗</button><p>${safe(labelDate(event.at))} · ${safe(event.description)}</p>${(event.outlook||[]).map(item=>`<p class="event-outlook"><strong>${safe(item.label)}:</strong> ${safe(item.text)}</p>`).join("")}<a href="${safe(event.source)}" target="_blank" rel="noopener noreferrer">Wiki patch notes ↗</a>${event.resource?`<a href="${safe(event.resource)}" target="_blank" rel="noopener noreferrer">${safe(event.resourceLabel)} ↗</a>`:""}<a href="${safe(event.credit)}" target="_blank" rel="noopener noreferrer">${safe(event.creditLabel||"Rod image credit")} ↗</a></div></article>`};
+  });
   const weekend=state.data.checkpoints.find(cp=>cp.day_key==='2026-11-14'&&weekendSettlement(cp));
   if(weekend){
     const proof=byId(weekend.primary_evidence[0]);
     notices.push({at:weekend.at,html:`<article class="event-card" style="--event-color:#61e5b3" data-event="weekend-settlement"><span class="event-icon" aria-hidden="true">↗</span><div class="event-copy"><button type="button" class="event-jump" data-event-capture="${safe(weekend.id)}">Saturday settlement baseline · ${safe(labelDate(weekend.at))} ↗</button><p>Owner-supplied before/after and later Saturday photos describe one end-of-week held-balance level. Earlier images remain context; the balance step is not an hourly earning rate.</p>${proof?`<a href="${safe(evidenceUrl(proof))}" target="_blank" rel="noopener noreferrer">Selected board proof ${safe(proof.id)} ↗</a>`:""}</div></article>`});
   }
   $("event-list").innerHTML=notices.sort((a,b)=>new Date(b.at)-new Date(a.at)).map(notice=>notice.html).join("");
-  if(weekend){
-    $("event-list").querySelector("[data-event-capture]").addEventListener("click",()=>{
-      moveTo(state.data.checkpoints.findIndex(cp=>cp.id===weekend.id));
-      const u=new URL(location.href);u.searchParams.set("day",weekend.day_key);u.searchParams.set("snapshot",weekend.id);history.replaceState(null,"",u);
-      $("chart").scrollIntoView({behavior:"smooth",block:"start"});
-    });
-  }
-  $("event-list").querySelectorAll("[data-event-day]").forEach(el=>el.addEventListener("click",()=>{
-    const index=state.data.checkpoints.findIndex(cp=>cp.day_key===el.dataset.eventDay);
-    if(index>=0){
-      if(state.selected&&(el.dataset.eventDay<state.rangeStart||el.dataset.eventDay>state.rangeEnd))setRateRange(state.data.checkpoints[0].day_key,state.data.checkpoints.at(-1).day_key);
-      moveTo(index);$("chart").scrollIntoView({behavior:"smooth",block:"start"});
-    }
+  $("event-list").querySelectorAll(".event-card").forEach(card=>card.addEventListener("click",event=>{
+    if(event.target.closest("a"))return;
+    focusMeta(card.dataset.event);
   }));
+  renderMetaSelection();
 }
 function renderControls() {
   const cps=state.data.checkpoints, cp=cps[state.index];
@@ -267,7 +323,10 @@ function renderControls() {
 }
 function renderChart() {
   const node=$("chart"), cps=state.data.checkpoints;
-  const slots=chartSlots(cps,cps[0].day_key,cps.at(-1).day_key).filter(slot=>!state.selected || slot.day>=state.rangeStart && slot.day<=state.rangeEnd);
+  const focusedMeta=metaById(state.metaEvent);
+  const firstDay=focusedMeta&&focusedMeta.day<cps[0].day_key?focusedMeta.day:cps[0].day_key;
+  const lastDay=focusedMeta&&focusedMeta.day>cps.at(-1).day_key?focusedMeta.day:cps.at(-1).day_key;
+  const slots=chartSlots(cps,firstDay,lastDay).filter(slot=>!state.selected || slot.day>=state.rangeStart && slot.day<=state.rangeEnd || slot.day===focusedMeta?.day);
   const days=slots.map(slot=>slot.id);
   const compactTicks=node.clientWidth<500;
   const selected=state.selected, graphedSelected=selected&&!isChartExcluded(selected)?selected:null, limit=state.filter==="all"?50:Number(state.filter);
@@ -295,17 +354,20 @@ function renderChart() {
   const ymax=Math.max(...maxY)*1.08;
   const visibleEvents=patchEvents.filter(event=>days.includes(event.day));
   const saturdaySlots=slots.filter(slot=>weekendSettlement(slot.cp));
+  const focusedSlots=slots.map((slot,index)=>({slot,index})).filter(({slot})=>slot.day===focusedMeta?.day);
+  const metaBand=focusedSlots.length?[{type:"rect",xref:"x",x0:focusedSlots[0].index-.45,x1:focusedSlots.at(-1).index+.45,y0:0,y1:1,yref:"paper",fillcolor:focusedMeta.color,opacity:.18,line:{width:0},layer:"below"}]:[];
   const layout={height:node.clientHeight||495,autosize:true,paper_bgcolor:"rgba(0,0,0,0)",plot_bgcolor:"rgba(4,19,31,.44)",font:{color:"#9cbdcc",family:"Inter, Segoe UI, Arial",size:10},margin:{l:65,r:20,t:38,b:55},hovermode:"closest",hoverlabel:{bgcolor:"#0c2b3f",bordercolor:"#29f8ff",font:{color:"#e8fbff"}},
     xaxis:{type:"category",categoryorder:"array",categoryarray:days,range:[-.5,days.length-.5],tickmode:"array",tickvals:days,ticktext:slots.map((slot,index)=>slot.index?compactTicks?`#${slot.index+1}`:new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",hour:"numeric",minute:"2-digit"}).format(new Date(slot.cp.at)):compactTicks&&index%3!==0&&!slot.day.endsWith("-01")&&index!==days.length-1&&slot.count<2?"":index===0||slot.day.endsWith("-01")?dayLabel(slot.day).replace(/,\s*\d{4}$/,""):slot.day.slice(-2)),tickangle:compactTicks?-30:-45,tickfont:{size:9},gridcolor:"rgba(154,219,231,.1)"},
     yaxis:{title:"HELD C$",range:[0,ymax],tickformat:"~s",gridcolor:"rgba(154,219,231,.1)",zeroline:false},
-    shapes:[...visibleEvents.map(event=>({type:"line",x0:event.day,x1:event.day,y0:0,y1:1,yref:"paper",line:{color:event.color,width:2,dash:"dash"}})),...saturdaySlots.map(slot=>({type:"line",x0:slot.id,x1:slot.id,y0:0,y1:1,yref:"paper",line:{color:"#61e5b3",width:1.6,dash:"dash"}})),...(selectedSlot?[{type:"line",x0:selectedSlot.id,x1:selectedSlot.id,y0:0,y1:1,yref:"paper",line:{color:"#ffd166",width:1.4,dash:"dot"}}]:[])],
-    annotations:[...visibleEvents.map(event=>({x:event.day,xref:"x",y:1,yref:"paper",yanchor:"bottom",showarrow:false,text:event.major?`${event.version} · MAJOR`:event.version,hovertext:safe(event.title),font:{color:event.color,size:10},bgcolor:"#071927",bordercolor:event.color,borderwidth:1,borderpad:3})),...saturdaySlots.map(slot=>({x:slot.id,xref:"x",y:.90,yref:"paper",yanchor:"bottom",showarrow:false,captureevents:true,text:"WEEKEND",font:{color:"#61e5b3",size:9},bgcolor:"#071927",bordercolor:"#61e5b3",borderwidth:1,borderpad:2}))],uirevision:"money-ledger"};
+    shapes:[...metaBand,...visibleEvents.map(event=>({type:"line",x0:event.day,x1:event.day,y0:0,y1:1,yref:"paper",line:{color:event.color,width:event.id===focusedMeta?.id?4:2,dash:event.id===focusedMeta?.id?"solid":"dash"}})),...saturdaySlots.map(slot=>({type:"line",x0:slot.id,x1:slot.id,y0:0,y1:1,yref:"paper",line:{color:"#61e5b3",width:slot.cp.id===focusedMeta?.checkpoint?4:1.6,dash:slot.cp.id===focusedMeta?.checkpoint?"solid":"dash"}})),...(selectedSlot&&!focusedMeta?[{type:"line",x0:selectedSlot.id,x1:selectedSlot.id,y0:0,y1:1,yref:"paper",line:{color:"#ffd166",width:1.4,dash:"dot"}}]:[])],
+    annotations:[...visibleEvents.map(event=>({name:`meta:${event.id}`,x:event.day,xref:"x",y:1,yref:"paper",yanchor:"bottom",showarrow:false,captureevents:true,text:event.major?`${event.version} · MAJOR`:event.version,hovertext:safe(event.title),font:{color:event.id===focusedMeta?.id?"#071927":event.color,size:event.id===focusedMeta?.id?11:10},bgcolor:event.id===focusedMeta?.id?event.color:"#071927",bordercolor:event.color,borderwidth:event.id===focusedMeta?.id?2:1,borderpad:3})),...saturdaySlots.map(slot=>({x:slot.id,xref:"x",y:.90,yref:"paper",yanchor:"bottom",showarrow:false,captureevents:true,text:"WEEKEND",font:{color:slot.cp.id===focusedMeta?.checkpoint?"#071927":"#61e5b3",size:9},bgcolor:slot.cp.id===focusedMeta?.checkpoint?"#61e5b3":"#071927",bordercolor:"#61e5b3",borderwidth:1,borderpad:2}))],uirevision:`money-ledger-${state.chartRevision}`};
   // Extra intraday photo ticks follow the viewer's timezone; day buckets remain Chicago cycles.
   layout.xaxis.ticktext=layout.xaxis.ticktext.map((text,index)=>slots[index].index&&!compactTicks?labelTime(slots[index].cp.at):text);
   Plotly.react(node,plot,layout,{displayModeBar:false,responsive:true,scrollZoom:false});
   if (!state.chartBound) {
     node.on("plotly_click",(event)=>{const marker=event.points?.[0],key=marker?.data?.meta?.key,id=marker?.customdata?.[7];const index=state.data.checkpoints.findIndex(cp=>cp.id===id);if(index>=0)moveTo(index);if(key)setSelected(key);if(index>=0){const u=new URL(location.href);u.searchParams.set("day",state.data.checkpoints[index].day_key);u.searchParams.set("snapshot",id);history.replaceState(null,"",u);}});
     node.on("plotly_clickannotation",(event)=>{
+      if(event.annotation?.name?.startsWith("meta:")){focusMeta(event.annotation.name.slice(5),{scroll:false});return;}
       const slot=chartSlots(state.data.checkpoints,state.data.checkpoints[0].day_key,state.data.checkpoints.at(-1).day_key).find(item=>item.id===event.annotation?.x&&item.cp);
       if(!slot)return;
       moveTo(state.data.checkpoints.findIndex(cp=>cp.id===slot.cp.id));
@@ -551,7 +613,7 @@ function renderCommandTimestamp() {
     proofs: state.proofs
   });
 }
-function render(){renderControls();renderStandoutTeaser();renderChart();renderMovement();renderProfile();renderEvidence();renderCommandTimestamp();}
+function render(){renderControls();renderStandoutTeaser();renderMetaSelection();renderChart();renderMovement();renderProfile();renderEvidence();renderCommandTimestamp();}
 async function init(){
   try{
     const response=await fetch("data.json",{cache:"no-cache"});if(!response.ok)throw new Error(`HTTP ${response.status}`);
@@ -580,11 +642,12 @@ async function init(){
     $("range-all").addEventListener("click",()=>setRateRange(firstDay,lastDay));
     for(const event of patchEvents)if(localDay(event.at)!==event.day)throw new Error(`Patch event date mismatch: ${event.id}`);
     renderEvents();
+    bindEventScroller();
     state.index=requestedById>=0?requestedById:requestedIndex>=0?requestedIndex:data.checkpoints.length-1;
     const requested=url.searchParams.get("player");if(requested && state.playerMeta.has(requested))state.selected=requested;
     $("capture-slider").max=String(data.checkpoints.length-1);$("capture-slider").addEventListener("input",(ev)=>moveTo(Number(ev.target.value)));
     $("prev").addEventListener("click",()=>moveTo(state.index-1));$("next").addEventListener("click",()=>moveTo(state.index+1));
-    $("clear").addEventListener("click",()=>{setRateRange(firstDay,lastDay);setSelected(null);});$("profile-clear").addEventListener("click",()=>setSelected(null));
+    $("clear").addEventListener("click",()=>{clearMetaFocus();setRateRange(firstDay,lastDay);setSelected(null);});$("profile-clear").addEventListener("click",()=>setSelected(null));
     $("top-filter").addEventListener("change",(ev)=>{state.filter=ev.target.value;renderChart();});
     let resizeTimer;
     window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.data&&window.Plotly)renderChart();},120);});
@@ -592,6 +655,7 @@ async function init(){
     document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener("click",()=>{state.view=el.dataset.view;document.querySelectorAll("[data-view]").forEach(btn=>btn.classList.toggle("active",btn===el));renderMovement();}));
     $("lightbox").addEventListener("click",(ev)=>{if(ev.target===$("lightbox"))$("lightbox").close();});
     render();
+    if(metaById(url.searchParams.get("meta")))focusMeta(url.searchParams.get("meta"),{scroll:true});
     if (location.hash === "#point-timestamp") $("point-timestamp")?.scrollIntoView({block:"start",behavior:"instant"});
   }catch(error){$("notice").hidden=false;$("notice").textContent=`Could not load the evidence ledger: ${error.message}`;$("capture-date").textContent="Data unavailable";}
 }

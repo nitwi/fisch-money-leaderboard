@@ -429,9 +429,18 @@ try:
         assert 'Expected near term:' in fischmas.inner_text() and 'Potential later benefit:' in fischmas.inner_text()
         assert 'https://fischipedia.org/wiki/2.14#2.14.0'==fischmas.locator('a').first.get_attribute('href')
         assert fischmas.locator('a').nth(1).get_attribute('href')=='https://fischipedia.org/wiki/Weather#Northstar_Borealis'
-        assert fischmas.locator('a').last.get_attribute('href')=='https://fischipedia.org/wiki/File:Northstar_Borealis.png'
+        assert fischmas.locator('a').last.get_attribute('href')=='https://fischipedia.org/wiki/File:Fischmas_3.png'
+        assert fischmas.locator('.event-artwork img').get_attribute('src')=='assets/meta/fischmas-3.png'
         fischmas.locator('.event-jump').click()
         assert page.locator('#capture-date').inner_text()=='Dec 12, 2026'
+        assert fischmas.locator('.event-jump').get_attribute('aria-pressed')=='true'
+        assert 'Fischmas 3' in page.locator('#meta-focus').inner_text() and 'Dec 12, 2026' in page.locator('#meta-focus').inner_text()
+        assert 'meta=fischmas-3' in page.url and 'day=2026-12-12' in page.url
+        assert page.locator('#chart').evaluate("el=>el.layout.shapes.some(shape=>shape.type==='rect' && shape.layer==='below') && el.layout.shapes.some(shape=>shape.type==='line' && shape.x0==='2026-12-12' && shape.line.width===4 && shape.line.dash==='solid')")
+        page.locator('#next').click()
+        assert page.locator('#meta-focus').is_hidden() and 'meta=' not in page.url
+        assert fischmas.locator('.event-jump').get_attribute('aria-pressed')=='false'
+        assert page.locator('#event-list').evaluate("el=>getComputedStyle(el).overflowX==='auto' && el.scrollWidth>el.clientWidth && el.scrollHeight<=el.clientHeight+1")
         assert 'https://fischipedia.org/wiki/2.08#2.08.0'==page.locator('.event-card[data-event="venue-encore"] a').first.get_attribute('href')
         assert 'https://fischipedia.org/wiki/2.09#2.09.1'==page.locator('.event-card[data-event="stellarwave-change"] a').first.get_attribute('href')
         assert 'Oct 31, 2026, 11:00 AM' in page.locator('.event-card[data-event="venue-encore"]').inner_text()
@@ -441,6 +450,7 @@ try:
         assert page.locator('#capture-date').inner_text()=='Nov 7, 2026'
         page.locator('.event-card[data-event="venue-encore"] .event-jump').click()
         assert page.locator('#capture-date').inner_text()=='Oct 31, 2026'
+        assert 'Black Fairy' in page.locator('#meta-focus').inner_text()
         assert page.locator('#profile-range').is_hidden()
         page.locator('#search').fill('ismyaimbotworking')
         assert page.locator('#profile-range').is_visible()
