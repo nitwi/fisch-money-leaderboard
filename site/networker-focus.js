@@ -218,10 +218,11 @@
     const doc = global.document;
     const core = global.FischNetworker, graph = global.FischNetworkGraph;
     const patterns = global.FischUsernamePatterns;
+    const badgesApi = global.FischNetworkBadges;
     const time = global.FischTime;
     const get = id => doc.getElementById(id);
     const state = {data: null, accounts: [], network: null, rootId: null, selectedId: null,
-      view: null, model: null, allExternal: false, expandedPicker: false};
+      view: null, model: null, allExternal: false, expandedPicker: false, badgeSnapshot: null, badgeLoad: "not_collected"};
     function node(tag, className, content) {
       const el = doc.createElement(tag);
       if (className) el.className = className;
@@ -386,6 +387,111 @@
       if (!info.presetHints.length) avatars.append(node("p", "nwf-help", "No recorded preset flags among observed direct neighbors."));
       avatars.append(node("p", "nwf-help", String(info.unknownAvatars) + " neighboring avatars are unscanned or unavailable; this is not a confirmed nonmatch."));
     }
+    function badgeTime(value) {
+      const element = node("time");
+      element.dateTime = value;
+      element.title = value;
+      element.textContent = new Date(value).toLocaleString();
+      return element;
+    }
+    function badgeLink(item) {
+      const link = node("a", "nwf-badge-link", item.name || "Badge " + item.id);
+      link.href = badgesApi.badgeUrl(item.id);
+      link.target = "_blank"; link.rel = "noopener noreferrer";
+      return link;
+    }
+    function badgeSource(url, description) {
+      const link = node("a", "nwf-badge-link", description);
+      link.href = url; link.target = "_blank"; link.rel = "noopener noreferrer";
+      return link;
+    }
+    function renderBadges() {
+      const host = get("nwf-badge-evidence"), name = get("nwf-badge-account");
+      if (!host || !name) return;
+      host.replaceChildren();
+      const person = state.network?.nodes.get(state.selectedId || state.rootId);
+      name.textContent = person ? label(person) + " · ID " + person.id : "Choose an account in the relationship map";
+      const info = badgesApi && person ? badgesApi.summary(state.badgeSnapshot, person.id) : null;
+      const status = node("span", "nwf-badge-status is-" + (info?.status || "not_collected"), info?.statusLabel || "Not collected");
+      const heading = node("div", "nwf-badge-meta");
+      heading.append(status);
+      const record = info?.record;
+      if (record?.checkedAt) {
+        const checked = node("span");
+        checked.append(node("span", "", "Checked "), badgeTime(record.checkedAt));
+        heading.append(checked);
+      }
+      host.append(heading);
+      if (!record?.readable) {
+        const message = state.badgeLoad === "invalid" ?
+          "The saved badge evidence could not be validated. No badge counts are shown." :
+          info?.message || "No saved public badge inventory is available for this account.";
+        host.append(node("p", "nwf-help", message));
+        if (record?.sourceUrl) host.append(badgeSource(record.sourceUrl, "Inventory source"));
+        return;
+      }
+      host.append(node("p", "nwf-help", info.message));
+      const counts = node("div", "nwf-badge-counts");
+      const countLabel = (count, exact) => count === null ? "Unknown" : (exact ? "" : "≥ ") + count.toLocaleString();
+      addCount(counts, countLabel(info.observedCount, info.countExact), info.countExact ? "Badges in saved inventory" : "Confirmed observed badges");
+      addCount(counts, countLabel(info.fischCount, info.fischExact), info.fischExact ? "Fisch badges" : "Confirmed Fisch badge matches");
+      addCount(counts, info.fischShare === null ? "—" : new Intl.NumberFormat(undefined, {style: "percent", maximumFractionDigits: 1}).format(info.fischShare), "Fisch share of saved badges");
+      host.append(counts);
+      const catalog = state.badgeSnapshot.catalog;
+      if (!info.fischExact) host.append(node("p", "nwf-help", "Fisch totals and share require both a complete inventory scan and a complete Fisch badge catalog."));
+      else if (info.observedCount === 0) host.append(node("p", "nwf-help", "No badges were returned by the complete saved scan. A share is not defined for an empty inventory."));
+      const sources = node("div", "nwf-badge-sources");
+      sources.append(badgeSource(record.sourceUrl, "Inventory source"), node("span", "", record.pagesFetched + " saved " + (record.pagesFetched === 1 ? "page" : "pages")));
+      if (catalog) {
+        sources.append(badgeSource(catalog.sourceUrl, "Fisch badge catalog"), node("span", "", catalog.complete ? "Complete catalog" : "Catalog " + catalog.status));
+        const checked = node("span");
+        checked.append(node("span", "", "Catalog checked "), badgeTime(catalog.checkedAt));
+        sources.append(checked);
+      }
+      sources.append(badgeSource("network-badges.json", "Download badge evidence"));
+      sources.lastChild?.setAttribute("download", "");
+      host.append(sources);
+      if (info.fischItems.length) {
+        const matches = node("div", "nwf-badge-matches");
+        matches.append(node("h3", "", "Confirmed Fisch badges"));
+        const list = node("ul", "nwf-badge-list");
+        for (const item of info.fischItems.slice(0, 12)) {
+          const row = node("li"); row.append(badgeLink(item)); list.append(row);
+        }
+        matches.append(list);
+        if (info.fischItems.length > 12) matches.append(node("p", "nwf-help", "Showing 12 of " + info.fischItems.length + " confirmed matches. The download includes every saved badge."));
+        host.append(matches);
+      }
+      if (person.id !== state.rootId) {
+        const shared = badgesApi.sharedBadges(state.badgeSnapshot, person.id, state.rootId);
+        const comparison = node("div", "nwf-badge-shared");
+        comparison.append(node("h3", "", "Badge overlap with " + label(getRoot())));
+        comparison.append(node("p", "nwf-help", !shared.available ?
+          "Both accounts need readable saved badge inventories before overlap can be assessed." :
+          shared.count === null ? "No shared badge is confirmed in the saved portions. Incomplete scans leave overlap unknown." :
+            (shared.complete ? "" : "At least ") + shared.count.toLocaleString() + " shared " + (shared.count === 1 ? "badge" : "badges") +
+            (shared.complete ? " in the two saved inventories." : " confirmed in the saved portions; additional overlap is unknown.")));
+        if (shared.items.length) {
+          const list = node("ul", "nwf-badge-list");
+          for (const item of shared.items.slice(0, 8)) {
+            const row = node("li"); row.append(badgeLink(item)); list.append(row);
+          }
+          comparison.append(list);
+        }
+        host.append(comparison);
+      }
+      const timeline = node("details", "nwf-badge-timeline");
+      timeline.append(node("summary", "", "Saved badge award times (" + info.datedCount.toLocaleString() + " dated)"));
+      timeline.append(node("p", "nwf-help", "Award times come from Roblox’s inventory response and are separate from the scan time. This shows up to six latest dated awards in the saved evidence."));
+      if (info.latestAwards.length) {
+        const list = node("ol");
+        for (const item of info.latestAwards) {
+          const row = node("li"); row.append(badgeLink(item), badgeTime(item.awardedAt)); list.append(row);
+        }
+        timeline.append(list);
+      } else timeline.append(node("p", "nwf-help", "No badge award time is recorded in this saved scan."));
+      host.append(timeline);
+    }
     function renderRaw(info) {
       const root = getRoot(), host = get("nwf-friend-results");
       const coverage = ["friends", "followers", "following"].map(kind => {
@@ -409,12 +515,13 @@
       renderLinks(info);
       renderFlags(info);
       renderRaw(info);
+      renderBadges();
       const opts = {network: state.network, accounts: state.accounts,
         historicalEdges: state.data.historical_friend_edges || [],
         avatarNodes: state.data.network_nodes || [],
         focusId: state.rootId, core, usernamePatterns: patterns,
         includeConnectors: true, includeExternal: state.allExternal, quadrant: true,
-        onSelect: (id) => { state.selectedId = id; updateSticky(); },
+        onSelect: (id) => { state.selectedId = id; updateSticky(); renderBadges(); },
         onReference: (id, person) => { chooseRoot(person || state.network.nodes.get(id)); }
       };
       if (state.view) state.view.update(opts);
@@ -459,6 +566,17 @@
               currentProfiles = profiles;
           }
         } catch { /* Keep saved identities and images on an incomplete publication. */ }
+        // Read only the reviewed public-data artifact. Credentials and direct
+        // Roblox inventory requests never enter this browser controller.
+        if (badgesApi) {
+          try {
+            const badgeResponse = await global.fetch("network-badges.json", {cache: "no-cache"});
+            if (badgeResponse.ok) {
+              state.badgeSnapshot = badgesApi.readSnapshot(await badgeResponse.json());
+              state.badgeLoad = state.badgeSnapshot ? "loaded" : "invalid";
+            }
+          } catch { state.badgeLoad = "not_collected"; }
+        }
         const params = new URLSearchParams(global.location.search);
         const requested = core.normalizeId(params.get("target"));
         const preferred = state.network.nodes.has("1316700350") ? "1316700350" :

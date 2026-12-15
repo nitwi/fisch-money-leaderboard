@@ -44,7 +44,8 @@ jobs:
           node --check site/network-graph.js
           node --check site/networker.js
           node --check site/networker-focus.js
-          node --test tests/test_networker.cjs tests/test_networker_focus.cjs tests/test_username_patterns.cjs tests/test_network_graph.cjs tests/network-graph-evidence.test.cjs
+          node --check site/network-badges.js
+          node --test tests/test_networker.cjs tests/test_networker_focus.cjs tests/test_username_patterns.cjs tests/test_network_graph.cjs tests/network-graph-evidence.test.cjs tests/test_network_badges.cjs tests/test_network_avatar_v4.cjs
       - name: Commit verified ledger and profile updates if refreshed
         run: |
           if ! git diff --quiet -- data/photo_verified.csv data/roblox.json site/data.json; then

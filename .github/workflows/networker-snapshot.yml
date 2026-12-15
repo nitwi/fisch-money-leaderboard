@@ -31,13 +31,17 @@ jobs:
           NETWORKER_TARGET: ${{ inputs.target }}
         run: |
           if [ -n "$NETWORKER_TARGET" ]; then
-            python tools/scan_networker.py --target "$NETWORKER_TARGET" --output network-data.json
+            python tools/refresh_network_avatars.py --target "$NETWORKER_TARGET" --output network-api-snapshot.json
           else
-            python tools/scan_networker.py --output network-data.json
+            python tools/refresh_network_avatars.py --output network-api-snapshot.json
           fi
+      - name: Reapply recorded website relationships and avatar evidence
+        run: python tools/import_network_observations.py build --snapshot network-api-snapshot.json --output network-data.json --sqlite network-database.sqlite.gz
       - uses: actions/upload-artifact@v4
         with:
           name: account-comparison-snapshot
-          path: network-data.json
+          path: |
+            network-data.json
+            network-database.sqlite.gz
           if-no-files-found: error
           retention-days: 14

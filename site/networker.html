@@ -12,10 +12,11 @@
   <script defer src="site-navigation.js?v=sticky-20261209"></script>
   <script defer src="time-utils.js?v=b2a56747d852"></script>
   <script defer src="username-patterns.js?v=91044023c885"></script>
-  <script defer src="networker-core.js?v=b622899f63bf"></script>
+  <script defer src="networker-core.js?v=opencloud-rbi-20261210"></script>
   <script defer src="network-graph.js?v=30774f7fdc03"></script>
-  <script defer src="networker-focus.js?v=e30d21bd7054"></script>
-  <link rel="stylesheet" href="networker-focus.css?v=b3b9f98c5179">
+  <script defer src="network-badges.js?v=opencloud-rbi-20261210"></script>
+  <script defer src="networker-focus.js?v=opencloud-rbi-20261210"></script>
+  <link rel="stylesheet" href="networker-focus.css?v=opencloud-rbi-20261210">
   <link rel="stylesheet" href="site-navigation.css?v=sticky-20261209">
 </head>
 <body class="networker-page">
@@ -82,6 +83,15 @@
           <div id="nwf-pattern-flags"></div>
           <div id="nwf-avatar-flags"></div>
         </article>
+      </section>
+
+      <section class="nwf-panel nwf-badges" aria-labelledby="nwf-badges-title">
+        <div class="nwf-panel-title">
+          <div><p class="nw-kicker">PUBLIC INVENTORY EVIDENCE</p><h2 id="nwf-badges-title">Badge review</h2></div>
+          <p id="nwf-badge-account" class="nwf-badge-account">Choose an account in the relationship map</p>
+        </div>
+        <p class="nwf-help">Inspect saved badges, Fisch matches and award times for the selected account. Shared badges are comparison clues and do not establish common account ownership or create relationship links.</p>
+        <div id="nwf-badge-evidence" aria-live="polite"><p class="nwf-help">No saved public badge inventory is available.</p></div>
       </section>
 
       <details id="nwf-raw-evidence" class="nwf-raw">
