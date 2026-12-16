@@ -350,7 +350,7 @@
     const attempted = record?.failed_at || record?.checked_at || null;
     const observed = record?.fetched_at || null;
     const status = saved.readable ? (saved.complete ? "complete" : "partial") :
-      attempted || observed ? "unavailable" : "uninspected";
+      record?.status === "unavailable" || attempted || observed ? "unavailable" : "uninspected";
     return {
       label: saved.readable ? `${saved.items.size} saved · ${status}` :
         status === "unavailable" ? "Unavailable at last check" : "No inspection saved",
@@ -665,10 +665,10 @@
         row.append(el("span", "", summary.label));
         if (summary.observed || summary.attempted) {
           const small = el("small");
-          if (summary.observed) small.append("Observed: ", time(summary.observed));
+          if (summary.observed) small.append(el("span", "", "Observed: "), time(summary.observed));
           if (summary.attempted && summary.attempted !== summary.observed) {
-            if (summary.observed) small.append(" · ");
-            small.append(summary.lastCheckUnavailable ? "Later check unavailable: " : "Checked: ", time(summary.attempted));
+            if (summary.observed) small.append(el("span", "", " · "));
+            small.append(el("span", "", summary.lastCheckUnavailable ? "Later check unavailable: " : "Checked: "), time(summary.attempted));
           }
           const url = options.core.sourceUrl(saved.record?.source_url);
           if (url) small.append(el("span", "", " · "), safeLink("saved source", url));

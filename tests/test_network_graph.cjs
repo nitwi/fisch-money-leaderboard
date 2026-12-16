@@ -391,14 +391,19 @@ test('ordinary wheel preserves page scrolling, Ctrl + wheel zooms, and Fit resto
 });
 
 test('inspector shows exact ID, honest coverage and source timestamps; untrusted links never become links', () => {
-  const nodes = [account(1), account(2, {username: '<img src=x>', friends: {status: 'partial', items: [{id: '1'}], fetched_at: CHECKED, source_url: 'javascript:alert(1)'}})];
+  const later = '2026-11-25T10:20:30.000Z';
+  const nodes = [account(1), account(2, {username: '<img src=x>', friends: {status: 'partial', items: [{id: '1'}], fetched_at: CHECKED, failed_at: later, source_url: 'javascript:alert(1)'}, followers: {status: 'unavailable', checked_at: later}})];
   const source = edge(1, 2); source.evidence.push({source_url: 'javascript:alert(1)', observed_at: CHECKED, source_label: '<script>alert(1)</script>'});
   const f = fixture({network: makeNetwork(nodes, [source]), accounts: nodes});
   f.node('2').click();
   const inspector = f.find(item => item.tagName === 'ASIDE');
   assert.ok(inspector.textContent.includes('Roblox ID2'));
   assert.ok(inspector.textContent.includes('1 saved · partial'));
-  assert.ok(inspector.textContent.includes('No readable list saved'));
+  assert.ok(inspector.textContent.includes('Followers: Unavailable at last check'));
+  assert.ok(inspector.textContent.includes('Following: No inspection saved'));
+  assert.ok(inspector.textContent.includes('Observed: '));
+  assert.ok(inspector.textContent.includes('Later check unavailable: '));
+  assert.ok(descendants(inspector).some(item => item.tagName === 'TIME' && item.title === later));
   assert.ok(inspector.textContent.includes('<img src=x>'));
   assert.equal(descendants(f.container).some(item => item.tagName === 'IMG' || item.tagName === 'SCRIPT'), false);
   assert.equal(descendants(f.container).some(item => item.href?.startsWith('javascript:')), false);
