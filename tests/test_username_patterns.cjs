@@ -255,3 +255,16 @@ test('metadata exposes normalization without mutating inputs or global state', (
   assert.notEqual(next.signals[0].detail, 'tampered');
   assert.deepEqual(patterns.analyze('Nexvolt00').numbers, ['00']);
 });
+
+test('generic theme words cannot establish a family on their own', () => {
+  for (const [left, right] of [
+    ['Dragon123', 'Dragon456'], ['OfficialShadow', 'Shadow_Alt'], ['Dr4gon', 'Dragon'],
+    ['Drragon', 'Dragon'], ['Drag_on123', 'Dragon123']
+  ]) {
+    const result = patterns.compare(left, right);
+    assert.equal(result.tier, 'none', `${left} / ${right}`);
+    assert.deepEqual(result.signals, patterns.compare(right, left).signals);
+  }
+  assert.ok(has(patterns.compare('SilverDragon12', 'SilverDragon34'), 'numbered_variant'));
+  assert.ok(has(patterns.compare('SilverDragon77', 'Dragon_Silver88'), 'reordered_tokens'));
+});
