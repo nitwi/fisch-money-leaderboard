@@ -252,6 +252,7 @@ function focusMeta(id,{scroll=true}={}) {
   const index=event.checkpoint?cps.findIndex(cp=>cp.id===event.checkpoint):cps.findLastIndex(cp=>cp.day_key===event.day);
   if(state.selected&&(event.day<state.rangeStart||event.day>state.rangeEnd))setRateRange(event.day<state.rangeStart?event.day:state.rangeStart,event.day>state.rangeEnd?event.day:state.rangeEnd);
   state.metaEvent=event.id;
+  revealMetaNotice(event.id);
   state.chartRevision+=1;
   if(index>=0)moveTo(index,{preserveMeta:true});else render();
   const url=new URL(location.href);
@@ -260,6 +261,15 @@ function focusMeta(id,{scroll=true}={}) {
   url.hash="chart";
   history.replaceState(null,"",url);
   if(scroll)($("chart").closest(".chart-card")||$("chart")).scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+}
+// Keep the notice strip in chronological order, like the chart.
+function revealMetaNotice(id) {
+  const list=$("event-list");
+  const card=Array.from(list?.querySelectorAll(".event-card")||[]).find(item=>item.dataset.event===id);
+  if(!card)return;
+  const viewport=list.getBoundingClientRect(), bounds=card.getBoundingClientRect();
+  if(bounds.left<viewport.left+3)list.scrollLeft+=bounds.left-viewport.left-3;
+  else if(bounds.right>viewport.right-3)list.scrollLeft+=bounds.right-viewport.right+3;
 }
 function bindEventScroller() {
   const list=$("event-list"),previous=$("event-prev"),next=$("event-next");
@@ -275,6 +285,10 @@ function bindEventScroller() {
     if(event.key==="Home"||event.key==="End"){event.preventDefault();list.scrollTo({left:event.key==="Home"?0:list.scrollWidth,behavior:behavior()});}
   });
   window.addEventListener("resize",update);
+  // Default to the latest notices at the right end; deep links restore their own card.
+  const requestedMeta=new URL(location.href).searchParams.get("meta");
+  if(metaById(requestedMeta))revealMetaNotice(requestedMeta);
+  else list.scrollLeft=list.scrollWidth;
   update();
 }
 function renderEvents() {
@@ -287,7 +301,7 @@ function renderEvents() {
     const proof=byId(weekend.primary_evidence[0]);
     notices.push({at:weekend.at,html:`<article class="event-card" style="--event-color:#61e5b3" data-event="weekend-settlement"><span class="event-icon" aria-hidden="true">↗</span><div class="event-copy"><button type="button" class="event-jump" data-event-capture="${safe(weekend.id)}">Saturday settlement baseline · ${safe(labelDate(weekend.at))} ↗</button><p>Owner-supplied before/after and later Saturday photos describe one end-of-week held-balance level. Earlier images remain context; the balance step is not an hourly earning rate.</p>${proof?`<a href="${safe(evidenceUrl(proof))}" target="_blank" rel="noopener noreferrer">Selected board proof ${safe(proof.id)} ↗</a>`:""}</div></article>`});
   }
-  $("event-list").innerHTML=notices.sort((a,b)=>new Date(b.at)-new Date(a.at)).map(notice=>notice.html).join("");
+  $("event-list").innerHTML=notices.sort((a,b)=>new Date(a.at)-new Date(b.at)).map(notice=>notice.html).join("");
   $("event-list").querySelectorAll(".event-card").forEach(card=>card.addEventListener("click",event=>{
     if(event.target.closest("a"))return;
     focusMeta(card.dataset.event);
