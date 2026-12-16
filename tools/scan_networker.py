@@ -439,14 +439,53 @@ def collect_social_capabilities(client, accounts: list[dict], probes: list[str],
     return capabilities
 
 
-def normalize_avatar(payload: Any) -> dict:
+def avatar_url(user_id: Any) -> str:
+    """Current public avatar route; do not fall back to retired v1 endpoints."""
+    return f"https://avatar.roblox.com/v4/avatar/users/{stable_id(user_id)}?selectionTypes=AvatarModel"
+
+
+def skip_social_collection(accounts: list[dict]) -> dict:
+    """Website observations are imported independently; issue no social requests."""
+    reason = "Not requested; social relationships are maintained from saved website observations."
+    capabilities = {}
+    for relation in SOCIAL_PATHS:
+        capabilities[relation] = {"status": "not_requested", "reason": reason,
+                                  "checked_at": None, "source_url": None, "checked_ids": []}
+        for account in accounts:
+            account[relation] = {"status": "unavailable", "items": [], "fetched_at": None,
+                                 "checked_at": None, "source_url": social_url(account["id"], relation),
+                                 "attempted": False, "reason": "website_observations", "error": reason}
+    return capabilities
+
+
+def normalize_avatar(payload: Any, *, version=1) -> dict:
+    """Normalize v4 live responses, while retaining the offline v1 reader."""
+    if version == 4:
+        if not isinstance(payload, dict) or not isinstance(payload.get("avatarModel"), dict):
+            raise ValueError("Avatar v4 response lacks an avatarModel")
+        payload = payload["avatarModel"]
+    elif version != 1:
+        raise ValueError("Unsupported avatar response version")
     if not isinstance(payload, dict) or not isinstance(payload.get("assets"), list):
         raise ValueError("Avatar response lacks an asset list")
     if not isinstance(payload.get("bodyColors"), dict) or not isinstance(payload.get("scales"), dict):
         raise ValueError("Avatar response lacks colors or scales")
     rig = payload.get("playerAvatarType")
+    # The service returns names today; the v4 schema also permits enum values.
+    if type(rig) is int:
+        rig = {1: "R6", 3: "R15"}.get(rig)
     if rig not in ("R6", "R15"):
         raise ValueError("Avatar response has an unknown rig type")
+    colors = payload["bodyColors"]
+    if version == 4:
+        body_parts = ("headColor", "torsoColor", "rightArmColor", "leftArmColor", "rightLegColor", "leftLegColor")
+        if any(not isinstance(colors.get(part), str) or
+               not re.fullmatch(r"[0-9a-fA-F]{6}", colors[part]) for part in body_parts):
+            raise ValueError("Avatar v4 response lacks valid RGB body colors")
+        colors = {part: colors[part].lower() for part in body_parts}
+        if not payload["scales"] or any(type(value) not in (int, float) or
+                not math.isfinite(value) for value in payload["scales"].values()):
+            raise ValueError("Avatar v4 response has invalid scales")
     assets = {}
     for asset in payload["assets"]:
         if not isinstance(asset, dict) or not isinstance(asset.get("assetType"), dict):
@@ -461,14 +500,15 @@ def normalize_avatar(payload: Any) -> dict:
         assets[asset_id] = item
     return {
         "assets": sorted(assets.values(), key=lambda item: int(item["id"])),
-        "body_colors": payload["bodyColors"], "scales": payload["scales"], "rig_type": rig,
+        "body_colors": colors, "scales": payload["scales"], "rig_type": rig,
+        "configuration_format": "rgb_v4" if version == 4 else "brickcolor_v1",
     }
 
 
 def collect_avatars(client, accounts: list[dict]) -> None:
     successful = 0
     for index, account in enumerate(accounts, 1):
-        source = f"https://avatar.roblox.com/v1/users/{account['id']}/avatar"
+        source = avatar_url(account["id"])
         response = client.request(source, group="avatar")
         avatar = {
             "status": "unavailable", "assets": [], "body_colors": {}, "scales": {}, "rig_type": "",
@@ -476,7 +516,7 @@ def collect_avatars(client, accounts: list[dict]) -> None:
         }
         if response.ok:
             try:
-                avatar.update(normalize_avatar(response.payload), status="ok")
+                avatar.update(normalize_avatar(response.payload, version=4), status="ok")
                 successful += 1
             except ValueError as exc:
                 avatar["error"] = f"Response schema unavailable: {exc}"
@@ -546,6 +586,7 @@ def main(argv=None) -> int:
     parser.add_argument("--output", type=Path, default=ROOT / "site/network-data.json")
     parser.add_argument("--target", action="append", default=[], metavar="USERNAME", help="Additional exact Roblox username; repeat for multiple targets")
     parser.add_argument("--social-probe", action="append", default=[], metavar="ID", help="Known account ID for initial availability probes; at most four")
+    parser.add_argument("--skip-social", action="store_true", help="Use saved website observations; make no friend/follow API requests")
     parser.add_argument("--max-social-pages", type=int, default=2, help="Per-account, per-relation page cap; capped lists remain partial")
     parser.add_argument("--avatar-per-minute", type=float, default=30.0)
     parser.add_argument("--timeout", type=float, default=15.0)
@@ -583,7 +624,7 @@ def main(argv=None) -> int:
                 probes.append(extra)
         started_at = utc_now()
         log(f"Scanning {len(accounts)} exact accounts ({sum(a['ledger'] for a in accounts)} leaderboard); avatar pace ≤{args.avatar_per_minute:g}/minute")
-        capabilities = collect_social_capabilities(client, accounts, probes, args.max_social_pages)
+        capabilities = skip_social_collection(accounts) if args.skip_social else collect_social_capabilities(client, accounts, probes, args.max_social_pages)
         collect_avatars(client, accounts)
         collect_thumbnails(client, accounts)
         notes.extend([
@@ -591,7 +632,7 @@ def main(argv=None) -> int:
             "Social list failures and unattempted accounts remain unavailable, not zero connections. Check per-account coverage before interpreting absence.",
             "Avatars describe current equipped items at each fetched_at time, not historical leaderboard capture times.",
             "Shared avatar items, public social links, and profile links do not establish common account ownership or misconduct.",
-            "Avatar v1 is an official legacy endpoint; schema and access may change. Refreshes keep failures explicit.",
+            "Avatar v4 supplies equipped assets and RGB body colors. Historical v1 evidence is retained with its original source and color format.",
         ])
         snapshot = {
             "schema_version": 1, "generated_at": utc_now(), "scan_started_at": started_at,
