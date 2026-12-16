@@ -122,7 +122,9 @@
       new Set([...left].filter(([, asset]) => asset.group === group).map(([id]) => id)),
       new Set([...right].filter(([, asset]) => asset.group === group).map(([id]) => id))
     )]));
-    const configurationMatch = knownConfiguration(leftAvatar) && knownConfiguration(rightAvatar) ?
+    const sameColorFormat = (leftAvatar.configuration_format || "brickcolor_v1") ===
+      (rightAvatar.configuration_format || "brickcolor_v1");
+    const configurationMatch = knownConfiguration(leftAvatar) && knownConfiguration(rightAvatar) && sameColorFormat ?
       stableObject([leftAvatar.body_colors, leftAvatar.scales, leftAvatar.rig_type]) ===
       stableObject([rightAvatar.body_colors, rightAvatar.scales, rightAvatar.rig_type]) : null;
     return {available: true, all, groups, sharedAssets: all.sharedIds.map(id => left.get(id)),
