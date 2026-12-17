@@ -8,7 +8,7 @@
 
   // These are explainable naming rules, not an AI model or an ownership score.
   // A name pattern must never establish an identity or a social connection.
-  const VERSION = "1.1.0";
+  const VERSION = "1.1.1";
   const METHOD = "Deterministic username patterns; scores order results and are not probabilities.";
   const PLACEHOLDERS = new Set(["unavailable", "unknown", "deleted", "deleteduser", "accountdeleted", "null", "undefined", "none"]);
   const COMMON = new Set([
@@ -59,10 +59,10 @@
     return rest;
   }
 
-  function usableStem(value, minimum = 5) {
+  function usableStem(value, minimum = 5, allowThemeWord = false) {
     if (!/^[a-z]+$/.test(value)) return false;
     const rest = distinctiveRemainder(value);
-    if (rest.length < minimum || new Set(rest).size < 3 || !/[aeiouy]/.test(rest)) return false;
+    if ((!allowThemeWord && WEAK_EDGE_WORDS.has(rest)) || rest.length < minimum || new Set(rest).size < 3 || !/[aeiouy]/.test(rest)) return false;
     if (/[bcdfghjklmnpqrstvwxz]{6}/.test(rest)) return false;
     return ![...new Set(rest)].some(letter => rest.split(letter).length - 1 > rest.length * 0.65);
   }
@@ -254,8 +254,8 @@
         "Digit-for-letter pattern", `The stems align as “${match.stem}” using ${match.substitutions.join(", ")}.${match.ambiguous ? " The digit 1 can represent i or l, so this interpretation remains ambiguous." : " Numeric prefixes and suffixes are considered separately."}${match.decorated ? " This also requires removing an account label." : ""}`, match);
     }
 
-    const tokensA = left.tokens.filter(token => usableStem(token, 4)).sort(compareText);
-    const tokensB = right.tokens.filter(token => usableStem(token, 4)).sort(compareText);
+    const tokensA = left.tokens.filter(token => usableStem(token, 4, true)).sort(compareText);
+    const tokensB = right.tokens.filter(token => usableStem(token, 4, true)).sort(compareText);
     const sharedTokens = tokensA.filter(token => tokensB.includes(token));
     const totalSharedLength = sharedTokens.reduce((sum, token) => sum + token.length, 0);
     if (!left.opaque && !right.opaque && sharedTokens.length >= 2 && totalSharedLength >= 10) {
