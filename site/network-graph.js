@@ -345,6 +345,21 @@
     return {scale, x: point.x - (point.x - view.x) * ratio, y: point.y - (point.y - view.y) * ratio};
   }
 
+  function coverageSummary(saved) {
+    const record = saved.record;
+    const attempted = record?.failed_at || record?.checked_at || null;
+    const observed = record?.fetched_at || null;
+    const status = saved.readable ? (saved.complete ? "complete" : "partial") :
+      record?.status === "unavailable" || attempted || observed ? "unavailable" : "uninspected";
+    return {
+      label: saved.readable ? `${saved.items.size} saved · ${status}` :
+        status === "unavailable" ? "Unavailable at last check" : "No inspection saved",
+      observed,
+      attempted,
+      lastCheckUnavailable: Boolean(saved.readable && record?.failed_at),
+    };
+  }
+
   function mount(container, initialOptions) {
     if (!container?.ownerDocument) throw new TypeError("A graph container element is required.");
     const doc = container.ownerDocument, win = doc.defaultView;
@@ -646,10 +661,18 @@
         const saved = options.core.socialList(node, kind), row = el("li");
         const label = kind[0].toUpperCase() + kind.slice(1);
         row.append(el("strong", "", `${label}: `));
-        row.append(el("span", "", saved.readable ? `${saved.items.size} saved · ${saved.complete ? "complete" : "partial"}` : "No readable list saved"));
-        if (saved.readable) {
-          const small = el("small"); small.append(time(saved.record.fetched_at || saved.record.checked_at));
-          const url = options.core.sourceUrl(saved.record.source_url); if (url) small.append(el("span", "", " · "), safeLink("source", url)); row.append(small);
+        const summary = coverageSummary(saved);
+        row.append(el("span", "", summary.label));
+        if (summary.observed || summary.attempted) {
+          const small = el("small");
+          if (summary.observed) small.append(el("span", "", "Observed: "), time(summary.observed));
+          if (summary.attempted && summary.attempted !== summary.observed) {
+            if (summary.observed) small.append(el("span", "", " · "));
+            small.append(el("span", "", summary.lastCheckUnavailable ? "Later check unavailable: " : "Checked: "), time(summary.attempted));
+          }
+          const url = options.core.sourceUrl(saved.record?.source_url);
+          if (url) small.append(el("span", "", " · "), safeLink("saved source", url));
+          row.append(small);
         }
         coverageList.append(row);
       }
@@ -797,5 +820,5 @@
     });
   }
 
-  return Object.freeze({eligibility, neighborStats, buildBranches, edgeObservation, layout, edgeGeometry, fitTransform, zoomTransform, mount});
+  return Object.freeze({eligibility, neighborStats, buildBranches, edgeObservation, layout, edgeGeometry, fitTransform, zoomTransform, coverageSummary, mount});
 });
