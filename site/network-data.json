@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-14T20:46:46.293Z",
+  "generated_at": "2026-12-23T05:48:07.227Z",
   "scan_started_at": "2026-11-24T08:34:44Z",
   "ledger_latest_checkpoint": {
     "id": "2026-11-26_0010",
@@ -203406,6 +203406,285 @@
         "latest_complete_at": "2026-12-11T05:17:49.362Z",
         "total_count": 2
       }
+    },
+    {
+      "id": "3561615442",
+      "username": "memoryskitty",
+      "display_name": "memorys",
+      "aliases": [
+        "memoryskitty"
+      ],
+      "ledger": true,
+      "latest_rank": null,
+      "last_seen_day": null,
+      "headshot": "https://tr.rbxcdn.com/30DAY-AvatarHeadshot-35C34E2A1C8BF090F566447200797245-Png/150/150/AvatarHeadshot/Png/noFilter",
+      "avatar_thumbnail": null,
+      "friend_evidence": {
+        "api": {},
+        "website_observation_ids": [
+          "web_67243a9bedfb518082a0cb77ad229f62"
+        ],
+        "latest_website": {
+          "observation_id": "web_67243a9bedfb518082a0cb77ad229f62",
+          "observed_at": "2026-12-23T05:47:00.000Z",
+          "source_url": "https://www.roblox.com/users/3561615442/friends#!/friends",
+          "displayed_total_count": 4,
+          "observed_id_count": 4,
+          "coverage": {
+            "status": "complete",
+            "full_list_verified": true,
+            "pages_observed": [
+              1
+            ],
+            "termination": "end_of_list"
+          }
+        },
+        "projection_policy": "latest_complete_then_later_positive"
+      },
+      "friends": {
+        "status": "complete",
+        "items": [
+          {
+            "id": "351882525",
+            "username": "Caleb4now",
+            "display_name": "Caleb4now",
+            "profile_url": "https://www.roblox.com/users/351882525/profile",
+            "observed_at": "2026-12-23T05:47:00.000Z",
+            "source_url": "https://www.roblox.com/users/3561615442/friends#!/friends",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_67243a9bedfb518082a0cb77ad229f62",
+                "source_id": "3561615442",
+                "target_id": "351882525",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-23T05:47:00.000Z",
+                "source_url": "https://www.roblox.com/users/3561615442/friends#!/friends",
+                "profile_url": "https://www.roblox.com/users/351882525/profile"
+              }
+            ]
+          },
+          {
+            "id": "1522776545",
+            "username": "vkenzv",
+            "display_name": "kens",
+            "profile_url": "https://www.roblox.com/users/1522776545/profile",
+            "observed_at": "2026-12-23T05:47:00.000Z",
+            "source_url": "https://www.roblox.com/users/3561615442/friends#!/friends",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_67243a9bedfb518082a0cb77ad229f62",
+                "source_id": "3561615442",
+                "target_id": "1522776545",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-23T05:47:00.000Z",
+                "source_url": "https://www.roblox.com/users/3561615442/friends#!/friends",
+                "profile_url": "https://www.roblox.com/users/1522776545/profile"
+              }
+            ]
+          },
+          {
+            "id": "2599408785",
+            "username": "IaIasowner",
+            "display_name": "memory",
+            "profile_url": "https://www.roblox.com/users/2599408785/profile",
+            "observed_at": "2026-12-23T05:47:00.000Z",
+            "source_url": "https://www.roblox.com/users/3561615442/friends#!/friends",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_67243a9bedfb518082a0cb77ad229f62",
+                "source_id": "3561615442",
+                "target_id": "2599408785",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-23T05:47:00.000Z",
+                "source_url": "https://www.roblox.com/users/3561615442/friends#!/friends",
+                "profile_url": "https://www.roblox.com/users/2599408785/profile"
+              }
+            ]
+          },
+          {
+            "id": "7273502182",
+            "username": "starxins1111",
+            "display_name": "starxinsVDMP",
+            "profile_url": "https://www.roblox.com/users/7273502182/profile",
+            "observed_at": "2026-12-23T05:47:00.000Z",
+            "source_url": "https://www.roblox.com/users/3561615442/friends#!/friends",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_67243a9bedfb518082a0cb77ad229f62",
+                "source_id": "3561615442",
+                "target_id": "7273502182",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-23T05:47:00.000Z",
+                "source_url": "https://www.roblox.com/users/3561615442/friends#!/friends",
+                "profile_url": "https://www.roblox.com/users/7273502182/profile"
+              }
+            ]
+          }
+        ],
+        "fetched_at": "2026-12-23T05:47:00.000Z",
+        "checked_at": "2026-12-23T05:47:00.000Z",
+        "source_url": "https://www.roblox.com/users/3561615442/friends#!/friends",
+        "attempted": true,
+        "method": "roblox_website",
+        "source_label": "Roblox website",
+        "observation_ids": [
+          "api_f575ba8d84f861f0bce2771567c7acfb",
+          "web_67243a9bedfb518082a0cb77ad229f62"
+        ],
+        "coverage_policy": "Latest complete observation replaces older positives; later partial positives are added. Later partial/unavailable checks make absence unknown.",
+        "latest_complete_at": "2026-12-23T05:47:00.000Z",
+        "total_count": 4
+      },
+      "follow_evidence": {
+        "followers": {
+          "api": {},
+          "website_observation_ids": [
+            "web_a844399315d1c5ef6dd9332e0c981b7f"
+          ]
+        },
+        "following": {
+          "api": {},
+          "website_observation_ids": [
+            "web_31899d3241cc1999761a510c5123ef5d"
+          ]
+        }
+      },
+      "followers": {
+        "status": "complete",
+        "items": [
+          {
+            "id": "2599408785",
+            "username": "IaIasowner",
+            "display_name": "memory",
+            "profile_url": "https://www.roblox.com/users/2599408785/profile",
+            "observed_at": "2026-12-23T05:47:00.000Z",
+            "source_url": "https://www.roblox.com/users/3561615442/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_a844399315d1c5ef6dd9332e0c981b7f",
+                "source_id": "3561615442",
+                "target_id": "2599408785",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-23T05:47:00.000Z",
+                "source_url": "https://www.roblox.com/users/3561615442/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/2599408785/profile"
+              }
+            ]
+          },
+          {
+            "id": "10743773343",
+            "username": "Nobag333",
+            "display_name": "Noah",
+            "profile_url": "https://www.roblox.com/users/10743773343/profile",
+            "observed_at": "2026-12-23T05:47:00.000Z",
+            "source_url": "https://www.roblox.com/users/3561615442/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_a844399315d1c5ef6dd9332e0c981b7f",
+                "source_id": "3561615442",
+                "target_id": "10743773343",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-23T05:47:00.000Z",
+                "source_url": "https://www.roblox.com/users/3561615442/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/10743773343/profile"
+              }
+            ]
+          },
+          {
+            "id": "10940641407",
+            "username": "Ch3rry0nT0p_Bunniez",
+            "display_name": "misaki",
+            "profile_url": "https://www.roblox.com/users/10940641407/profile",
+            "observed_at": "2026-12-23T05:47:00.000Z",
+            "source_url": "https://www.roblox.com/users/3561615442/friends#!/followers",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_a844399315d1c5ef6dd9332e0c981b7f",
+                "source_id": "3561615442",
+                "target_id": "10940641407",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-23T05:47:00.000Z",
+                "source_url": "https://www.roblox.com/users/3561615442/friends#!/followers",
+                "profile_url": "https://www.roblox.com/users/10940641407/profile"
+              }
+            ]
+          }
+        ],
+        "fetched_at": "2026-12-23T05:47:00.000Z",
+        "checked_at": "2026-12-23T05:47:00.000Z",
+        "source_url": "https://www.roblox.com/users/3561615442/friends#!/followers",
+        "attempted": true,
+        "method": "roblox_website",
+        "source_label": "Roblox website",
+        "observation_ids": [
+          "api_8f283ca03cc32e52bcfd9b5ce9c8cd2e",
+          "web_a844399315d1c5ef6dd9332e0c981b7f"
+        ],
+        "coverage_policy": "Latest complete observation replaces older positives; later partial positives are added. Later partial/unavailable checks make absence unknown.",
+        "latest_complete_at": "2026-12-23T05:47:00.000Z",
+        "total_count": 3
+      },
+      "following": {
+        "status": "complete",
+        "items": [
+          {
+            "id": "2599408785",
+            "username": "IaIasowner",
+            "display_name": "memory",
+            "profile_url": "https://www.roblox.com/users/2599408785/profile",
+            "observed_at": "2026-12-23T05:47:00.000Z",
+            "source_url": "https://www.roblox.com/users/3561615442/friends#!/following",
+            "method": "roblox_website",
+            "source_label": "Roblox website",
+            "evidence": [
+              {
+                "observation_id": "web_31899d3241cc1999761a510c5123ef5d",
+                "source_id": "3561615442",
+                "target_id": "2599408785",
+                "method": "roblox_website",
+                "source_label": "Roblox website",
+                "observed_at": "2026-12-23T05:47:00.000Z",
+                "source_url": "https://www.roblox.com/users/3561615442/friends#!/following",
+                "profile_url": "https://www.roblox.com/users/2599408785/profile"
+              }
+            ]
+          }
+        ],
+        "fetched_at": "2026-12-23T05:47:00.000Z",
+        "checked_at": "2026-12-23T05:47:00.000Z",
+        "source_url": "https://www.roblox.com/users/3561615442/friends#!/following",
+        "attempted": true,
+        "method": "roblox_website",
+        "source_label": "Roblox website",
+        "observation_ids": [
+          "api_f62c7955c13851d91c7d53267859e8c9",
+          "web_31899d3241cc1999761a510c5123ef5d"
+        ],
+        "coverage_policy": "Latest complete observation replaces older positives; later partial positives are added. Later partial/unavailable checks make absence unknown.",
+        "latest_complete_at": "2026-12-23T05:47:00.000Z",
+        "total_count": 1
+      }
     }
   ],
   "capabilities": {
@@ -211142,6 +211421,18 @@
       "target": false,
       "external": true,
       "aliases": []
+    },
+    {
+      "id": "351882525",
+      "username": "Caleb4now",
+      "display_name": "Caleb4now",
+      "profile_url": "https://www.roblox.com/users/351882525/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": [
+        "Caleb4now"
+      ]
     },
     {
       "id": "351925462",
@@ -227339,6 +227630,18 @@
       "aliases": []
     },
     {
+      "id": "1522776545",
+      "username": "vkenzv",
+      "display_name": "kens",
+      "profile_url": "https://www.roblox.com/users/1522776545/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": [
+        "vkenzv"
+      ]
+    },
+    {
       "id": "1524089151",
       "username": "",
       "display_name": "",
@@ -239108,6 +239411,18 @@
       "aliases": []
     },
     {
+      "id": "2599408785",
+      "username": "IaIasowner",
+      "display_name": "memory",
+      "profile_url": "https://www.roblox.com/users/2599408785/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": [
+        "IaIasowner"
+      ]
+    },
+    {
       "id": "2602304673",
       "username": "",
       "display_name": "",
@@ -245182,6 +245497,18 @@
       "target": false,
       "external": true,
       "aliases": []
+    },
+    {
+      "id": "3561615442",
+      "username": "memoryskitty",
+      "display_name": "memorys",
+      "profile_url": "https://www.roblox.com/users/3561615442/profile",
+      "ledger": true,
+      "target": false,
+      "external": false,
+      "aliases": [
+        "memoryskitty"
+      ]
     },
     {
       "id": "3561644922",
@@ -260017,6 +260344,18 @@
       "aliases": []
     },
     {
+      "id": "7273502182",
+      "username": "starxins1111",
+      "display_name": "starxinsVDMP",
+      "profile_url": "https://www.roblox.com/users/7273502182/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": [
+        "starxins1111"
+      ]
+    },
+    {
       "id": "7273572754",
       "username": "",
       "display_name": "",
@@ -271569,6 +271908,18 @@
       "aliases": []
     },
     {
+      "id": "10743773343",
+      "username": "Nobag333",
+      "display_name": "Noah",
+      "profile_url": "https://www.roblox.com/users/10743773343/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": [
+        "Nobag333"
+      ]
+    },
+    {
       "id": "10746717772",
       "username": "UrLocalFisher_4",
       "display_name": "UrLocalFisher_4",
@@ -272067,6 +272418,18 @@
       "target": false,
       "external": true,
       "aliases": []
+    },
+    {
+      "id": "10940641407",
+      "username": "Ch3rry0nT0p_Bunniez",
+      "display_name": "misaki",
+      "profile_url": "https://www.roblox.com/users/10940641407/profile",
+      "ledger": false,
+      "target": false,
+      "external": true,
+      "aliases": [
+        "Ch3rry0nT0p_Bunniez"
+      ]
     },
     {
       "id": "10944420646",
@@ -273773,18 +274136,18 @@
   "website_observations": {
     "method": "roblox_website",
     "source_label": "Roblox website",
-    "journal_sha256": "cdf673b91eb1b7ff47430edd61011efe806cd45a26a378e90a9b5b010f1b369a",
+    "journal_sha256": "bf2f776f4ca9490407fb848687a8e9ce6fd4eb967bd0945e34c0386cc75365ff",
     "journal_hash_format": "canonical_jsonl_v1",
-    "observation_count": 339,
-    "source_account_count": 69,
-    "latest_observed_at": "2026-12-14T20:46:13.649Z",
-    "follow_observation_count": 195,
-    "follow_source_count": 67,
-    "ledger_source_count": 68,
-    "complete_source_count": 15,
+    "observation_count": 342,
+    "source_account_count": 70,
+    "latest_observed_at": "2026-12-23T05:47:00.000Z",
+    "follow_observation_count": 197,
+    "follow_source_count": 68,
+    "ledger_source_count": 69,
+    "complete_source_count": 16,
     "partial_source_count": 52,
     "unavailable_source_count": 2,
-    "external_node_count": 6409,
+    "external_node_count": 6415,
     "scope": "Directly visible friend and follow lists only; no recursive collection. API capabilities remain unchanged and separately attributable."
   },
   "historical_friend_edges": [],

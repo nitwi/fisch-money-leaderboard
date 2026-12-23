@@ -493,7 +493,22 @@ test('published avatar observations reproduce independently audited all-history 
     assert.equal(narwal.following.status, 'complete');
     assert.deepEqual(narwal.following.items.map(item => item.id).sort(), ['102293970', '4682123']);
   }
-  const postCheckpointIds = new Set(['11863369122', '4988814182', '41686539']);
+  const memoryskitty = snapshot.accounts.find(item => item.id === '3561615442');
+  if (memoryskitty && checkpoint === '2026-11-26_0010') {
+    assert.equal(memoryskitty.latest_rank, null, 'current rank belongs to the live ledger overlay');
+    assert.equal(network.reviewAvatar(memoryskitty.avatar).status, 'unknown');
+    const expectedLists = {
+      friends: ['1522776545', '2599408785', '351882525', '7273502182'],
+      followers: ['10743773343', '10940641407', '2599408785'],
+      following: ['2599408785']
+    };
+    for (const [relation, ids] of Object.entries(expectedLists)) {
+      assert.equal(memoryskitty[relation].status, 'complete');
+      assert.equal(memoryskitty[relation].method, 'roblox_website');
+      assert.deepEqual(memoryskitty[relation].items.map(item => item.id).sort(), ids);
+    }
+  }
+  const postCheckpointIds = new Set(['11863369122', '4988814182', '41686539', '3561615442']);
   const archivedCohort = checkpoint === '2026-11-26_0010'
     ? snapshot.accounts.filter(item => !postCheckpointIds.has(item.id)) : snapshot.accounts;
   const batman = snapshot.accounts.find(item => item.id === '4988814182');
