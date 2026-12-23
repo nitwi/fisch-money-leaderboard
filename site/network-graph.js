@@ -1259,7 +1259,24 @@
       drawEdges();routeGraph();highlight();
       if(fitView&&mode!=="matrix")fit();
     }
-    function showPair(from,to,edges) {
+    function clearMatrixTrace() {
+      matrixScroll.querySelectorAll("[data-trace]").forEach(item=>item.removeAttribute("data-trace"));
+      matrixScroll.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
+    }
+    function traceMatrixPair(cell) {
+      clearMatrixTrace();
+      const target=cell.parentElement, row=target.parentElement;
+      const rows=row.parentElement.parentElement.rows, col=target.cellIndex;
+      // Follow the actual cells so sticky headers, scrolling and resizing stay aligned.
+      row.cells[0].setAttribute("data-trace","name");
+      rows[0].cells[col].setAttribute("data-trace","name");
+      for(let x=1;x<col;x++)row.cells[x].setAttribute("data-trace","across");
+      for(let y=1;y<row.rowIndex;y++)rows[y].cells[col].setAttribute("data-trace","up");
+      target.setAttribute("data-trace","turn");
+      cell.setAttribute("aria-pressed","true");
+    }
+    function showPair(from,to,edges,cell) {
+      traceMatrixPair(cell);
       pairSelection={from,to,edges};selectedId=from;picker.value=from;highlight();renderInspector();
       if(typeof options.onSelect==="function")options.onSelect(from,model.nodesById.get(from));
       const detail=matrixDetail;detail.replaceChildren();detail.hidden=false;
@@ -1293,13 +1310,15 @@
           const td=el("td","fng-matrix-cell"),relations=rows.get(a)?.get(b)||[];
           if(a===b){td.classList.toggle("fng-matrix-diagonal",true);td.textContent="—";}
           else if(relations.length){
-            const cell=button("",()=>showPair(a,b,relations),"fng-matrix-link");
+            const cell=button("",()=>showPair(a,b,relations,cell),"fng-matrix-link");
+            cell.setAttribute("aria-pressed","false");
             cell.setAttribute("aria-label",relations.map(relationLabel).join("; "));
             cell.setAttribute("title",relations.map(relationLabel).join("; "));
+            const marks=el("span","fng-matrix-marks");cell.append(marks);
             for(const e of relations){
               const symbol=el("span",e.kind==="friend"?"fng-matrix-friend":"fng-matrix-follow",e.kind==="friend"?"●":"→");
               if(e.status==="historical")symbol.classList.toggle("fng-matrix-historical",true);
-              symbol.setAttribute("aria-hidden","true");cell.append(symbol);
+              symbol.setAttribute("aria-hidden","true");marks.append(symbol);
             }
             td.append(cell);
           }else {td.textContent="·";td.setAttribute("title","No saved displayed observation");}
@@ -1310,7 +1329,7 @@
       table.append(tbody);matrixScroll.append(table);
       if(pairSelection){
         const {from,to}=pairSelection,edges=rows.get(from)?.get(to);
-        if(edges?.length)showPair(from,to,edges);else pairSelection=null;
+        if(edges?.length)showPair(from,to,edges,tbody.rows[ids.indexOf(from)].cells[ids.indexOf(to)+1].firstElementChild);else pairSelection=null;
       }
     }
     listen(sourceSelect,"change",()=>{pathFrom=sourceSelect.value;updatePresentation();});
@@ -1320,7 +1339,7 @@
       if (!model.nodes.some(node => node.id === id)) return;
       selectedId = id; picker.value = id;
       if(mode==="path"&&!fromPathPicker){pathTo=id;targetSelect.value=id;}
-      if(mode==="matrix"){pairSelection=null;matrixDetail.hidden=true;}
+      if(mode==="matrix"){pairSelection=null;matrixDetail.hidden=true;clearMatrixTrace();}
       if(mode==="direct"||mode==="path")updatePresentation();
       else highlight();
       renderInspector();
