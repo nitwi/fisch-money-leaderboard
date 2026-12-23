@@ -71,7 +71,7 @@ test('shared external connector appears only from two distinct observed ledger e
   assert.equal(external.eligibility.get('5').category,'external');
 });
 
-test('quadrant layout sends distinct evidence-backed account types in four directions', () => {
+test('disclosure categories remain independent of freely placed graph cards', () => {
   const nodes = [
     account(1), account(2), account(3),
     account(4, {ledger: false, username:'ExternalBridge', avatar: {status:'unavailable'}}),
@@ -89,14 +89,14 @@ test('quadrant layout sends distinct evidence-backed account types in four direc
   assert.equal(model.lanes.get('6'),'down');
   const pos=graph.layout(model);
   assert.deepEqual(pos.get('1'),{x:0,y:0});
-  assert.ok(pos.get('2').x>0 && pos.get('4').x<0);
-  assert.ok(pos.get('5').y<0 && pos.get('6').y>0);
+  assertClearCards(graph.routeEdges(model.edges,pos,model.parents,{free:true}),pos);
   assert.equal(new Set([...pos.values()].map(p=>p.x+':'+p.y)).size,5);
   assert.equal(model.edges.length,4,'only the four observed root edges are drawn until a branch expands');
   const deeper=build(nodes,edges,{quadrant:true,includeConnectors:true,includeExternal:true,
     laneLimits:{right:1,left:1,up:1,down:1},expandedIds:['4']});
   assert.ok(deeper.nodes.some(n=>n.id==='3'));
-  assert.ok(graph.layout(deeper).get('3').x<graph.layout(deeper).get('4').x);
+  const deepPositions=graph.layout(deeper);
+  assertClearCards(graph.routeEdges(deeper.edges,deepPositions,deeper.parents,{free:true}),deepPositions);
 });
 
 test('dense shared external connectors are paged rather than compressed into one column', () => {
@@ -112,7 +112,7 @@ test('dense shared external connectors are paged rather than compressed into one
   assert.equal(model.omittedEligibleIds.length,60);
   const pos=graph.layout(model);
   assert.equal(new Set([...pos.values()].map(v=>v.x+':'+v.y)).size,6);
-  assert.ok(model.nodes.slice(1).every(n=>pos.get(n.id).x<0));
+  assertClearCards(graph.routeEdges(model.edges,pos,model.parents,{free:true}),pos);
   const more=build(nodes,edges,{quadrant:true,includeConnectors:true,
     laneLimits:{up:4,right:6,down:4,left:10}});
   assert.equal(more.nodes.length,11);
@@ -129,7 +129,7 @@ test('leaderboard lane retains priority even when a ledger account is also follo
   assert.equal(model.edges.filter(e=>e.kind==='follow').length,3,'directional edges are kept');
 });
 
-test('default four-sector view has no overlapping cards across adjacent directions', () => {
+test('mixed-category layout has no overlapping cards', () => {
   const nodes=[account(1), ...Array.from({length:6},(_,i)=>account(i+2)),
     ...Array.from({length:5},(_,i)=>account(i+20,{ledger:false})),
     ...Array.from({length:4},(_,i)=>account(i+30,{ledger:false})),
@@ -527,7 +527,7 @@ test('parallel friend and reciprocal arrows in a column have separate ports and 
   }
 });
 
-test('expanded, four-direction graph preserves every observed edge and does not route across cards',()=>{
+test('expanded mixed-category graph preserves every observed edge and does not route across cards',()=>{
   const nodes=[account(1),...Array.from({length:12},(_,i)=>account(i+2)),
     ...Array.from({length:6},(_,i)=>account(i+20,{ledger:false})),...Array.from({length:4},(_,i)=>account(i+30,{ledger:false}))];
   const edges=[...Array.from({length:6},(_,i)=>edge(1,i+2)),
@@ -537,7 +537,7 @@ test('expanded, four-direction graph preserves every observed edge and does not 
     ...Array.from({length:4},(_,i)=>edge(1,i+30)),
     edge(2,5),edge(3,7),edge(8,13),edge(20,22,'follow'),edge(24,25),edge(30,33)];
   const model=build(nodes,edges,{quadrant:true,includeExternal:true,expandedIds:['2','3','4','5','6','7']});
-  const positions=graph.layout(model),routes=graph.routeEdges(model.edges,positions,model.parents);
+  const positions=graph.layout(model),routes=graph.routeEdges(model.edges,positions,model.parents,{free:true});
   assert.equal(routes.size,model.edges.length);
   assertClearCards(routes,positions);
   assert.deepEqual(positions.get('1'),{x:0,y:0});
@@ -546,4 +546,41 @@ test('expanded, four-direction graph preserves every observed edge and does not 
     assert.ok(p.x*fitted.scale+fitted.x>=0&&p.x*fitted.scale+fitted.x<=900);
     assert.ok(p.y*fitted.scale+fitted.y>=0&&p.y*fitted.scale+fitted.y<=500);
   }
+});
+
+// Regression: the 17-card, 54-link dense neighborhood observed in production
+// on Dec 23. This is only geometry; category and direction still describe
+// recorded relationships independently of where the router places the cards.
+test('dense production-shaped neighborhood has far fewer crossing leaders without hiding an edge',()=>{
+  const ids=["3510772801","1316700350","2769135100","3060545720","1844128408","4988814182","1529100107","1925600487","1055497705","463268900","1283844202","5148568761","909635","4656808630","4092667115","146089324","7122024487"];
+  const pairs=[[1,3],[1,0],[2,9],[8,2],[6,2],[4,2],[7,2],[2,3],[2,0],[4,9],[8,4],[6,4],[4,7],[4,3],[4,0],[4,5],[4,11],[4,12,1],[4,15,1],[4,14,1],[4,13,1],[3,9],[8,3],[10,3],[6,3],[7,3],[3,0],[8,3,1],[3,12,1],[3,15,1],[0,9],[8,0],[10,0],[7,0],[0,5],[0,11],[16,0,1],[0,12,1],[0,15,1],[0,14,1],[0,13,1],[10,6],[6,7],[6,0],[6,5],[16,6,1],[6,12,1],[6,15,1],[6,14,1],[6,13,1],[7,5],[5,12,1],[5,14,1],[5,13,1]];
+  const model={root:{id:ids[0]},focusId:ids[0],nodes:ids.map((id,i)=>({id,ledger:i<=6})),
+    edges:pairs.map(([a,b,f])=>({from:ids[a],to:ids[b],kind:f?'follow':'friend'})),quadrant:true,
+    parents:new Map(ids.slice(1).map(id=>[id,ids[0]])),depths:new Map(ids.map((id,i)=>[id,i?1:0])),
+    lanes:new Map(ids.slice(1).map((id,i)=>[id,i<6?'right':i<11?'left':i<15?'up':'down']))};
+  // Coordinates captured from the previous category-constrained layout.
+  const oldCoords=[[0,0],[550,-280],[550,-56],[550,-168],[550,56],[550,280],[550,168],[-550,-224],[-550,-112],[-550,0],[-550,112],[-550,224],[-390,-440],[-130,-440],[130,-440],[390,-440],[0,440]];
+  const previous=new Map(ids.map((id,i)=>[id,{x:oldCoords[i][0],y:oldCoords[i][1]}]));
+  const baseline=routeIntersections(graph.routeEdges(model.edges,previous,model.parents));
+  const positions=graph.layout(model),routes=graph.routeEdges(model.edges,positions,model.parents,{free:true});
+  const crossings=routeIntersections(routes);
+  assert.ok(crossings<baseline*.45,`expected >55% reduction in interacting pairs; got ${baseline} → ${crossings}`);
+  assert.equal(routes.size,54);assert.equal(new Set([...routes.values()].map(r=>r.path)).size,54);
+  assertClearCards(routes,positions);
+  assert.deepEqual(positions.get(ids[0]),{x:0,y:0});
+  assert.ok(model.nodes.slice(1,7).some(n=>positions.get(n.id).x<0)&&model.nodes.slice(1,7).some(n=>positions.get(n.id).x>0),'ledger cards can occupy both sides');
+  assert.deepEqual(graph.layout(model),positions,'automatic placement is deterministic');
+  const pinned=graph.layout(model,new Map([[ids[1],{x:900,y:700}]]));
+  assert.deepEqual(pinned.get(ids[1]),{x:900,y:700});
+});
+
+test('Tidy retains expanded branches and Trace retains every relationship and arrow',()=>{
+  const f=fixture({quadrant:true});f.node('2').click();f.button('Expand saved').click();
+  assert.ok(f.node('3'));const edges=()=>descendants(f.container).filter(item=>item.tagName==='PATH'&&item.className.includes('fng-edge'));
+  const before=edges().map(e=>e.getAttribute('data-edge-from')+':'+e.getAttribute('data-edge-to')).sort();
+  f.button('Trace').click();assert.equal(f.button('Trace').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(edges().map(e=>e.getAttribute('data-edge-from')+':'+e.getAttribute('data-edge-to')).sort(),before);
+  f.button('Tidy').click();assert.ok(f.node('3'));assert.equal(f.node('2').getAttribute('aria-pressed'),'true');
+  assert.deepEqual(edges().map(e=>e.getAttribute('data-edge-from')+':'+e.getAttribute('data-edge-to')).sort(),before);
+  f.api.destroy();
 });

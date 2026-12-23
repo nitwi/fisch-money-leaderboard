@@ -110,3 +110,10 @@
 .fng-lane strong{flex:1}
 .fng-lane .fng-lane-focus{font-size:11px;padding:4px 8px}
 @media(max-width:680px){.fng-lane-bar{grid-template-columns:1fr}.fng-lane{gap:7px}.fng-lane strong{font-size:11px}}
+
+/* A narrow background separator makes unavoidable crossings read as two
+   distinct lines. It is grouped with its actual edge, never a new relation. */
+.fng-link-underlay{fill:none;stroke:#0b2031;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round;opacity:.85;pointer-events:none}
+.fng-link-trace-muted{opacity:.19}
+.fng-link-trace-muted:hover{opacity:1}
+.fng-controls .fng-button[aria-pressed="true"]{color:var(--fng-cyan);border-color:#29f8ff66;background:#13364e}

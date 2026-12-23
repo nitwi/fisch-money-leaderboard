@@ -9,7 +9,7 @@
   const SVG_NS = "http://www.w3.org/2000/svg";
   const NODE_WIDTH = 224, NODE_HEIGHT = 72, MAX_NODES = 120;
   const DEFAULT_LANE_LIMITS = Object.freeze({up: 4, right: 6, down: 4, left: 5});
-  const LANE_NAMES = Object.freeze({up: "↑ Following", right: "→ Leaderboard", down: "↓ Followers", left: "← External leads"});
+  const LANE_NAMES = Object.freeze({up: "Following", right: "Leaderboard", down: "Followers", left: "External leads"});
   let instanceCount = 0;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const recordedAlias = node => Array.isArray(node?.aliases) ?
@@ -122,10 +122,11 @@
       });
     }
     const id = core.normalizeId(focusId), root = nodesById.get(id) || null;
-    // Classify each directly observed connection ONCE. Other relationship kinds
-    // remain represented by separate friend/follow edges and in the inspector.
-    // Priority: known ledger → right, external friendship → left, outgoing
-    // follow → up, incoming follow → down. No username/avatar similarity
+    // Classify each directly observed connection ONCE for independent
+    // disclosure limits. The internal lane keys are historical identifiers,
+    // NOT placement directions. Every relation stays separately represented.
+    // Priority: known ledger, external friendship, outgoing follow, incoming
+    // follow. No username/avatar similarity
     // ever creates a relationship or direction.
     const lanes = new Map(), laneCounts = {up: 0, down: 0, left: 0, right: 0};
     const laneShown = {up: 0, down: 0, left: 0, right: 0};
@@ -227,7 +228,7 @@
     return {latest, laterChecks: uniqueChecks, status: uniqueChecks.length ? "historical" : latest === null ? "undated" : "latest-saved"};
   }
 
-  function layout(model, manualPositions = new Map()) {
+  function legacyLayout(model, manualPositions = new Map()) {
     const positions = new Map(), children = new Map();
     if (!model.root) return positions;
     if (model.quadrant) {
@@ -325,6 +326,179 @@
     return positions;
   }
 
+  // Placement and disclosure are independent: lane membership limits which
+  // saved accounts are shown, not where their cards may be placed.
+  // Optimize geometry over the entire induced graph, including peer links.
+  function layout(model, manualPositions = new Map()) {
+    if (!model.root || !model.quadrant) return legacyLayout(model, manualPositions);
+    const ids=[model.focusId,...model.nodes.map(n=>n.id).filter(id=>id!==model.focusId)];
+    if(ids.length===1)return new Map([[ids[0],{x:0,y:0}]]);
+    const index=new Map(ids.map((id,i)=>[id,i]));
+    const links=model.edges.map(e=>[index.get(e.from),index.get(e.to)]).filter(([a,b])=>a!==undefined&&b!==undefined);
+    const n=ids.length,m=links.length,degree=Array(n).fill(0),adj=Array.from({length:n},()=>new Set());
+    for(const [a,b] of links){degree[a]++;degree[b]++;adj[a].add(b);adj[b].add(a);}
+    const pins=new Map([[0,{x:0,y:0}]]);
+    for(const [id,p] of manualPositions)if(id!==ids[0]&&index.has(id)&&Number.isFinite(p.x)&&Number.isFinite(p.y))pins.set(index.get(id),{...p});
+    const movable=ids.map((_,i)=>i).filter(i=>!pins.has(i));
+    const pairList=[];
+    // Bound memory and running time on very dense expanded views.
+    const pairStride=Math.max(1,Math.ceil(m*(m-1)/2/22000));
+    for(let i=0;i<m;i++)for(let j=i%pairStride;j<i;j+=pairStride){
+      const [a,b]=links[i],[c,d]=links[j];
+      if(a!==c&&a!==d&&b!==c&&b!==d)pairList.push([a,b,c,d]);
+    }
+    // Evaluate straight-line crossing potential, almost-collinear traffic,
+    // card obstruction and total span. Crossings dominate distance; the
+    // small length term breaks ties, avoiding needlessly long relationships.
+    const rect=(p,q)=>Math.abs(p.x-q.x)<NODE_WIDTH+28&&Math.abs(p.y-q.y)<NODE_HEIGHT+28;
+    function score(p) {
+      let cost=0;
+      for(let i=0;i<n;i++)for(let j=0;j<i;j++)if(rect(p[i],p[j]))cost+=1e6;
+      for(const [a,b] of links) {
+        const A=p[a],B=p[b],dx=B.x-A.x,dy=B.y-A.y,len=Math.hypot(dx,dy);
+        cost+=len*.014;
+        const minX=Math.min(A.x,B.x),maxX=Math.max(A.x,B.x),minY=Math.min(A.y,B.y),maxY=Math.max(A.y,B.y);
+        for(let k=0;k<n;k++){
+          if(k===a||k===b)continue;
+          const C=p[k];
+          if(C.x<minX-126||C.x>maxX+126||C.y<minY-50||C.y>maxY+50)continue;
+          // Projection onto the segment in card-scaled coordinates.
+          const ux=dx/126,uy=dy/50,vx=(C.x-A.x)/126,vy=(C.y-A.y)/50;
+          const t=clamp((ux*vx+uy*vy)/(ux*ux+uy*uy||1),0,1);
+          if(Math.abs(vx-t*ux)<1&&Math.abs(vy-t*uy)<1)cost+=85;
+        }
+      }
+      for(const [a,b,c,d] of pairList){
+        const A=p[a],B=p[b],C=p[c],D=p[d];
+        if(Math.max(A.x,B.x)<Math.min(C.x,D.x)||Math.max(C.x,D.x)<Math.min(A.x,B.x)||
+           Math.max(A.y,B.y)<Math.min(C.y,D.y)||Math.max(C.y,D.y)<Math.min(A.y,B.y))continue;
+        const f=cross(A,B,C),g=cross(A,B,D),h=cross(C,D,A),k=cross(C,D,B);
+        if(f*g<0&&h*k<0)cost+=150;
+        else if(Math.abs(f)+Math.abs(g)<1)cost+=170;
+      }
+      return cost;
+    }
+    // The deterministic seed makes reopening the same network reproducible.
+    let seed=0x51a3b9f1;for(const id of ids)for(const ch of id)seed=(Math.imul(seed,33)+ch.charCodeAt(0))>>>0;
+    if(!seed)seed=0x51a3b9f1;
+    const rand=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)/4294967296;};
+    const applyPins=p=>{for(const [i,q] of pins)p[i]={...q};return p;};
+    function packed(slots,order){
+      const result=Array(n);result[0]={x:0,y:0};
+      const occupied=[...pins.values()];
+      for(const i of order){
+        const slot=slots.find(q=>!occupied.some(p=>rect(p,q)));
+        if(!slot)break;
+        result[i]={...slot};occupied.push(slot);
+      }
+      for(const i of movable)if(!result[i]){
+        let j=1,q;do{q={x:j++*300,y:120};}while(occupied.some(p=>rect(p,q)));
+        result[i]=q;occupied.push(q);
+      }
+      return applyPins(result);
+    }
+    const order=[...movable].sort((a,b)=>degree[b]-degree[a]||a-b);
+    const cols=Math.max(1,Math.ceil(Math.sqrt(n*1.12)/2)), rows=Math.max(1,Math.ceil(n/(2*cols+1)/2));
+    const grid=[];
+    for(let y=-rows-1;y<=rows+1;y++)for(let x=-cols;x<=cols;x++){
+      if(!x&&!y)continue;
+      // Stagger rows and columns to avoid stacks of exactly collinear leaders.
+      grid.push({x:x*340+(y%2)*45,y:y*180+((x%2)*23)});
+    }
+    grid.sort((a,b)=>Math.hypot(a.x,a.y*1.2)-Math.hypot(b.x,b.y*1.2));
+    const ellipse=[];
+    // The perimeter is a useful alternative for star-like neighborhoods and
+    // sparse peer links. Its dimensions grow with card size, never shrink it.
+    let rx=Math.max(410,Math.ceil(n/4)*124),ry=Math.max(265,Math.ceil(n/4)*62);
+    for(let i=0;i<n-1;i++){
+      const angle=2*Math.PI*i/(n-1)-Math.PI/2;
+      ellipse.push({x:Math.round(rx*Math.cos(angle)),y:Math.round(ry*Math.sin(angle))});
+    }
+    ellipse.push(...grid);
+    const fan=[];
+    const across=Math.ceil((n-1)/2);
+    for(let i=0;i<n-1;i++){
+      const side=n<=9?1:i<across?1:-1,count=side===1? (n<=9?n-1:across):n-1-across,j=side===1?i:i-across;
+      fan.push({x:side*450,y:(j-(count-1)/2)*132});
+    }
+    fan.push(...grid);
+    const old=legacyLayout(model,manualPositions),legacy=ids.map(id=>({...old.get(id)}));
+    // For very large graphs, bound work; the placement still considers
+    // topology and the router still preserves all visible edges.
+    const starts=n<=38?[packed(grid,order),packed(ellipse,movable),packed(fan,movable)]:[packed(grid,order)];
+    // Keep the unmodified fan as a candidate for small sparse stars. It
+    // mirrors a clean, easily traceable tree when no peer constraints exist.
+    const passes=n<=24&&m<=110?1250:n<=38&&m<=200?600:n<=70&&m<=260?160:0;
+    const candidates=[legacy];
+    if(n<=10)candidates.push(packed(fan,movable));
+    for(const start of starts){
+      let p=start,cost=score(p),best=cost,bestP=p.map(q=>({...q}));
+      for(let i=0;i<passes&&movable.length>0;i++){
+        const a=movable[Math.floor(rand()*movable.length)],b=movable[Math.floor(rand()*movable.length)];
+        const A=p[a],B=p[b],swap=a!==b&&rand()<.68;
+        if(swap){p[a]=B;p[b]=A;}
+        else{
+          const step= i<passes*.55?150:65;
+          p[a]={x:Math.round(A.x+(rand()-.5)*step*2),y:Math.round(A.y+(rand()-.5)*step)};
+          if(Math.abs(p[a].x)>rx*1.5+350||Math.abs(p[a].y)>ry*1.5+250||p.some((q,j)=>j!==a&&rect(p[a],q))){p[a]=A;continue;}
+        }
+        const next=score(p),temp=140*Math.pow(0.025,i/Math.max(1,passes-1));
+        if(next<=cost||rand()<Math.exp((cost-next)/temp)){
+          cost=next;if(cost<best){best=cost;bestP=p.map(q=>({...q}));}
+        }else{p[a]=A;p[b]=B;}
+      }
+      candidates.push(bestP);
+    }
+    // Score final routed paths, not only ideal center-to-center lines. The
+    // previous layout is a safety candidate; never choose a worse drawing
+    // on the measured crossing/overlap objective for ordinary sized views.
+    const ranked=candidates.map(p=>({p,score:score(p)})).sort((a,b)=>a.score-b.score);
+    if(n>38||m>130)return new Map(ids.map((id,i)=>[id,ranked[0].p[i]]));
+    let best=Infinity,chosen=ranked[0].p;
+    for(const {p} of ranked){
+      const positions=new Map(ids.map((id,i)=>[id,p[i]]));
+      const routes=routeEdges(model.edges,positions,model.parents,{free:true});
+      const quality=drawingScore(routes,positions);
+      if(quality<best){best=quality;chosen=p;}
+    }
+    // Try a more compact version of the winning arrangement, but accept it
+    // only if it remains crossing-safe and no cards collide. Pinned cards
+    // must never move during automatic compaction.
+    if(pins.size===1&&n>=8){
+      const winner=chosen;
+      for(const scale of [.9,.8]){
+        const p=winner.map(q=>({x:Math.round(q.x*scale),y:Math.round(q.y*scale)}));
+        if(p.some((q,i)=>p.some((r,j)=>i<j&&rect(q,r))))continue;
+        const positions=new Map(ids.map((id,i)=>[id,p[i]]));
+        const routes=routeEdges(model.edges,positions,model.parents,{free:true});
+        const quality=drawingScore(routes,positions);
+        if(quality<best){best=quality;chosen=p;}
+      }
+    }
+    return new Map(ids.map((id,i)=>[id,chosen[i]]));
+  }
+
+  function drawingScore(routes,positions) {
+    const entries=[...routes],segments=entries.map(([,r])=>r.segments.slice(1).map((p,i)=>[r.segments[i],p]));
+    let score=0;
+    for(let i=0;i<entries.length;i++){
+      const [edge,route]=entries[i],points=route.segments;
+      score+=routeLength(points)*.07+route.points.length*5;
+      const obstacles=[...positions.values()].map(p=>cardBounds(p));
+      if(routeBlocked(points,obstacles))score+=1e7;
+      for(let j=0;j<i;j++){
+        let crossing=false,overlap=false;
+        for(const [a,b] of segments[i])for(const [c,d] of segments[j]){
+          const conflict=segmentConflict(a,b,c,d);
+          if(conflict>=1450)overlap=true;
+          else if(conflict>=1250)crossing=true;
+        }
+        score+=(crossing?1200:0)+(overlap?3200:0);
+      }
+    }
+    return score;
+  }
+
   // The route is a visual presentation of an existing edge, never new evidence.
   // Treat card rectangles as obstacles, allocate ports once per whole graph, and
   // reserve previously chosen segments so later leaders prefer clear space.
@@ -408,9 +582,16 @@
       }
     };
   }
-  function endpointSides(edge,positions,parents) {
+  function endpointSides(edge,positions,parents,free=false) {
     const a=positions.get(edge.from),b=positions.get(edge.to),dx=b.x-a.x,dy=b.y-a.y;
     const tree=parents.get(edge.to)===edge.from || parents.get(edge.from)===edge.to;
+    if(free&&Math.abs(dx)>35&&Math.abs(dy)>25) {
+      // Approach the nearest exposed face along the actual geometric ray,
+      // regardless of account category or follow direction.
+      const side=Math.abs(dx)/NODE_WIDTH>=Math.abs(dy)/NODE_HEIGHT?
+        (dx>=0?"right":"left"):(dy>=0?"down":"up");
+      return [side,oppositeSide[side]];
+    }
     // Cross-links between cards in one column/row belong on its outside,
     // not in the same fan of lines arriving from the main account.
     if(!tree && Math.abs(dx)<NODE_WIDTH/2 && Math.abs(dy)>=NODE_HEIGHT) {
@@ -424,13 +605,15 @@
       (dy>=0?"down":"up") : (Math.abs(dx)/NODE_WIDTH>=Math.abs(dy)/NODE_HEIGHT?(dx>=0?"right":"left"):(dy>=0?"down":"up"));
     return [side,oppositeSide[side]];
   }
-  function allocatePorts(edges,positions,parents) {
+  function allocatePorts(edges,positions,parents,free=false) {
     const groups=new Map(), ends=new Map();
     for(const edge of edges) {
-      const sides=endpointSides(edge,positions,parents), pair=[];
+      const sides=endpointSides(edge,positions,parents,free), pair=[];
       for(const [i,id] of [edge.from,edge.to].entries()) {
         const side=sides[i], other=positions.get(i===0?edge.to:edge.from), axis=horizontalSide(side)?"y":"x";
-        const entry={edge,id,side,projected:other[axis],i,outer:sides[0]===sides[1]};
+        const center=positions.get(id),normal=horizontalSide(side)?"x":"y";
+        const projected=free&&sides[0]!==sides[1]?center[axis]+(other[axis]-center[axis])/Math.max(1,Math.abs(other[normal]-center[normal]))*100:other[axis];
+        const entry={edge,id,side,projected,i,outer:sides[0]===sides[1]};
         const key=id+":"+side;
         if(!groups.has(key))groups.set(key,[]);
         groups.get(key).push(entry);pair.push(entry);
@@ -557,14 +740,14 @@
     const polyline=[a.point,...points.reverse(),b.point];
     return validPolyline(polyline)?roundedRoute(polyline):null;
   }
-  function routeEdges(edges,positions,parents=new Map(),{preview=false}={}) {
+  function routeEdges(edges,positions,parents=new Map(),{preview=false,free=false}={}) {
     const drawable=edges.filter(edge=>positions.has(edge.from)&&positions.has(edge.to)&&edge.from!==edge.to);
-    const ports=allocatePorts(drawable,positions,parents),traffic=segmentIndex(),result=new Map();
+    const ports=allocatePorts(drawable,positions,parents,free),traffic=segmentIndex(),result=new Map();
     const tree=edge=>parents.get(edge.from)===edge.to||parents.get(edge.to)===edge.from;
     const span=edge=>distance(positions.get(edge.from),positions.get(edge.to));
     const order=[...drawable].sort((a,b)=>Number(tree(b))-Number(tree(a))||
       span(a)-span(b)||edgeKey(a).localeCompare(edgeKey(b)));
-    const dense=drawable.length>240||preview;
+    const dense=drawable.length>(free?130:240)||preview;
     for(const edge of order) {
       const [a,b]=ports.get(edge);
       const obstacles=[...positions].map(([id,p])=>cardBounds(p,id===edge.from||id===edge.to?0:ROUTE_PAD));
@@ -574,12 +757,36 @@
       function consider(route,extra=0) {
         if(!route||route.segments.length<2)return;
         if(routeBlocked(route.segments,obstacles))return;
-        let cost=routeLength(route.segments)+extra;
+        const length=routeLength(route.segments);
+        let cost=length+extra;
+        if(free)cost+=Math.max(0,length-distance(a.point,b.point)*1.35)*3;
         for(let i=1;i<route.segments.length&&cost<best;i++)cost+=traffic.penalty(route.segments[i-1],route.segments[i]);
         if(cost<best){best=cost;chosen=route;}
       }
       const smooth=smoothRoute(a,b);
       consider(smooth,tree(edge)?0:15);
+      if(free&&a.side!==b.side){
+        // Mostly straight geometry is easier to trace than a staircase.
+        // Use small outward stubs so arrows still terminate at their own cards.
+        const diagonal=points=>{
+          const p=simplify([a.point,s,...points,t,b.point]);
+          if(p.length>=2&&validPolyline(p))consider(roundedRoute(p),Math.max(0,p.length-2)*9);
+        };
+        diagonal([]);
+        if(!chosen||best>distance(a.point,b.point)+900){
+          const mid={x:(s.x+t.x)/2,y:(s.y+t.y)/2},len=distance(s,t)||1,normal={x:(t.y-s.y)/len,y:(s.x-t.x)/len};
+          for(const offset of [22,-22,45,-45,85,-85,140,-140]){
+            diagonal([pointPlus(mid,normal,offset)]);
+          }
+          // A clear path past a card corner is preferable to multiple
+          // right-angle detours running down the same congested corridor.
+          const box=bounds(s,t);
+          for(const obstacle of obstacles){
+            if(!boxOverlaps(box,obstacle)||!segmentHitsBox(s,t,obstacle))continue;
+            for(const x of [obstacle.left-14,obstacle.right+14])for(const y of [obstacle.top-14,obstacle.bottom+14])diagonal([{x,y}]);
+          }
+        }
+      }
       // A clear monotonic fan is already optimal enough. In dense views this
       // shortcut is important for keeping drag/expand work proportional.
       const straightEnough=chosen&&best<distance(a.point,b.point)*1.22+35;
@@ -739,7 +946,15 @@
     const collapseButton = button("Reset branches", () => {
       expanded.clear(); manual.clear(); rebuild(true); announce("Collapsed expanded branches. Direct neighbors remain visible.");
     });
-    controls.append(zoomOut, zoomLabel, zoomIn, fitButton, collapseButton);
+    const tidyButton = button("Tidy", () => { manual.clear(); rebuild(true); announce("Rearranged visible accounts to reduce crossing connections."); });
+    tidyButton.setAttribute("aria-label", "Tidy layout without collapsing branches");
+    let traceOnly=false;
+    const traceButton=button("Trace",()=>{
+      traceOnly=!traceOnly;traceButton.setAttribute("aria-pressed",String(traceOnly));highlight();
+      announce(traceOnly?"Selected account links emphasized; other saved links remain visible.":"All saved links shown at normal contrast.");
+    });
+    traceButton.setAttribute("aria-pressed","false");traceButton.setAttribute("aria-label","Emphasize selected account connections");
+    controls.append(zoomOut, zoomLabel, zoomIn, fitButton, tidyButton, traceButton, collapseButton);
     const svg = svgEl("svg", {class: "fng-svg", role: "group", tabindex: "0", "aria-label": "Observed account connection graph", "aria-describedby": `${uniqueId}-help`});
     const defs = svgEl("defs"), marker = svgEl("marker", {id: `${uniqueId}-arrow`, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto", markerUnits: "strokeWidth"});
     marker.append(svgEl("path", {d: "M 0 0 L 10 5 L 0 10 z", fill: "#ffd166"})); defs.append(marker);
@@ -752,7 +967,7 @@
     pickerRow.append(el("span", "", "Inspect visible account"), picker);
     const legend = el("div", "fng-legend");
     legend.append(el("span", "fng-legend-friend", "Cyan solid: recorded friends"), el("span", "fng-legend-follow", "Gold arrows: following direction"), el("span", "", "Green: ledger account"), el("span", "", "Purple: external account connected to ≥2 ledger accounts (not proof of bots)"), el("span", "", "Gold node: RBI preset match"), el("span", "", "Faded: older link not seen in later complete list"));
-    const help = el("p", "fng-help", "Select a node to inspect it, then expand its saved connections. Drag nodes or empty space to arrange the view. Pinch or Ctrl + scroll to zoom; keyboard + / − and arrow keys work on the canvas.");
+    const help = el("p", "fng-help", "Select a node to inspect it, then expand its saved connections. Tidy rearranges cards to reduce crossings; Trace emphasizes the selected account’s links. Drag nodes or empty space to arrange the view. Pinch or Ctrl + scroll to zoom; keyboard + / − and arrow keys work on the canvas.");
     help.id = `${uniqueId}-help`;
     const caution = el("p", "fng-help", "Every edge requires a saved friend/follow observation. External connectors link two or more ledger accounts through observed relationships; they are not proof of common ownership, automation or misconduct. Incomplete observations remain unknown.");
     const live = el("p", "fng-sr-only"); live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
@@ -774,11 +989,6 @@
       const routePoints = [...routes.values()].flatMap(route => route.points);
       view = fitTransform(positions, dimensions.width, dimensions.height, routePoints); transform();
     }
-    function rootView() {
-      measure();
-      view = {scale: dimensions.width < 600 ? .53 : .60, x: dimensions.width / 2, y: dimensions.height / 2};
-      transform();
-    }
     function centerLane(lane) {
       const ids = [...model.lanes].filter(([id, side]) => side === lane && positions.has(id))
         .map(([id]) => id);
@@ -793,8 +1003,10 @@
     function zoom(factor) { view = zoomTransform(view, factor, {x: dimensions.width / 2, y: dimensions.height / 2}); transform(); }
     function routeGraph(preview=false) {
       if(routingFrame!==null){win?.cancelAnimationFrame?.(routingFrame);routingFrame=null;}
-      routes=routeEdges(model.edges,positions,model.parents,{preview});
-      for(const item of edgeElements)item.path.setAttribute("d",routes.get(item.edge)?.path||"");
+      routes=routeEdges(model.edges,positions,model.parents,{preview,free:model.quadrant});
+      for(const item of edgeElements){
+        const d=routes.get(item.edge)?.path||"";item.path.setAttribute("d",d);item.underlay.setAttribute("d",d);
+      }
     }
     function positionNodes(dragging=false) {
       for (const [id, group] of nodeElements) {
@@ -816,7 +1028,10 @@
         const path = svgEl("path", {class: `fng-edge fng-edge-${edge.kind} fng-edge-${edge.status}${edge.crossLink ? " fng-edge-cross" : ""}`, "vector-effect": "non-scaling-stroke", "data-edge-from":edge.from, "data-edge-to":edge.to, "data-edge-kind":edge.kind});
         if (edge.kind === "follow") path.setAttribute("marker-end", `url(#${uniqueId}-arrow)`);
         path.append(svgEl("title", {}, `${relationLabel(edge)}. ${edge.evidence.map(item => item.observed_at || item.fetched_at || "Observation time unknown").join("; ")}`));
-        edgeElements.push({edge, path}); edgeLayer.append(path);
+        const group=svgEl("g",{class:"fng-link"});
+        const underlay=svgEl("path",{class:"fng-link-underlay","vector-effect":"non-scaling-stroke","aria-hidden":"true"});
+        group.append(underlay,path);
+        edgeElements.push({edge,path,underlay,group});edgeLayer.append(group);
       }
       for (const node of model.nodes) {
         const item = model.eligibility.get(node.id), isMain = node.id === model.focusId;
@@ -852,7 +1067,14 @@
       for (const [id, group] of nodeElements) {
         group.setAttribute("aria-pressed", String(id === selectedId)); group.classList.toggle("fng-selected", id === selectedId);
       }
-      for (const item of edgeElements) item.path.classList.toggle("fng-edge-selected", item.edge.from === selectedId || item.edge.to === selectedId);
+      for (const item of edgeElements) {
+        const selected=item.edge.from===selectedId||item.edge.to===selectedId;
+        item.path.classList.toggle("fng-edge-selected",selected);
+        item.group.classList.toggle("fng-link-trace-muted",traceOnly&&!selected);
+        // Draw selected routes last so they remain traceable through crossings.
+      }
+      for(const item of edgeElements.filter(item=>item.edge.from!==selectedId&&item.edge.to!==selectedId))edgeLayer.append(item.group);
+      for(const item of edgeElements.filter(item=>item.edge.from===selectedId||item.edge.to===selectedId))edgeLayer.append(item.group);
     }
     function select(id) {
       if (destroyed) return;
@@ -873,11 +1095,11 @@
       if (!model.root) { summary.textContent = "Choose a saved account to explore its observed connections."; boundsNote.hidden = true; return; }
       const stats = model.directStats, shown = Math.max(0, model.nodes.length - 1);
       summary.textContent = options.quadrant ?
-        `${shown} visible connected accounts · ${stats.eligible} qualifying direct neighbors out of ${stats.total} observed. Use the + controls to reveal more in each direction; drag to pan.` :
+        `${shown} visible connected accounts · ${stats.eligible} qualifying direct neighbors out of ${stats.total} observed. Use the + controls to reveal more by category; drag to pan.` :
         `${shown} visible branch account${shown === 1 ? "" : "s"} · ${stats.eligible} eligible direct neighbor${stats.eligible === 1 ? "" : "s"} of ${stats.total} observed. ${hiddenText(model.hidden) ? `Hidden across open branches: ${hiddenText(model.hidden)}.` : ""}`;
       boundsNote.hidden = !model.omittedEligibleIds.length;
       boundsNote.textContent = options.quadrant ?
-        `${model.omittedEligibleIds.length} qualifying accounts are not drawn yet. Expand the relevant direction with +; selection limits only hide cards, never erase evidence.` :
+        `${model.omittedEligibleIds.length} qualifying accounts are not drawn yet. Expand the relevant category with +; selection limits only hide cards, never erase evidence.` :
         `${model.omittedEligibleIds.length} more eligible account${model.omittedEligibleIds.length === 1 ? "" : "s"} cannot fit within this view's ${model.maxNodes}-account limit. Collapse another branch or use a connected account as main to inspect them.`;
       collapseButton.disabled = expanded.size === 0 && manual.size === 0;
       svg.setAttribute("aria-label", `Observed connections branching from ${name(model.root)}. ${shown} visible branch accounts.`);
@@ -1036,7 +1258,7 @@
       }
       picker.value = selectedId || ""; draw(); renderSummary(); renderInspector();
       if (typeof options.onSelect === "function" && model.nodesById.has(selectedId)) options.onSelect(selectedId, model.nodesById.get(selectedId));
-      if (shouldFit) { if (options.quadrant) rootView(); else fit(); }
+      if (shouldFit) fit();
     }
     function point(event) {
       const rect = svg.getBoundingClientRect();
