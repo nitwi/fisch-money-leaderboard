@@ -1063,7 +1063,9 @@
     const pathNote=el("p","fng-path-note");pathControls.append(pathNote);pathControls.hidden=true;
     const matrix=el("div","fng-matrix-wrap");matrix.hidden=true;matrix.setAttribute("aria-label","Saved relationship matrix");
     const matrixDetail=el("div","fng-matrix-detail");matrixDetail.hidden=true;
-    const matrixScroll=el("div","fng-matrix-scroll");matrixScroll.setAttribute("tabindex","0");matrixScroll.setAttribute("aria-label","Scrollable relationship table");matrix.append(matrixDetail,matrixScroll);
+    const matrixScroll=el("div","fng-matrix-scroll");matrixScroll.setAttribute("tabindex","0");matrixScroll.setAttribute("aria-label","Scrollable relationship table");const matrixLabel=el("p","fng-help");
+    matrix.append(matrixLabel,matrixDetail,matrixScroll);
+    let traceConnection=null;
 
     const controls = el("div", "fng-controls"), zoomLabel = el("output", "fng-zoom", "100%");
     zoomLabel.setAttribute("aria-label", "Graph zoom");
@@ -1132,7 +1134,7 @@
       if(routingFrame!==null){win?.cancelAnimationFrame?.(routingFrame);routingFrame=null;}
       routes=routeEdges(visibleEdges,positions,model.parents,{preview,free:false});
       for(const item of edgeElements){
-        const d=routes.get(item.edge)?.path||"";item.path.setAttribute("d",d);item.underlay.setAttribute("d",d);
+        const d=routes.get(item.edge)?.path||"";item.path.setAttribute("d",d);item.underlay.setAttribute("d",d);item.hit?.setAttribute("d",d);
       }
     }
     function positionNodes(dragging=false) {
@@ -1157,9 +1159,16 @@
         if (edge.kind === "follow") path.setAttribute("marker-end", `url(#${uniqueId}-arrow)`);
         path.append(svgEl("title", {}, `${relationLabel(edge)}. ${edge.evidence.map(item => item.observed_at || item.fetched_at || "Observation time unknown").join("; ")}`));
         const group=svgEl("g",{class:"fng-link"});
+        let hit=null;
         const underlay=svgEl("path",{class:"fng-link-underlay","vector-effect":"non-scaling-stroke","aria-hidden":"true"});
+        if(options.quadrant&&mode!=="path"){
+          const hitArea=svgEl("path",{class:"fng-hit","vector-effect":"non-scaling-stroke","aria-hidden":"true"});
+          group.append(hitArea);hit=hitArea;
+          group.classList.toggle("fng-selectable",true);
+          group.addEventListener("click",()=>{if(Date.now()>=suppressClickUntil)selectEdge(edge);});
+        }
         group.append(underlay,path);
-        edgeElements.push({edge,path,underlay,group});edgeLayer.append(group);
+        edgeElements.push({edge,path,underlay,group,hit});edgeLayer.append(group);
       }
     }
     function draw() {
@@ -1211,7 +1220,8 @@
     }
     function setMode(next) {
       if(!model||!options.quadrant||mode===next)return;
-      clearMatrixTrace();mode=next;pairSelection=null;
+      mode=next;
+      if(mode==="path"){clearMatrixTrace();pairSelection=null;matrixDetail.hidden=true;}
       if(mode==="path"){
         pathFrom=model.focusId;
         pathTo=selectedId!==pathFrom?selectedId:model.nodes.find(n=>n.id!==pathFrom)?.id||pathFrom;
@@ -1220,7 +1230,8 @@
     }
     function refreshViewControls() {
       for(const [key,b] of modeButtons)b.setAttribute("aria-pressed",String(key===mode));
-      controls.hidden=svg.hidden=mode==="matrix";matrix.hidden=mode!=="matrix";pathControls.hidden=mode!=="path";
+      controls.hidden=mode==="matrix";svg.classList.toggle("fng-matrix-only",mode==="matrix");
+      matrix.hidden=mode==="path";pathControls.hidden=mode!=="path";
       traceButton.disabled=mode==="path";
       if(mode==="path")updatePathSelectors();
     }
@@ -1255,7 +1266,7 @@
     }
     function updatePresentation(fitView=false) {
       computePresentation();
-      if(mode==="matrix"){renderMatrix();highlight();return;}
+      if(mode==="matrix"){highlight();return;}
       drawEdges();routeGraph();highlight();
       if(fitView&&mode!=="matrix")fit();
     }
@@ -1283,9 +1294,9 @@
       pressedCell=row[col].children[0];
       pressedCell.setAttribute("aria-pressed","true");
     }
-    function showPair(from,to,edges) {
-      pairSelection={from,to,edges};selectedId=from;picker.value=from;highlight();renderInspector();
-      if(typeof options.onSelect==="function")options.onSelect(from,model.nodesById.get(from));
+    function showPair(from,to,edges,inspect) {
+      pairSelection={from,to,edges};
+      if(inspect)select(inspect,false,true);
       const detail=matrixDetail;detail.replaceChildren();detail.hidden=false;
       detail.append(el("strong","",name(model.nodesById.get(from))+" · "+name(model.nodesById.get(to))));
       for(const e of edges){
@@ -1308,10 +1319,21 @@
       }
       thead.append(head);table.append(thead);
       const tbody=el("tbody");
-      function selectPair(a,b,relations) {
+      matrixLabel.textContent=`Connection matrix · All ${model.edges.length} saved relationships among these ${ids.length} accounts · ● friends · → row follows column`;
+      traceConnection=(a,b,inspect=null)=>{
+        const relations=rows.get(a)?.get(b);
+        if(!relations?.length)return false;
         traceMatrixPair(head,tbody,ids.indexOf(a),ids.indexOf(b));
-        showPair(a,b,relations);
-      }
+        showPair(a,b,relations,inspect);
+        // Scroll only the table, leaving the graph in place.
+        if(matrixScroll.clientWidth){
+          const box=matrixScroll.getBoundingClientRect(),cell=pressedCell.getBoundingClientRect();
+          const cornerBox=corner.getBoundingClientRect();
+          matrixScroll.scrollLeft+=Math.min(0,cell.left-cornerBox.right)+Math.max(0,cell.right-box.left-matrixScroll.clientWidth);
+          matrixScroll.scrollTop+=Math.min(0,cell.top-cornerBox.bottom)+Math.max(0,cell.bottom-box.top-matrixScroll.clientHeight);
+        }
+        return true;
+      };
       for(const a of ids){
         const row=el("tr"),th=el("th","fng-matrix-row");th.setAttribute("scope","row");
         const selectAccount=button(name(model.nodesById.get(a)),()=>select(a),"fng-matrix-rowname");
@@ -1322,7 +1344,7 @@
           const td=el("td","fng-matrix-cell"),relations=rows.get(a)?.get(b)||[];
           if(a===b){td.classList.toggle("fng-matrix-diagonal",true);td.textContent="—";}
           else if(relations.length){
-            const cell=button("",()=>selectPair(a,b,relations),"fng-matrix-link");
+            const cell=button("",()=>traceConnection(a,b,a),"fng-matrix-link");
             cell.setAttribute("aria-pressed","false");
             cell.setAttribute("aria-label",relations.map(relationLabel).join("; "));
             cell.setAttribute("title",relations.map(relationLabel).join("; "));
@@ -1341,17 +1363,23 @@
       table.append(tbody);matrixScroll.append(table);
       if(pairSelection){
         const {from,to}=pairSelection,edges=rows.get(from)?.get(to);
-        if(edges?.length)selectPair(from,to,edges);else pairSelection=null;
+        if(edges?.length)traceConnection(from,to);else pairSelection=null;
       }
     }
     listen(sourceSelect,"change",()=>{pathFrom=sourceSelect.value;updatePresentation();});
     listen(targetSelect,"change",()=>{pathTo=targetSelect.value;select(pathTo,true);});
-    function select(id,fromPathPicker=false) {
+    function select(id,fromPathPicker=false,keepPair=false) {
       if (destroyed) return;
       if (!model.nodes.some(node => node.id === id)) return;
       selectedId = id; picker.value = id;
       if(mode==="path"&&!fromPathPicker){pathTo=id;targetSelect.value=id;}
-      if(mode==="matrix"){pairSelection=null;matrixDetail.hidden=true;clearMatrixTrace();}
+      if(!keepPair){
+        pairSelection=null;matrixDetail.hidden=true;clearMatrixTrace();
+        if(options.quadrant&&(mode==="direct"||mode==="all")&&id!==model.focusId){
+          const parent=model.parents.get(id)||model.focusId;
+          if(!traceConnection(id,parent))traceConnection(parent,id);
+        }
+      }
       if(mode==="direct"||mode==="path")updatePresentation();
       else highlight();
       renderInspector();
@@ -1538,7 +1566,7 @@
         const option = el("option", "", `${node.id === model.focusId ? "MAIN · " : ""}${name(node)} · ${model.eligibility.get(node.id).label}`);
         option.value = node.id; picker.append(option);
       }
-      picker.value = selectedId || ""; draw(); renderSummary(); renderInspector(); if(mode==="matrix")renderMatrix();
+      picker.value = selectedId || ""; draw(); renderSummary(); renderInspector(); if(options.quadrant)renderMatrix();
       if (typeof options.onSelect === "function" && model.nodesById.has(selectedId)) options.onSelect(selectedId, model.nodesById.get(selectedId));
       if (shouldFit && mode!=="matrix") fit();
     }
@@ -1549,6 +1577,11 @@
     function nodeIdAt(target) {
       while (target && target !== svg) { const id = target.getAttribute?.("data-node-id"); if (id) return id; target = target.parentNode; }
       return null;
+    }
+    function selectEdge(edge) {
+      const other=edge.from===model.focusId?edge.to:edge.from;
+      if(edge.kind==="friend"&&edge.from===model.focusId)traceConnection(edge.to,edge.from,other);
+      else traceConnection(edge.from,edge.to,other);
     }
     function beginPinch() {
       const [a, b] = [...pointers.values()];
@@ -1563,7 +1596,9 @@
       if (pointers.size >= 2) beginPinch();
       else {
         const id = nodeIdAt(event.target), nodePosition = positions.get(id);
-        gesture = {type: id ? id === model.focusId ? "select" : "node" : "pan", id, start: position, moved: false,
+        const edge=options.quadrant&&mode!=="path"&&!id?
+          edgeElements.find(item=>item.path===event.target||item.underlay===event.target||item.hit===event.target)?.edge:null;
+        gesture = {edge,type: id ? id === model.focusId ? "select" : "node" : "pan", id, start: position, moved: false,
           view: {...view}, node: nodePosition ? {...nodePosition} : null};
       }
       event.preventDefault();
@@ -1593,6 +1628,7 @@
       if(gesture?.type==="node"&&gesture.moved)routeGraph();
       try { svg.releasePointerCapture(event.pointerId); } catch { /* Capture may already be released. */ }
       if (!cancelled && !gesture?.moved && gesture?.id) select(gesture.id);
+      if(!cancelled&&!gesture?.moved&&gesture?.edge)selectEdge(gesture.edge);
       suppressClickUntil = Date.now() + 300;
       if (pointers.size >= 2) beginPinch();
       else if (pointers.size) {
