@@ -161,3 +161,24 @@
 @media(max-width:1100px){.fng-svg{height:min(var(--fng-graph-height,540px),700px)}}
 @media(max-width:850px){.fng-inspector{max-height:none}.fng-svg{height:min(var(--fng-graph-height,540px),640px)}}
 @media(max-width:520px){.fng-svg{height:460px}.fng-mode{font-size:11px;padding:6px 8px;min-height:34px}.fng-viewbar{padding:8px 8px 0}.fng-view-status{margin:7px 8px 0}.fng-path-controls{grid-template-columns:minmax(0,1fr);padding:8px}.fng-path-field select{font-size:16px}.fng-matrix-scroll{max-height:540px}.fng-matrix-row,.fng-matrix-table .fng-matrix-corner{min-width:124px;max-width:140px}.fng-matrix-row .fng-matrix-rowname{max-width:140px}}
+
+/* Only the selected relationship gets guides. Keep intervening symbols clickable. */
+.fng-matrix-table [data-trace]{--guide:#91d9ff}
+.fng-matrix-table th[data-trace]{background:#214863;box-shadow:inset 0 0 0 2px var(--guide)}
+.fng-matrix-cell[data-trace]{position:relative;background:#173d54;color:transparent}
+.fng-matrix-cell[data-trace]::before,.fng-matrix-cell[data-trace]::after{
+  content:"";position:absolute;pointer-events:none;background:var(--guide)
+}
+.fng-matrix-cell:is([data-trace="across"],[data-trace="turn"])::before{
+  left:0;right:-1px;top:calc(50% - 1px);height:2px
+}
+.fng-matrix-cell:is([data-trace="up"],[data-trace="turn"])::after{
+  top:0;bottom:-1px;left:calc(50% - 1px);width:2px
+}
+.fng-matrix-cell[data-trace="turn"]::before{right:50%}
+.fng-matrix-cell[data-trace="turn"]::after{bottom:50%}
+.fng-matrix-marks{display:flex;align-items:center;gap:2px}
+.fng-matrix-cell[data-trace] .fng-matrix-link{background:transparent}
+.fng-matrix-cell[data-trace] .fng-matrix-marks{position:relative;z-index:1;background:#173d54;padding:0 2px;border-radius:5px}
+.fng-matrix-cell[data-trace] .fng-matrix-link:hover .fng-matrix-marks{background:#326581}
+.fng-matrix-cell[data-trace="turn"]{box-shadow:inset 0 0 0 2px var(--guide);background:#225271}

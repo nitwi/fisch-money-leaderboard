@@ -1211,7 +1211,7 @@
     }
     function setMode(next) {
       if(!model||!options.quadrant||mode===next)return;
-      mode=next;pairSelection=null;
+      clearMatrixTrace();mode=next;pairSelection=null;
       if(mode==="path"){
         pathFrom=model.focusId;
         pathTo=selectedId!==pathFrom?selectedId:model.nodes.find(n=>n.id!==pathFrom)?.id||pathFrom;
@@ -1259,6 +1259,30 @@
       drawEdges();routeGraph();highlight();
       if(fitView&&mode!=="matrix")fit();
     }
+    const tracedCells=[];
+    let pressedCell=null;
+    function clearMatrixTrace() {
+      for(const item of tracedCells)item.removeAttribute("data-trace");
+      tracedCells.length=0;
+      if(pressedCell)pressedCell.setAttribute("aria-pressed","false");
+      pressedCell=null;
+    }
+    function traceMatrixPair(head,tbody,y,x) {
+      clearMatrixTrace();
+      const mark=(item,role)=>{
+        item.setAttribute("data-trace",role);
+        tracedCells.push(item);
+      };
+      // Column zero contains row headings. The body excludes the header row.
+      const rows=tbody.children,row=rows[y].children,col=x+1;
+      mark(row[0],"name");
+      mark(head.children[col],"name");
+      for(let i=1;i<col;i++)mark(row[i],"across");
+      for(let j=0;j<y;j++)mark(rows[j].children[col],"up");
+      mark(row[col],"turn");
+      pressedCell=row[col].children[0];
+      pressedCell.setAttribute("aria-pressed","true");
+    }
     function showPair(from,to,edges) {
       pairSelection={from,to,edges};selectedId=from;picker.value=from;highlight();renderInspector();
       if(typeof options.onSelect==="function")options.onSelect(from,model.nodesById.get(from));
@@ -1274,6 +1298,7 @@
       }
     }
     function renderMatrix() {
+      clearMatrixTrace();
       matrixScroll.replaceChildren();matrixDetail.hidden=true;
       const rows=matrixRelations(model),ids=model.nodes.map(n=>n.id),table=el("table","fng-matrix-table");
       const thead=el("thead"),head=el("tr"),corner=el("th","fng-matrix-corner","Account");head.append(corner);
@@ -1283,6 +1308,10 @@
       }
       thead.append(head);table.append(thead);
       const tbody=el("tbody");
+      function selectPair(a,b,relations) {
+        traceMatrixPair(head,tbody,ids.indexOf(a),ids.indexOf(b));
+        showPair(a,b,relations);
+      }
       for(const a of ids){
         const row=el("tr"),th=el("th","fng-matrix-row");th.setAttribute("scope","row");
         const selectAccount=button(name(model.nodesById.get(a)),()=>select(a),"fng-matrix-rowname");
@@ -1293,13 +1322,15 @@
           const td=el("td","fng-matrix-cell"),relations=rows.get(a)?.get(b)||[];
           if(a===b){td.classList.toggle("fng-matrix-diagonal",true);td.textContent="—";}
           else if(relations.length){
-            const cell=button("",()=>showPair(a,b,relations),"fng-matrix-link");
+            const cell=button("",()=>selectPair(a,b,relations),"fng-matrix-link");
+            cell.setAttribute("aria-pressed","false");
             cell.setAttribute("aria-label",relations.map(relationLabel).join("; "));
             cell.setAttribute("title",relations.map(relationLabel).join("; "));
+            const marks=el("span","fng-matrix-marks");cell.append(marks);
             for(const e of relations){
               const symbol=el("span",e.kind==="friend"?"fng-matrix-friend":"fng-matrix-follow",e.kind==="friend"?"●":"→");
               if(e.status==="historical")symbol.classList.toggle("fng-matrix-historical",true);
-              symbol.setAttribute("aria-hidden","true");cell.append(symbol);
+              symbol.setAttribute("aria-hidden","true");marks.append(symbol);
             }
             td.append(cell);
           }else {td.textContent="·";td.setAttribute("title","No saved displayed observation");}
@@ -1310,7 +1341,7 @@
       table.append(tbody);matrixScroll.append(table);
       if(pairSelection){
         const {from,to}=pairSelection,edges=rows.get(from)?.get(to);
-        if(edges?.length)showPair(from,to,edges);else pairSelection=null;
+        if(edges?.length)selectPair(from,to,edges);else pairSelection=null;
       }
     }
     listen(sourceSelect,"change",()=>{pathFrom=sourceSelect.value;updatePresentation();});
@@ -1320,7 +1351,7 @@
       if (!model.nodes.some(node => node.id === id)) return;
       selectedId = id; picker.value = id;
       if(mode==="path"&&!fromPathPicker){pathTo=id;targetSelect.value=id;}
-      if(mode==="matrix"){pairSelection=null;matrixDetail.hidden=true;}
+      if(mode==="matrix"){pairSelection=null;matrixDetail.hidden=true;clearMatrixTrace();}
       if(mode==="direct"||mode==="path")updatePresentation();
       else highlight();
       renderInspector();

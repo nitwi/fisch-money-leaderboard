@@ -290,6 +290,7 @@ class Element {
   }
   set textContent(value) { this._text = String(value); this.replaceChildren(); }
   get textContent() { return this._text + this.children.map(item => item.textContent).join(''); }
+  removeAttribute(key) { this.attributes.delete(key); }
   setAttribute(key, value) { this.attributes.set(key, String(value)); if (key === 'class') this.className = String(value); }
   getAttribute(key) { return key === 'class' ? this.className : this.attributes.get(key) ?? null; }
   append(...children) { for (const child of children) { child.remove(); this.children.push(child); child.parentNode = this; } }
@@ -665,6 +666,17 @@ test('switching views preserves graph positions and all relationship evidence',(
   cell.click();
   assert.equal(f.find(e=>e.className==='fng-matrix-detail').hidden,false);
   assert.match(f.find(e=>e.className==='fng-matrix-detail').textContent,/Saved sources/);
+  const traces=role=>descendants(f.container).filter(e=>e.getAttribute('data-trace')===role);
+  assert.equal(traces('name').length,2);
+  assert.equal(traces('turn')[0],cell.parentNode);
+  assert.equal(traces('across').length+traces('up').length,3);
+  const next=f.find(e=>e.className.includes('fng-matrix-link')&&e!==cell);
+  next.click();
+  assert.equal(cell.getAttribute('aria-pressed'),'false');
+  assert.equal(next.getAttribute('aria-pressed'),'true');
+  assert.deepEqual(traces('turn'),[next.parentNode]);
+  f.find(e=>e.className.includes('fng-matrix-rowname')).click();
+  assert.equal(descendants(f.container).filter(e=>e.getAttribute('data-trace')).length,0);
   f.button('All connections').click();assert.equal(paths().length,3);
   assert.deepEqual(coordinates(),initial);
   f.api.destroy();
