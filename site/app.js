@@ -218,11 +218,8 @@ function setRateRange(start,end) {
   renderChart();renderProfile();
 }
 function metaById(id) {
-  const patch=patchEvents.find(event=>event.id===id);
-  if(patch)return patch;
-  if(id!=="weekend-settlement")return null;
-  const cp=state.data?.checkpoints.find(item=>item.day_key==="2026-11-14"&&weekendSettlement(item));
-  return cp?{id,day:cp.day_key,at:cp.at,checkpoint:cp.id,title:"Saturday settlement baseline",version:"WEEKEND",color:"#61e5b3"}:null;
+  // The money-meta timeline contains game patch events only, not ledger settlement checkpoints.
+  return patchEvents.find(event=>event.id===id)||null;
 }
 function renderMetaSelection() {
   const event=metaById(state.metaEvent);
@@ -296,11 +293,6 @@ function renderEvents() {
     const media=`<span class="event-icon${event.artwork?" event-artwork":""}"><span aria-hidden="true">${safe(event.glyph)}</span><img src="${safe(event.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`;
     return {at:event.at,html:`<article class="event-card${event.major?" event-card-major":""}" style="--event-color:${safe(event.color)}" data-event="${safe(event.id)}">${event.artwork?"":media}<div class="event-copy">${event.artwork?media:""}${event.major?'<span class="event-major">MAJOR META UPDATE</span>':""}<button type="button" class="event-jump" data-event-day="${safe(event.day)}" aria-pressed="false" aria-label="View ${safe(event.title)} on the ledger">${safe(event.version)} · ${safe(event.title)} ↗</button><p>${safe(labelDate(event.at))} · ${safe(event.description)}</p>${(event.outlook||[]).map(item=>`<p class="event-outlook"><strong>${safe(item.label)}:</strong> ${safe(item.text)}</p>`).join("")}<a href="${safe(event.source)}" target="_blank" rel="noopener noreferrer">Wiki patch notes ↗</a>${event.resource?`<a href="${safe(event.resource)}" target="_blank" rel="noopener noreferrer">${safe(event.resourceLabel)} ↗</a>`:""}<a href="${safe(event.credit)}" target="_blank" rel="noopener noreferrer">${safe(event.creditLabel||"Rod image credit")} ↗</a></div></article>`};
   });
-  const weekend=state.data.checkpoints.find(cp=>cp.day_key==='2026-11-14'&&weekendSettlement(cp));
-  if(weekend){
-    const proof=byId(weekend.primary_evidence[0]);
-    notices.push({at:weekend.at,html:`<article class="event-card" style="--event-color:#61e5b3" data-event="weekend-settlement"><span class="event-icon" aria-hidden="true">↗</span><div class="event-copy"><button type="button" class="event-jump" data-event-capture="${safe(weekend.id)}">Saturday settlement baseline · ${safe(labelDate(weekend.at))} ↗</button><p>Owner-supplied before/after and later Saturday photos describe one end-of-week held-balance level. Earlier images remain context; the balance step is not an hourly earning rate.</p>${proof?`<a href="${safe(evidenceUrl(proof))}" target="_blank" rel="noopener noreferrer">Selected board proof ${safe(proof.id)} ↗</a>`:""}</div></article>`});
-  }
   $("event-list").innerHTML=notices.sort((a,b)=>new Date(a.at)-new Date(b.at)).map(notice=>notice.html).join("");
   $("event-list").querySelectorAll(".event-card").forEach(card=>card.addEventListener("click",event=>{
     if(event.target.closest("a"))return;
@@ -670,6 +662,7 @@ async function init(){
     $("lightbox").addEventListener("click",(ev)=>{if(ev.target===$("lightbox"))$("lightbox").close();});
     render();
     if(metaById(url.searchParams.get("meta")))focusMeta(url.searchParams.get("meta"),{scroll:true});
+    else if(url.searchParams.has("meta"))clearMetaFocus();
     if (location.hash === "#point-timestamp") $("point-timestamp")?.scrollIntoView({block:"start",behavior:"instant"});
   }catch(error){$("notice").hidden=false;$("notice").textContent=`Could not load the evidence ledger: ${error.message}`;$("capture-date").textContent="Data unavailable";}
 }

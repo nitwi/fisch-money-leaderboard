@@ -14,7 +14,8 @@ function setup(href){
       id,hidden:false,disabled:false,value:"",innerHTML:"",textContent:"",tabIndex:0,handlers:{},attrs:{},
       addEventListener(name,fn){this.handlers[name]=fn;},
       setAttribute(name,value){this.attrs[name]=value;},
-      focus(){this.focused=true;}
+      focus(){this.focused=true;},
+      querySelectorAll(){return [];}
     });
     return elements.get(id);
   }
@@ -106,4 +107,17 @@ test("Weekend marker is separate from the metrics and resets on date navigation"
   assert.match(markup,/<div class="daily-settlement-slot">\s*<details id="daily-settlement"/);
   assert.match(css,/\.daily-settlement-slot\{[^}]*height:30px/);
   assert.match(css,/\.daily-settlement-explanation\{position:absolute/);
+});
+
+test("Meta timeline contains game patches only, while weekend ledger analysis remains available",()=>{
+  const x=setup("https://example.test/standouts.html?view=daily");
+  vm.runInContext("renderEvents()",x.context);
+  const rendered=x.element("event-list").innerHTML;
+  const ids=Array.from(rendered.matchAll(/data-event="([^"]+)"/g),match=>match[1]);
+  const expected=vm.runInContext("JSON.stringify([...patchEvents].sort((a,b)=>new Date(a.at)-new Date(b.at)).map(event=>event.id))",x.context);
+  assert.deepEqual(ids,JSON.parse(expected));
+  assert.equal(vm.runInContext('metaById("weekend-settlement")',x.context),null);
+  assert.doesNotMatch(rendered,/Saturday settlement baseline/);
+  assert.ok(data.daily_analysis.reviews.some(r=>r.weekend_settlement));
+  assert.equal(vm.runInContext('metaById("fischmas-3").major',x.context),true);
 });
