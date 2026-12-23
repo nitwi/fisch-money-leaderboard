@@ -182,3 +182,11 @@
 .fng-matrix-cell[data-trace] .fng-matrix-marks{position:relative;z-index:1;background:#173d54;padding:0 2px;border-radius:5px}
 .fng-matrix-cell[data-trace] .fng-matrix-link:hover .fng-matrix-marks{background:#326581}
 .fng-matrix-cell[data-trace="turn"]{box-shadow:inset 0 0 0 2px var(--guide);background:#225271}
+
+.fng-svg.fng-matrix-only{display:none}
+.fng-selectable .fng-link-underlay{pointer-events:stroke;cursor:pointer}
+.fng-selectable .fng-edge{cursor:pointer}
+.fng-selectable:hover .fng-edge{stroke-width:3;opacity:1}
+.fng-matrix-wrap{background:#0b2031;border-top:1px solid var(--fng-border)}
+.fng-matrix-wrap>.fng-help{margin:0 0 10px}
+.fng-hit{fill:none;stroke:transparent;stroke-width:10;pointer-events:stroke;cursor:pointer}
