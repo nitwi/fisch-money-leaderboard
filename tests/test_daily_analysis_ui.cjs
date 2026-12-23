@@ -83,3 +83,27 @@ test("Default legacy flag view, and explicit zero-flag December 22 review",()=>{
   assert.match($("daily-metrics").innerHTML,/8,153,638,059 C\$/);
   assert.equal(x.context.flags.filter(f=>f.cp.id==="2026-12-22_2338").length,0);
 });
+
+test("Weekend marker is separate from the metrics and resets on date navigation",()=>{
+  const reviews=data.daily_analysis.reviews;
+  const weekend=reviews.find(r=>r.weekend_settlement);
+  const ordinary=reviews.find(r=>!r.weekend_settlement);
+  assert.ok(weekend&&ordinary);
+  const x=setup("https://example.test/standouts.html?view=daily&review="+weekend.checkpoint);
+  const $=x.element;
+  assert.equal($("daily-settlement").hidden,false);
+  $("daily-settlement").open=true;
+  $("daily-review-date").value=ordinary.checkpoint;
+  $("daily-review-date").handlers.change();
+  assert.equal($("daily-settlement").hidden,true);
+  assert.equal($("daily-settlement").open,false);
+  $("daily-review-date").value=weekend.checkpoint;
+  $("daily-review-date").handlers.change();
+  assert.equal($("daily-settlement").hidden,false);
+  assert.equal($("daily-settlement").open,false);
+  const markup=fs.readFileSync(path.join(root,"site/standouts.html"),"utf8");
+  const css=fs.readFileSync(path.join(root,"site/standouts.css"),"utf8");
+  assert.match(markup,/<div class="daily-settlement-slot">\s*<details id="daily-settlement"/);
+  assert.match(css,/\.daily-settlement-slot\{[^}]*height:30px/);
+  assert.match(css,/\.daily-settlement-explanation\{position:absolute/);
+});

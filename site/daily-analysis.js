@@ -76,6 +76,8 @@ function renderDailyAnalysis(review,flags,report){
   const latest=patchEvents.filter(e=>e.major&&new Date(e.at)<=new Date(review.at)).sort((a,b)=>new Date(b.at)-new Date(a.at))[0];
   const context=[...during,...(latest&&!during.includes(latest)?[latest]:[])];
   $("daily-meta").innerHTML=context.length?context.map(e=>`<div class="daily-event"><a href="${safe(e.source)}" target="_blank" rel="noopener noreferrer">${safe(e.title)} ↗</a><span>${safe(dayLabel(e.day))} · ${during.includes(e)?"During this photo interval":"Latest recorded major meta update"}</span><p>${safe(e.description)}</p>${e.outlook?.map(x=>`<p><strong>${safe(x.label)}:</strong> ${safe(x.text)}</p>`).join("")||""}</div>`).join("")+'<p class="daily-detail">Patch context is not evidence of the cause of any player’s balance change.</p>':'<p class="daily-empty">No recorded meta change for this interval.</p>';
+  // Close the overlay on each date change; the reserved link-row slot never collapses.
+  $("daily-settlement").open=false;
   $("daily-settlement").hidden=!review.weekend_settlement;
   $("daily-partial").hidden=review.status!=="partial";
   $("daily-flag-note").textContent=review.previous_checkpoint?flagDetail:"No prior checkpoint for the first recorded board.";
