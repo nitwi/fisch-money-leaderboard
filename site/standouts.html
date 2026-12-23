@@ -3,17 +3,22 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="Photo-verified standout Fisch money leaderboard changes, ranked by measurable severity with player and screenshot context.">
   <title>Standout Analysis · Fisch Money Ledger</title>
-  <link rel="stylesheet" href="styles.css?v=b796ed7e2670"><link rel="stylesheet" href="rainbow.css?v=goldcoin-20261209"><link rel="stylesheet" href="highlights.css?v=3d4133e466d0"><link rel="stylesheet" href="rate-events.css?v=meta-horizontal-20261214"><link rel="stylesheet" href="standouts.css?v=a5e0cf38dd14"><link rel="stylesheet" href="ledger-timestamp.css?v=5d20ea8a69e1">
+  <link rel="stylesheet" href="styles.css?v=b796ed7e2670"><link rel="stylesheet" href="rainbow.css?v=goldcoin-20261209"><link rel="stylesheet" href="highlights.css?v=3d4133e466d0"><link rel="stylesheet" href="rate-events.css?v=meta-horizontal-20261214"><link rel="stylesheet" href="standouts.css?v=daily-analysis-20261223"><link rel="stylesheet" href="ledger-timestamp.css?v=5d20ea8a69e1">
   <script defer src="site-navigation.js?v=sticky-20261209"></script>
-  <script defer src="time-utils.js?v=b2a56747d852"></script><script defer src="ledger-timestamp.js?v=b07db1e0bf60"></script><script defer src="app.js?v=meta-horizontal-20261214"></script><script defer src="standouts.js?v=goldcoin-20261209"></script>
+  <script defer src="time-utils.js?v=b2a56747d852"></script><script defer src="ledger-timestamp.js?v=b07db1e0bf60"></script><script defer src="app.js?v=meta-chronological-20261216"></script><script defer src="daily-analysis.js?v=20261223"></script><script defer src="standouts.js?v=daily-analysis-20261223"></script>
   <link rel="stylesheet" href="site-navigation.css?v=sticky-20261209">
 </head><body>
   <header class="site-head"><a class="brand" href="./"><span class="mark">C$</span><span>FISCH <b>MONEY LEDGER</b><small>TOP C$ · EVIDENCE ARCHIVE</small></span></a><nav class="site-nav" aria-label="Site pages"><a href="./">Dashboard</a><a href="standouts.html" aria-current="page">Standout analysis</a><a href="timestamp.html">Timestamp generator</a><a href="networker.html">Networker</a></nav></header>
   <main class="standout-main">
-    <section class="standout-hero"><p class="eyebrow">PHOTO-VERIFIED <span class="slash">/</span> FULL ARCHIVE</p><h1>Standout <em>analysis.</em></h1><p>Explore unusually large observed net-balance changes, rank climbs, repeated big increases and major Top-50 appearances. Measured changes link to both photos; entries link to the previous complete board and the current rank proof. Select one to inspect that player and day.</p><a href="./">← Back to the dashboard chart</a></section>
+    <section class="standout-hero"><p class="eyebrow">PHOTO-VERIFIED <span class="slash">/</span> FULL ARCHIVE</p><h1>Standout <em>analysis.</em></h1><p>Review every photographed leaderboard interval, or inspect exceptional balance changes and rank movements. Both views use the same verified archive.</p><a href="./">← Back to the dashboard chart</a></section>
+    <p id="viewer-timezone" class="timezone-note">Photo times use your browser timezone; leaderboard day labels use Chicago.</p>
+    <div class="analysis-tabs" role="tablist" aria-label="Leaderboard analysis">
+      <button id="analysis-tab-flags" type="button" role="tab" aria-controls="analysis-panel-flags" aria-selected="true">Standout Flags</button>
+      <button id="analysis-tab-daily" type="button" role="tab" aria-controls="analysis-panel-daily" aria-selected="false" tabindex="-1">Daily Analysis</button>
+    </div>
+    <section id="analysis-panel-flags" role="tabpanel" aria-labelledby="analysis-tab-flags">
     <div class="severity-legend" aria-label="Standout severity thresholds"><span class="legend-notable">Notable: measured ≥8B C$ or ↑5 ranks</span><span class="legend-high">High: measured ≥12B, ↑10, both ≥8B and ↑5; or entry bound ≥8B</span><span class="legend-extreme">Extreme: measured ≥25B, repeated ≥20B within 72h, or non-settlement entry bound ≥25B</span></div>
     <p class="standout-caveat">Measured-change flags compare two photo-backed held balances. A major Top-50 entry compares the current balance to the prior complete board's #50 floor; that floor gives only a minimum net increase, not an exact prior balance. Qualifying Saturday gains and rank climbs are flagged at the same thresholds and tagged WEEKEND SELL CONTEXT; the tag does not prove that an individual change was a sale. Saturday settlement steps set new dashboard baselines and do not establish an hourly earning rate. Repeated-gain patterns reset at settlements. These are not verified sales, earnings rates, or proof of wrongdoing. Gaps without complete photos remain unknown.</p>
-    <p id="viewer-timezone" class="timezone-note">Photo times use your browser timezone; leaderboard day labels use Chicago.</p>
     <section class="sell-mode" aria-label="Hypothetical sell multiplier">
       <label class="sell-mode-toggle"><input id="gold-coin-toggle" type="checkbox" autocomplete="off" aria-describedby="sell-mode-help"><span><strong>Gold Coin sell</strong><small>+0.25× on top of Rainbow</small></span></label>
       <div class="sell-mode-detail"><strong id="sell-mode-status" class="rainbow-static" aria-live="polite">Rainbow · 1.5× total</strong><p id="sell-mode-help">Show base-equivalent values assuming Rainbow + Gold Coin (1.75×). Off uses Rainbow only (1.5×). Recorded C$, rankings and Standout flags stay unchanged.</p></div>
@@ -25,6 +30,26 @@
       </section>
       <aside id="standout-overview" class="standout-overview" aria-labelledby="overview-title"><p class="eyebrow">PLAYER CONTEXT <span class="slash">/</span> SELECTED FLAG</p><h2 id="overview-title">Player overview</h2><div id="overview-content" aria-live="polite"><p>Select a flagged change to examine its exact photos and player history.</p></div></aside>
     </div>
+    </section>
+    <section id="analysis-panel-daily" role="tabpanel" aria-labelledby="analysis-tab-daily" hidden>
+      <div class="daily-review">
+        <div class="daily-review-head"><div><h2>Daily analysis</h2><p id="daily-review-status" role="status" aria-live="polite">Loading verified analysis…</p></div>
+          <label for="daily-review-date">Leaderboard date<select id="daily-review-date" aria-label="Select photographed leaderboard interval"></select></label></div>
+        <div id="daily-review-body">
+          <div class="daily-date-row"><div><h3 id="daily-dated-title">—</h3><p id="daily-interval"></p></div><div class="daily-date-actions"><button id="daily-prev" type="button" aria-label="Previous photo interval">←</button><button id="daily-next" type="button" aria-label="Next photo interval">→</button><button id="daily-latest" type="button">Latest</button></div></div>
+          <div class="daily-links"><a id="daily-board-link" href="./">Current board ↗</a><a id="daily-before-link" href="./">Previous board ↗</a></div>
+          <p id="daily-settlement" class="daily-note" hidden>Weekend settlement baseline · observed balance changes are not an hourly earning rate or evidence of an individual sale.</p>
+          <p id="daily-partial" class="daily-note" hidden>Partial board comparison · only verified same-account pairs are compared; total wealth, entry threshold and roster differences require two complete boards.</p>
+          <div id="daily-metrics" class="daily-metrics"></div>
+          <div class="daily-panel"><h3>Balance movement</h3><div id="daily-distribution"></div><div class="daily-flag-row"><p id="daily-flag-note"></p><button id="daily-show-flags" type="button">View Standout Flags ↗</button></div></div>
+          <div class="daily-three"><section class="daily-panel"><h3>Largest gains</h3><div id="daily-gains"></div></section><section class="daily-panel"><h3>Largest decreases</h3><div id="daily-losses"></div></section><section class="daily-panel"><h3>Largest rank climbs</h3><div id="daily-climbs"></div></section></div>
+          <div class="daily-two"><section class="daily-panel"><h3>Entered Top 50 <span id="daily-entry-count" class="count-pill">—</span></h3><div id="daily-entries"></div></section><section class="daily-panel"><h3>Left Top 50 <span id="daily-exit-count" class="count-pill">—</span></h3><div id="daily-exits"></div></section></div>
+          <section class="daily-panel"><h3>Seven-day comparison</h3><div id="daily-week"></div></section>
+          <section class="daily-panel"><h3>Meta context</h3><div id="daily-meta"></div></section>
+          <p class="daily-method">All amounts are observed C$ holdings, not earnings or sales. Board totals and floors use original simultaneous board values; matched player changes use the verified balance readings, including any later player photo. Roster shifts affect total wealth but not matched net growth. Missing dates are never interpolated.</p>
+        </div>
+      </div>
+    </section>
     <footer><span>FISCH MONEY LEDGER <span class="slash">/</span> independent screenshot archive</span><span>Wiki game icons and patch dates credited to the Official Fisch Wiki on the dashboard. Photo times use your browser timezone; leaderboard days use Chicago.</span></footer>
   </main>
 </body></html>

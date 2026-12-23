@@ -32,13 +32,15 @@ jobs:
       - name: Validate screenshot proof, generated ledger, and calculations
         run: |
           python tools/build.py --no-copy
+          python tools/daily_analysis.py --check site/data.json
           python tools/build_network_ranks.py
           python -m unittest discover -s tests
           node --check site/site-navigation.js
           node --test tests/test_site_navigation.cjs
           node --check site/app.js
-          node --test tests/test_standout_severity.cjs tests/test_profile_labels.cjs
+          node --test tests/test_standout_severity.cjs tests/test_daily_analysis_ui.cjs tests/test_profile_labels.cjs
           node --check site/standouts.js
+          node --check site/daily-analysis.js
           node --check site/networker-core.js
           node --check site/username-patterns.js
           node --check site/network-graph.js

@@ -46,3 +46,61 @@
 .standout-teaser-link{flex:0 0 auto;color:var(--cyan);border:1px solid var(--cyan);border-radius:9px;text-decoration:none;padding:10px;font-size:12px;font-weight:800}
 @media(max-width:900px){.standout-layout{grid-template-columns:1fr}.standout-overview{position:static}}
 @media(max-width:650px){.site-head{height:auto;min-height:82px;gap:10px;flex-wrap:wrap;padding:12px 0}.site-nav{width:100%;justify-content:flex-end}.standout-teaser{flex-wrap:wrap}.standout-teaser-link{flex:auto}}
+
+/* Daily Analysis is a separate view; the existing flag layout remains untouched. */
+.analysis-tabs{display:flex;gap:5px;padding:5px;border:1px solid var(--border);background:var(--panel);border-radius:12px;width:max-content;max-width:100%;margin:18px 0 22px}
+.analysis-tabs button,.daily-date-actions button,.daily-flag-row button{font:inherit;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;border:1px solid transparent;background:transparent;border-radius:8px;padding:10px 14px}
+.analysis-tabs button[aria-selected=true]{color:var(--cyan);background:var(--panel2);border-color:var(--cyan)}
+.analysis-tabs button:focus-visible,.daily-date-actions button:focus-visible,.daily-flag-row button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+#analysis-panel-flags[hidden],#analysis-panel-daily[hidden],#daily-review-body[hidden],.daily-review [hidden]{display:none!important}
+#analysis-panel-flags>.severity-legend{margin:0}
+.standout-teaser-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.daily-review{display:grid;gap:14px}
+.daily-review-head,.daily-date-row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.daily-review-head h2,.daily-date-row h3,.daily-panel h3{margin:0;font-size:20px;letter-spacing:-.025em}
+.daily-review-head p,.daily-date-row p{font-size:12px;color:var(--muted);margin:6px 0}
+.daily-review-head label{font-size:11px;color:var(--muted);font-weight:800;display:grid;gap:6px;min-width:min(235px,100%)}
+.daily-review-head select{width:100%;min-height:40px;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:8px;color-scheme:dark}
+#daily-review-body{display:grid;gap:14px}
+.daily-date-actions{display:flex;gap:7px}
+.daily-date-actions button,.daily-flag-row button{border-color:var(--border);background:var(--panel2);color:var(--text)}
+.daily-date-actions button:disabled{opacity:.35;cursor:default}
+.daily-date-actions button:not(:disabled):hover,.daily-flag-row button:hover{border-color:var(--cyan);color:var(--cyan)}
+.daily-links{display:flex;gap:14px;flex-wrap:wrap}
+.daily-links a,.daily-proof,.daily-event a{font-size:12px;color:var(--cyan);text-decoration:underline;text-underline-offset:3px}
+.daily-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.daily-metric,.daily-panel{min-width:0;border:1px solid var(--border);border-radius:13px;background:var(--panel);padding:17px}
+.daily-metric{display:flex;flex-direction:column;gap:8px}
+.daily-metric>span{font-size:11px;font-weight:800;color:var(--muted)}
+.daily-metric>strong{font-size:clamp(19px,2.6vw,31px);line-height:1.1;letter-spacing:-.035em;overflow-wrap:anywhere}
+.daily-metric>small,.daily-detail,.daily-method,.daily-empty{font-size:12px;line-height:1.55;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.daily-panel h3{font-size:16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.daily-up{color:var(--green,#61e5b3)}
+.daily-down{color:#f9909b}
+.daily-unknown{font-size:.78em;color:var(--muted)}
+.daily-bar{height:12px;border-radius:8px;background:var(--panel2);display:flex;overflow:hidden}
+.daily-bar i{display:block}.daily-bar-up{background:var(--green,#61e5b3)}.daily-bar-down{background:#f9909b}.daily-bar-flat{background:#838c9f}
+.daily-bar-labels{display:flex;flex-wrap:wrap;gap:8px 20px;margin:9px 0;font-size:12px;color:var(--muted);font-weight:700}
+.daily-flag-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--border);margin-top:15px;padding-top:13px}
+.daily-flag-row p{margin:0;color:var(--muted);font-size:12px}
+.daily-three,.daily-week-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.daily-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.daily-person{padding:10px 0;border-top:1px solid var(--border)}
+.daily-person-line{display:flex;align-items:center;gap:6px;justify-content:space-between;min-width:0}
+.daily-name{display:flex;align-items:center;gap:8px;min-width:0;color:var(--text);font-size:13px;font-weight:750;text-decoration:none;overflow-wrap:anywhere}
+.daily-name:hover{color:var(--cyan)}
+.daily-name img{width:27px;height:27px;object-fit:cover;border-radius:50%;flex-shrink:0}
+.daily-name small{display:block;font-size:10px;color:var(--muted);margin-top:4px}
+.daily-person-line>b{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.daily-person p{font-size:11px;color:var(--muted);margin:7px 0;line-height:1.5;overflow-wrap:anywhere}
+.daily-proof-row{display:flex;gap:4px 9px;flex-wrap:wrap;margin:6px 0 0}
+.daily-proof-row a{font-size:10px}
+.daily-week-metrics{margin:12px 0}
+.daily-week-metrics .daily-metric{background:var(--panel2);padding:12px}
+.daily-week-metrics .daily-metric>strong{font-size:21px}
+.daily-event{border-left:2px solid var(--cyan);padding:2px 12px;margin:12px 0}
+.daily-event a{font-weight:800}.daily-event span{display:block;font-size:11px;color:var(--muted);margin-top:5px}
+.daily-event p{font-size:12px;color:var(--muted);line-height:1.5;margin:7px 0}
+.daily-note{margin:0;padding:12px;border-left:3px solid #ffd166;background:rgba(255,209,102,.08);font-size:12px;line-height:1.5;color:var(--muted)}
+@media(max-width:1050px){.daily-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-three{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.analysis-tabs{width:100%}.analysis-tabs button{flex:1;padding:10px 4px}.daily-three,.daily-two,.daily-week-metrics{grid-template-columns:1fr}.daily-metric,.daily-panel{padding:12px}.daily-review-head label{width:100%}.standout-teaser-actions{justify-content:flex-start}}

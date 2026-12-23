@@ -136,7 +136,8 @@ async function initStandouts(){
     $("highlight-next").addEventListener("click",()=>{state.highlightPage++;renderHighlights();});
     $("flag-search").addEventListener("input",event=>{state.standoutSearch=event.target.value.trim().toLocaleLowerCase();state.highlightPage=0;renderHighlights();});
     $("flag-severity").addEventListener("change",event=>{state.standoutSeverity=event.target.value;state.highlightPage=0;renderHighlights();});
-  }catch(error){$("highlight-list").textContent=`Could not load the evidence ledger: ${error.message}`;}
+    try{initDailyAnalysis(data,flags);}catch(error){$("daily-review-status").textContent=`Could not load Daily Analysis: ${error.message}`;$("daily-review-body").hidden=true;}
+  }catch(error){$("highlight-list").textContent=`Could not load the evidence ledger: ${error.message}`;$("daily-review-status").textContent=`Could not load the analysis: ${error.message}`;}
 }
 
 initStandouts();

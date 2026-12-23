@@ -22,6 +22,30 @@ For a later **single-player profile photo**, use `python tools/import_profile_up
 
 The site is deployed to GitHub Pages from `site/` via `.github/workflows/pages.yml`. No ShockieWockie dashboard or Worker resources are used. The public URL is `https://nitwi.github.io/fisch-money-leaderboard/`.
 
+## Daily Analysis
+
+The [Daily Analysis tab](https://nitwi.github.io/fisch-money-leaderboard/standouts.html?view=daily)
+reviews **every displayed photo point**, including intervals with zero formal Standout flags.
+It opens on the latest checkpoint; date controls select any previous board, including
+distinct captures within the same Chicago day. Existing Standout Flags remain the default
+view for legacy links and use the original classifier and thresholds unchanged.
+
+`tools/build.py` generates `daily_analysis` inside the same `site/data.json` payload as
+the verified observations. `tools/daily_analysis.py --check site/data.json` independently
+regenerates and compares every report in the Pages validation step, before committing or
+publishing. No separate manual daily-analysis update is needed.
+
+Total Top 50 wealth and entry threshold use the original complete board values; comparisons
+of matched accounts use the verified balance readings (including supplemental photos).
+Entries and exits are counted only between complete boards, and matching photographed
+names do not generate a false roster change when an identity key changes. Changes
+are observed held balances, not gross sales or hourly earnings. The concentration metric
+uses the top two gainers' share of **positive** changes, not net changes. Seven-day
+comparisons use the last photographed point exactly seven Chicago ledger dates earlier;
+missing baseline dates remain unknown. The unchanged Standout classifier supplies the
+daily count of qualifying flags. Saturday settlement rules and photo evidence are preserved.
+Meta notices present dated context, not inferred causes.
+
 ## Standout severity (reviewed November 30, 2026)
 
 High now begins at **≥12B C$** of verified net held-balance increase (previously ≥20B), while Notable remains ≥8B and Extreme remains ≥25B. Rank-climb and repeat-pattern overrides are unchanged. The change is supported by the 50-point dataset: 16 of 2,418 measured same-account intervals had ≥12B gains, 8 had ≥20B, and 5 had ≥25B. A fixed threshold is applied to all history. Saturday gains keep their own settlement context and are not hourly earning rates. See [the threshold review](data/standout_threshold_review_2026-11-30.md) for methodology and the exact rule hierarchy.

@@ -15,6 +15,7 @@ from collections import Counter, defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from daily import select_daily
+from daily_analysis import build_daily_analysis
 from import_profile_update import photo_time
 from sessions import group_sessions
 
@@ -299,6 +300,8 @@ def build(source, copy_images=True):
                "evidence": list(evidence.values()), "players": players, "profile_updates": profile_updates,
                "status_counts": daily_stats, "session_status_counts": session_stats,
                "capture_status_counts": dict(statuses), "session_day_assignment": assignment}
+    # Publish the matching daily analysis inside the same generated ledger payload.
+    payload["daily_analysis"] = build_daily_analysis(payload)
     site.mkdir(exist_ok=True)
     (site / "data.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if copy_images and source != (ROOT / "data/source").resolve():
