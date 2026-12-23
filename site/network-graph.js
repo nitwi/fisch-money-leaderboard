@@ -245,6 +245,35 @@
         if (!buckets.has(key)) buckets.set(key, []);
         buckets.get(key).push(person.id);
       }
+      // Keep the directional groups and visible-node priorities unchanged.
+      // Within a group, prefer adjacent connected accounts so a peer link
+      // crosses fewer intervening rows. Pairwise swaps are bounded and only
+      // accepted when they reduce total transverse connector span.
+      const bucketOf=new Map(), neighboring=new Map();
+      for(const [key,ids] of buckets) for(const id of ids){bucketOf.set(id,key);neighboring.set(id,[]);}
+      for(const edge of model.edges){
+        const ka=bucketOf.get(edge.from),kb=bucketOf.get(edge.to);
+        if(!ka||!kb||ka.split(":")[0]!==kb.split(":")[0])continue;
+        neighboring.get(edge.from).push(edge.to);neighboring.get(edge.to).push(edge.from);
+      }
+      const orderIndex=new Map();
+      function indexBucket(ids){ids.forEach((id,i)=>orderIndex.set(id,i-(ids.length-1)/2));}
+      for(const ids of buckets.values())indexBucket(ids);
+      const spanFor=id=>(neighboring.get(id)||[]).reduce((sum,other)=>sum+Math.abs(orderIndex.get(id)-orderIndex.get(other)),0);
+      for(let sweep=0;sweep<4;sweep++){
+        let changed=false;
+        for(const ids of buckets.values()){
+          if(ids.length>40)continue;
+          for(let k=0;k<ids.length-1;k++){
+            const i=sweep%2===0?k:ids.length-2-k,a=ids[i],b=ids[i+1];
+            const prior=spanFor(a)+spanFor(b);
+            [ids[i],ids[i+1]]=[b,a];indexBucket(ids);
+            if(spanFor(a)+spanFor(b)+.001<prior)changed=true;
+            else{[ids[i],ids[i+1]]=[a,b];indexBucket(ids);}
+          }
+        }
+        if(!changed)break;
+      }
       // Reserve separate extents for the vertical/horizontal groups, including
       // the number of currently expanded nodes. Avoid corners colliding when
       // e.g. "following" and "leaderboard" both have multiple cards.
@@ -296,36 +325,316 @@
     return positions;
   }
 
-  function edgeGeometry(edge, positions, parents = new Map()) {
-    const a = positions.get(edge.from), b = positions.get(edge.to);
-    const dx = b.x - a.x, dy = b.y - a.y;
-    // Connections within a column travel around the cards rather than behind
-    // every intervening account. Different lanes retain reciprocal follow paths.
-    if (Math.abs(dx) < NODE_WIDTH / 2 && Math.abs(dy) >= NODE_HEIGHT) {
-      const direction = Math.sign(dy), offset = edge.kind === "follow" ? 12 : 0;
-      const from = {x: a.x + NODE_WIDTH / 2 + 3, y: a.y + direction * offset};
-      const to = {x: b.x + NODE_WIDTH / 2 + 3, y: b.y - direction * offset};
-      const middleX = (a.x + b.x) / 2, top = Math.min(a.y, b.y), bottom = Math.max(a.y, b.y);
-      const columnRight = Math.max(...[...positions.values()].filter(point =>
-        Math.abs(point.x - middleX) < NODE_WIDTH / 2 && point.y >= top && point.y <= bottom
-      ).map(point => point.x + NODE_WIDTH / 2 + 3));
-      const lane = columnRight + (edge.kind === "friend" ? 24 : direction > 0 ? 44 : 64);
-      const radius = Math.min(12, Math.abs(to.y - from.y) / 3);
-      return {path: `M ${from.x} ${from.y} L ${lane - radius} ${from.y} Q ${lane} ${from.y} ${lane} ${from.y + direction * radius} L ${lane} ${to.y - direction * radius} Q ${lane} ${to.y} ${lane - radius} ${to.y} L ${to.x} ${to.y}`,
-        points: [from, to, {x: lane, y: from.y}, {x: lane, y: to.y}]};
+  // The route is a visual presentation of an existing edge, never new evidence.
+  // Treat card rectangles as obstacles, allocate ports once per whole graph, and
+  // reserve previously chosen segments so later leaders prefer clear space.
+  const ROUTE_PAD = 10, PORT_GAP = 3, STUB = 13, TRACK = 17;
+  const DIRECTIONS = {right:{x:1,y:0},left:{x:-1,y:0},down:{x:0,y:1},up:{x:0,y:-1}};
+  const oppositeSide = {right:"left",left:"right",up:"down",down:"up"};
+  const horizontalSide = side => side === "right" || side === "left";
+  const edgeKey = edge => edge.kind + ":" + edge.from + ":" + edge.to;
+  const pointPlus = (p, d, amount) => ({x:p.x+d.x*amount,y:p.y+d.y*amount});
+  const samePoint = (a,b) => Math.abs(a.x-b.x)<.001 && Math.abs(a.y-b.y)<.001;
+  const distance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+  const cross = (a,b,c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+  const bounds = (a,b) => ({left:Math.min(a.x,b.x),right:Math.max(a.x,b.x),top:Math.min(a.y,b.y),bottom:Math.max(a.y,b.y)});
+  const boxOverlaps = (a,b) => a.left<=b.right && a.right>=b.left && a.top<=b.bottom && a.bottom>=b.top;
+  const cardBounds = (p,pad=0) => ({left:p.x-NODE_WIDTH/2-pad,right:p.x+NODE_WIDTH/2+pad,top:p.y-NODE_HEIGHT/2-pad,bottom:p.y+NODE_HEIGHT/2+pad});
+
+  // Segment against rectangle, including diagonals from sampled smooth curves.
+  function segmentHitsBox(a,b,rect) {
+    if (!boxOverlaps(bounds(a,b),rect)) return false;
+    let lo=0, hi=1;
+    for (const [start,delta,min,max] of [[a.x,b.x-a.x,rect.left,rect.right],[a.y,b.y-a.y,rect.top,rect.bottom]]) {
+      if (Math.abs(delta)<1e-8) { if (start<min || start>max) return false; continue; }
+      const t1=(min-start)/delta,t2=(max-start)/delta;
+      lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2));
+      if (lo>hi) return false;
     }
-    const distance = Math.max(Math.abs(dx) / (NODE_WIDTH / 2 + 3), Math.abs(dy) / (NODE_HEIGHT / 2 + 3), 1);
-    const from = {x: a.x + dx / distance, y: a.y + dy / distance};
-    const to = {x: b.x - dx / distance, y: b.y - dy / distance};
-    const tree = parents.get(edge.to) === edge.from || parents.get(edge.from) === edge.to;
-    if (tree && edge.kind === "friend" && Math.abs(dx) > NODE_WIDTH) {
-      const middle = (from.x + to.x) / 2;
-      return {path: `M ${from.x} ${from.y} C ${middle} ${from.y} ${middle} ${to.y} ${to.x} ${to.y}`,
-        points: [from, to, {x: middle, y: from.y}, {x: middle, y: to.y}]};
+    return true;
+  }
+  function simplify(points) {
+    const out=[];
+    for (const p of points) {
+      if (out.length && samePoint(out.at(-1),p)) continue;
+      if (out.length>=2) {
+        const a=out.at(-2),b=out.at(-1);
+        if (Math.abs(cross(a,b,p))<.001 && (b.x-a.x)*(p.x-b.x)+(b.y-a.y)*(p.y-b.y)>=0) out.pop();
+      }
+      out.push(p);
     }
-    const length = Math.hypot(dx, dy) || 1, bend = edge.kind === "follow" ? 32 : 20;
-    const control = {x: (from.x + to.x) / 2 - dy / length * bend, y: (from.y + to.y) / 2 + dx / length * bend};
-    return {path: `M ${from.x} ${from.y} Q ${control.x} ${control.y} ${to.x} ${to.y}`, points: [from, to, control]};
+    return out;
+  }
+  // Positive overlap is more disruptive than one honest unavoidable crossing.
+  function segmentConflict(a,b,c,d) {
+    if (!boxOverlaps(bounds(a,b),bounds(c,d))) return 0;
+    const len=distance(a,b), other=distance(c,d);
+    if (len<.001 || other<.001) return 0;
+    const x1=cross(a,b,c)/len,x2=cross(a,b,d)/len,y1=cross(c,d,a)/other,y2=cross(c,d,b)/other;
+    if (Math.abs(x1)<1 && Math.abs(x2)<1) {
+      const axis=Math.abs(a.x-b.x)>=Math.abs(a.y-b.y)?"x":"y";
+      const overlap=Math.min(Math.max(a[axis],b[axis]),Math.max(c[axis],d[axis]))-
+        Math.max(Math.min(a[axis],b[axis]),Math.min(c[axis],d[axis]));
+      if (overlap>.5) return 1450+overlap*24;
+    }
+    if (x1*x2<=0 && y1*y2<=0) {
+      if ([a,b].some(p=>[c,d].some(q=>samePoint(p,q)))) return 90;
+      return 1250;
+    }
+    return 0;
+  }
+  function segmentIndex() {
+    const buckets=new Map(), cell=100;
+    function keys(a,b) {
+      const rect=bounds(a,b), result=[];
+      for(let x=Math.floor(rect.left/cell);x<=Math.floor(rect.right/cell);x++)
+        for(let y=Math.floor(rect.top/cell);y<=Math.floor(rect.bottom/cell);y++) result.push(x+":"+y);
+      return result;
+    }
+    return {
+      add(points) {
+        for(let i=1;i<points.length;i++) {
+          const seg={a:points[i-1],b:points[i]};
+          for(const key of keys(seg.a,seg.b)) {if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(seg);}
+        }
+      },
+      penalty(a,b) {
+        const seen=new Set();let score=0;
+        for(const key of keys(a,b)) for(const seg of buckets.get(key)||[]) {
+          if(seen.has(seg))continue;seen.add(seg);
+          score+=segmentConflict(a,b,seg.a,seg.b);
+        }
+        return score;
+      }
+    };
+  }
+  function endpointSides(edge,positions,parents) {
+    const a=positions.get(edge.from),b=positions.get(edge.to),dx=b.x-a.x,dy=b.y-a.y;
+    const tree=parents.get(edge.to)===edge.from || parents.get(edge.from)===edge.to;
+    // Cross-links between cards in one column/row belong on its outside,
+    // not in the same fan of lines arriving from the main account.
+    if(!tree && Math.abs(dx)<NODE_WIDTH/2 && Math.abs(dy)>=NODE_HEIGHT) {
+      const side=(a.x+b.x)/2<0?"left":"right";return [side,side];
+    }
+    if(!tree && Math.abs(dy)<NODE_HEIGHT/2 && Math.abs(dx)>=NODE_WIDTH) {
+      const side=(a.y+b.y)/2<0?"up":"down";return [side,side];
+    }
+    const side=Math.abs(dx)>=NODE_WIDTH+PORT_GAP*2 && Math.abs(dx)>=Math.abs(dy)*.7 ?
+      (dx>=0?"right":"left") : Math.abs(dy)>=NODE_HEIGHT+PORT_GAP*2 ?
+      (dy>=0?"down":"up") : (Math.abs(dx)/NODE_WIDTH>=Math.abs(dy)/NODE_HEIGHT?(dx>=0?"right":"left"):(dy>=0?"down":"up"));
+    return [side,oppositeSide[side]];
+  }
+  function allocatePorts(edges,positions,parents) {
+    const groups=new Map(), ends=new Map();
+    for(const edge of edges) {
+      const sides=endpointSides(edge,positions,parents), pair=[];
+      for(const [i,id] of [edge.from,edge.to].entries()) {
+        const side=sides[i], other=positions.get(i===0?edge.to:edge.from), axis=horizontalSide(side)?"y":"x";
+        const entry={edge,id,side,projected:other[axis],i,outer:sides[0]===sides[1]};
+        const key=id+":"+side;
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(entry);pair.push(entry);
+      }
+      ends.set(edge,pair);
+    }
+    for(const entries of groups.values()) {
+      // Same ordering on opposite card faces keeps parallel friendships and
+      // reciprocal follows from crossing before they reach the open space.
+      const side=entries[0].side, axis=horizontalSide(side)?"y":"x", center=positions.get(entries[0].id);
+      entries.sort((a,b)=>{
+        const sameA=Math.sign(a.projected-center[axis]),sameB=Math.sign(b.projected-center[axis]);
+        const group=sameA-sameB||Number(a.outer)-Number(b.outer);
+        if(group)return group;
+        if(a.outer&&b.outer) {
+          // On a shared outside face, shorter/inner loops attach nearest
+          // the direction of travel, longer/outer loops attach farther away.
+          // This reverses nesting at the two ends and prevents a T-junction.
+          return b.projected-a.projected ||
+            (sameA>0?-1:1)*edgeKey(a.edge).localeCompare(edgeKey(b.edge));
+        }
+        return a.projected-b.projected || edgeKey(a.edge).localeCompare(edgeKey(b.edge));
+      });
+      const capacity=(horizontalSide(side)?NODE_HEIGHT:NODE_WIDTH)/2-10;
+      const spacing=entries.length>1?Math.min(12,2*capacity/(entries.length-1)):0;
+      entries.forEach((entry,index)=>{
+        const dir=DIRECTIONS[side], radius=(horizontalSide(side)?NODE_WIDTH:NODE_HEIGHT)/2+PORT_GAP;
+        let offset=(index-(entries.length-1)/2)*spacing;
+        if(entries.length===1 && entry.edge.kind==="follow") {
+          const p=positions.get(entry.edge.from),q=positions.get(entry.edge.to);
+          offset=(horizontalSide(side)?Math.sign(q.y-p.y):Math.sign(q.x-p.x))*7 || (entry.i===0?6:-6);
+          if(entry.i===1)offset=-offset;
+        }
+        entry.point=pointPlus(center,dir,radius);
+        entry.point[axis]+=offset;
+        entry.stub=pointPlus(entry.point,dir,STUB);
+      });
+    }
+    return ends;
+  }
+  function validPolyline(points) {
+    const p=simplify(points);
+    for(let i=1;i<p.length-1;i++){
+      const a=p[i-1],b=p[i],c=p[i+1];
+      if(Math.abs(cross(a,b,c))<.001&&(b.x-a.x)*(c.x-b.x)+(b.y-a.y)*(c.y-b.y)<0)return false;
+    }
+    for(let i=1;i<p.length;i++) for(let j=i+2;j<p.length;j++)
+      if(segmentConflict(p[i-1],p[i],p[j-1],p[j])>0)return false;
+    return true;
+  }
+  function roundedRoute(points) {
+    const p=simplify(points);
+    if(p.length<2)return {path:"",points:p,segments:p};
+    let path="M "+p[0].x+" "+p[0].y;
+    const samples=[p[0]];
+    for(let i=1;i<p.length-1;i++) {
+      const a=p[i-1],b=p[i],c=p[i+1],r=Math.min(8,distance(a,b)/2,distance(b,c)/2);
+      if(r<.01){path+=" L "+b.x+" "+b.y;samples.push(b);continue;}
+      const from={x:b.x+(a.x-b.x)*r/distance(a,b),y:b.y+(a.y-b.y)*r/distance(a,b)};
+      const to={x:b.x+(c.x-b.x)*r/distance(b,c),y:b.y+(c.y-b.y)*r/distance(b,c)};
+      path+=" L "+from.x+" "+from.y+" Q "+b.x+" "+b.y+" "+to.x+" "+to.y;
+      samples.push(from);
+      for(let j=1;j<=4;j++){const t=j/4,u=1-t;samples.push({x:u*u*from.x+2*u*t*b.x+t*t*to.x,y:u*u*from.y+2*u*t*b.y+t*t*to.y});}
+    }
+    path+=" L "+p.at(-1).x+" "+p.at(-1).y;samples.push(p.at(-1));
+    return {path,points:p,segments:samples};
+  }
+  function smoothRoute(a,b) {
+    if(oppositeSide[a.side]!==b.side)return null;
+    const da=DIRECTIONS[a.side],db=DIRECTIONS[b.side],delta={x:b.point.x-a.point.x,y:b.point.y-a.point.y};
+    const forward=delta.x*da.x+delta.y*da.y;
+    if(forward<STUB*2)return null;
+    const reach=Math.max(STUB,forward*.48);
+    const p=a.point,q=b.point,c1=pointPlus(p,da,reach),c2=pointPlus(q,db,reach);
+    const samples=[p];
+    for(let i=1;i<=20;i++){
+      const t=i/20,u=1-t;samples.push({x:u*u*u*p.x+3*u*u*t*c1.x+3*u*t*t*c2.x+t*t*t*q.x,y:u*u*u*p.y+3*u*u*t*c1.y+3*u*t*t*c2.y+t*t*t*q.y});
+    }
+    return {path:`M ${p.x} ${p.y} C ${c1.x} ${c1.y} ${c2.x} ${c2.y} ${q.x} ${q.y}`,points:[p,c1,c2,q],segments:samples};
+  }
+  function routeLength(points) {let sum=0;for(let i=1;i<points.length;i++)sum+=distance(points[i-1],points[i]);return sum;}
+  function routeBlocked(points,obstacles) {
+    for(let i=1;i<points.length;i++) for(const box of obstacles)
+      if(segmentHitsBox(points[i-1],points[i],box))return true;
+    return false;
+  }
+  // A bounded rectilinear visibility-grid search is a fallback for manually
+  // rearranged cards or complicated expanded branches. Ordinary fans use
+  // the cheaper direct candidate set. Grid boundaries clear every card.
+  function mazeRoute(a,b,obstacles,traffic) {
+    const xs=[a.stub.x,b.stub.x],ys=[a.stub.y,b.stub.y];
+    for(const box of obstacles){xs.push(box.left-2,box.right+2);ys.push(box.top-2,box.bottom+2);}
+    const unique=values=>[...new Set(values)].sort((x,y)=>x-y);
+    const X=unique(xs),Y=unique(ys),nx=X.length,ny=Y.length;
+    const startX=X.indexOf(a.stub.x),startY=Y.indexOf(a.stub.y),endX=X.indexOf(b.stub.x),endY=Y.indexOf(b.stub.y);
+    const id=(x,y,axis)=>(y*nx+x)*3+axis, h=(x,y)=>Math.abs(X[x]-X[endX])+Math.abs(Y[y]-Y[endY]);
+    const heap=[];
+    function push(item){let i=heap.length;heap.push(item);while(i>0){const p=(i-1)>>1;if(heap[p].f<=item.f)break;heap[i]=heap[p];i=p;}heap[i]=item;}
+    function pop(){const first=heap[0],last=heap.pop();if(heap.length){let i=0;while(i*2+1<heap.length){let j=i*2+1;if(j+1<heap.length&&heap[j+1].f<heap[j].f)j++;if(heap[j].f>=last.f)break;heap[i]=heap[j];i=j;}heap[i]=last;}return first;}
+    const dist=new Map(),previous=new Map(),start=id(startX,startY,0);dist.set(start,0);push({x:startX,y:startY,axis:0,key:start,g:0,f:h(startX,startY)});
+    let found=null,visits=0;
+    while(heap.length&&visits++<9000) {
+      const curr=pop();if(curr.g!==dist.get(curr.key))continue;
+      if(curr.x===endX&&curr.y===endY){found=curr.key;break;}
+      const p={x:X[curr.x],y:Y[curr.y]};
+      for(const [dx,dy,axis] of [[1,0,1],[-1,0,1],[0,1,2],[0,-1,2]]) {
+        const x=curr.x+dx,y=curr.y+dy;
+        if(x<0||x>=nx||y<0||y>=ny)continue;
+        const q={x:X[x],y:Y[y]};
+        // Prevent reversing into the card at either end.
+        if(curr.key===start&&dx*DIRECTIONS[a.side].x+dy*DIRECTIONS[a.side].y<0)continue;
+        if(x===endX&&y===endY&&dx*DIRECTIONS[b.side].x+dy*DIRECTIONS[b.side].y>0)continue;
+        if(obstacles.some(box=>segmentHitsBox(p,q,box)))continue;
+        const key=id(x,y,axis),g=curr.g+distance(p,q)+(curr.axis&&curr.axis!==axis?35:0)+traffic.penalty(p,q);
+        if(g>=(dist.get(key)??Infinity))continue;
+        dist.set(key,g);previous.set(key,curr.key);push({x,y,axis,key,g,f:g+h(x,y)});
+      }
+    }
+    if(found===null)return null;
+    const points=[];
+    for(let key=found;key!==undefined;key=previous.get(key)){
+      const tile=Math.floor(key/3);points.push({x:X[tile%nx],y:Y[Math.floor(tile/nx)]});
+    }
+    const polyline=[a.point,...points.reverse(),b.point];
+    return validPolyline(polyline)?roundedRoute(polyline):null;
+  }
+  function routeEdges(edges,positions,parents=new Map(),{preview=false}={}) {
+    const drawable=edges.filter(edge=>positions.has(edge.from)&&positions.has(edge.to)&&edge.from!==edge.to);
+    const ports=allocatePorts(drawable,positions,parents),traffic=segmentIndex(),result=new Map();
+    const tree=edge=>parents.get(edge.from)===edge.to||parents.get(edge.to)===edge.from;
+    const span=edge=>distance(positions.get(edge.from),positions.get(edge.to));
+    const order=[...drawable].sort((a,b)=>Number(tree(b))-Number(tree(a))||
+      span(a)-span(b)||edgeKey(a).localeCompare(edgeKey(b)));
+    const dense=drawable.length>240||preview;
+    for(const edge of order) {
+      const [a,b]=ports.get(edge);
+      const obstacles=[...positions].map(([id,p])=>cardBounds(p,id===edge.from||id===edge.to?0:ROUTE_PAD));
+      const s=a.stub,t=b.stub,da=DIRECTIONS[a.side],db=DIRECTIONS[b.side];
+      const routeCandidates=[];
+      let chosen=null,best=Infinity;
+      function consider(route,extra=0) {
+        if(!route||route.segments.length<2)return;
+        if(routeBlocked(route.segments,obstacles))return;
+        let cost=routeLength(route.segments)+extra;
+        for(let i=1;i<route.segments.length&&cost<best;i++)cost+=traffic.penalty(route.segments[i-1],route.segments[i]);
+        if(cost<best){best=cost;chosen=route;}
+      }
+      const smooth=smoothRoute(a,b);
+      consider(smooth,tree(edge)?0:15);
+      // A clear monotonic fan is already optimal enough. In dense views this
+      // shortcut is important for keeping drag/expand work proportional.
+      const straightEnough=chosen&&best<distance(a.point,b.point)*1.22+35;
+      if(!straightEnough || a.side===b.side) {
+        const candidate=points=>{
+          const p=simplify([a.point,s,...points,t,b.point]);
+          // Never double back into an attachment point: an arrow must have
+          // a clear, outward-directed beginning and inward-directed end.
+          if(p.length<2||!validPolyline(p))return;
+          routeCandidates.push(roundedRoute(p));
+        };
+        // For an outside column/row, use several distinct tracks, scored
+        // against all earlier route segments. Nested spans can reuse a track
+        // only if their segments do not conflict.
+        if(a.side===b.side) {
+          const axis=horizontalSide(a.side)?"x":"y",along=axis==="x"?"y":"x",direction=da[axis];
+          const kindOffset=drawable.length!==1||edge.kind==="friend"?0:(edge.from<edge.to?1:2);
+          const base=direction>0?Math.max(s[axis],t[axis]):Math.min(s[axis],t[axis]);
+          const count=dense?6:Math.min(24,Math.max(9,Math.ceil(drawable.length/2)));
+          for(let i=0;i<count;i++){
+            const track=base+direction*(12+(kindOffset+i)*TRACK);
+            const p={...s,[axis]:track},q={...t,[axis]:track};
+            if(Math.abs(p[along]-q[along])>.1)candidate([p,q]);
+          }
+        } else {
+          candidate([{x:s.x,y:t.y}]);candidate([{x:t.x,y:s.y}]);
+          const centreX=(s.x+t.x)/2,centreY=(s.y+t.y)/2;
+          const xOptions=[centreX,s.x+da.x*TRACK,t.x+db.x*TRACK];
+          const yOptions=[centreY,s.y+da.y*TRACK,t.y+db.y*TRACK];
+          const minX=Math.min(s.x,t.x),maxX=Math.max(s.x,t.x),minY=Math.min(s.y,t.y),maxY=Math.max(s.y,t.y);
+          for(let i=1;i<=3;i++){xOptions.push(minX-i*TRACK,maxX+i*TRACK);yOptions.push(minY-i*TRACK,maxY+i*TRACK);}
+          if(!dense){
+            // Nearby card boundaries give the router meaningful detours
+            // without exploring every grid intersection for ordinary links.
+            const nearby=obstacles.filter(box=>boxOverlaps(box,{left:minX-40,right:maxX+40,top:minY-40,bottom:maxY+40}));
+            xOptions.push(...nearby.flatMap(box=>[box.left-3,box.right+3]).sort((x,y)=>Math.abs(x-centreX)-Math.abs(y-centreX)).slice(0,8));
+            yOptions.push(...nearby.flatMap(box=>[box.top-3,box.bottom+3]).sort((x,y)=>Math.abs(x-centreY)-Math.abs(y-centreY)).slice(0,8));
+          }
+          for(const x of new Set(xOptions))candidate([{x,y:s.y},{x,y:t.y}]);
+          for(const y of new Set(yOptions))candidate([{x:s.x,y},{x:t.x,y}]);
+        }
+        for(const candidate of routeCandidates)consider(candidate,Math.max(0,candidate.points.length-2)*22+(tree(edge)?12:0));
+      }
+      if(!preview&&(!chosen||(!dense&&best>span(edge)+1400)))
+        consider(mazeRoute(a,b,[...positions.values()].map(p=>cardBounds(p,ROUTE_PAD)),traffic),120);
+      // Overlapping manually dragged cards can make a clear route impossible.
+      // Do not drop evidence; retain a visible best-effort connector.
+      if(!chosen)chosen=smooth||roundedRoute([a.point,s,{x:t.x,y:s.y},t,b.point]);
+      result.set(edge,chosen);traffic.add(chosen.segments);
+    }
+    return result;
+  }
+
+  function edgeGeometry(edge,positions,parents=new Map()) {
+    return routeEdges([edge],positions,parents).get(edge)||{path:"",points:[],segments:[]};
   }
 
   function fitTransform(positions, width, height, routePoints = []) {
@@ -364,7 +673,8 @@
     if (!container?.ownerDocument) throw new TypeError("A graph container element is required.");
     const doc = container.ownerDocument, win = doc.defaultView;
     const uniqueId = `fng-${++instanceCount}`;
-    let options = {...initialOptions}, model, positions = new Map(), manual = new Map();
+    let options = {...initialOptions}, model, positions = new Map(), manual = new Map(), routes = new Map();
+    let routingFrame = null;
     let expanded = new Set(), selectedId = null, focusId = options.focusId;
     let laneLimits = options.quadrant ? {...DEFAULT_LANE_LIMITS, ...options.laneLimits} : options.laneLimits || null;
     let view = {x: 0, y: 0, scale: 1}, dimensions = {width: 900, height: 500};
@@ -461,7 +771,7 @@
     }
     function fit() {
       measure();
-      const routePoints = model.edges.flatMap(edge => edgeGeometry(edge, positions, model.parents).points);
+      const routePoints = [...routes.values()].flatMap(route => route.points);
       view = fitTransform(positions, dimensions.width, dimensions.height, routePoints); transform();
     }
     function rootView() {
@@ -481,11 +791,20 @@
       announce("Centered graph on " + LANE_NAMES[lane] + ".");
     }
     function zoom(factor) { view = zoomTransform(view, factor, {x: dimensions.width / 2, y: dimensions.height / 2}); transform(); }
-    function positionNodes() {
+    function routeGraph(preview=false) {
+      if(routingFrame!==null){win?.cancelAnimationFrame?.(routingFrame);routingFrame=null;}
+      routes=routeEdges(model.edges,positions,model.parents,{preview});
+      for(const item of edgeElements)item.path.setAttribute("d",routes.get(item.edge)?.path||"");
+    }
+    function positionNodes(dragging=false) {
       for (const [id, group] of nodeElements) {
         const position = positions.get(id); group.setAttribute("transform", `translate(${position.x} ${position.y})`);
       }
-      for (const item of edgeElements) item.path.setAttribute("d", edgeGeometry(item.edge, positions, model.parents).path);
+      // Coalesce rapid pointer events. Recompute all routes on drop; paths
+      // that are not incident to the dragged card can also be obstructed.
+      if(dragging&&win?.requestAnimationFrame){
+        if(routingFrame===null)routingFrame=win.requestAnimationFrame(()=>{routingFrame=null;if(!destroyed)routeGraph(model.edges.length>100);});
+      }else routeGraph();
     }
     function relationLabel(edge) {
       const from = name(model.nodesById.get(edge.from)), to = name(model.nodesById.get(edge.to));
@@ -494,7 +813,7 @@
     function draw() {
       nodeElements.clear(); edgeElements.length = 0; edgeLayer.replaceChildren(); nodeLayer.replaceChildren();
       for (const edge of model.edges) {
-        const path = svgEl("path", {class: `fng-edge fng-edge-${edge.kind} fng-edge-${edge.status}${edge.crossLink ? " fng-edge-cross" : ""}`, "vector-effect": "non-scaling-stroke"});
+        const path = svgEl("path", {class: `fng-edge fng-edge-${edge.kind} fng-edge-${edge.status}${edge.crossLink ? " fng-edge-cross" : ""}`, "vector-effect": "non-scaling-stroke", "data-edge-from":edge.from, "data-edge-to":edge.to, "data-edge-kind":edge.kind});
         if (edge.kind === "follow") path.setAttribute("marker-end", `url(#${uniqueId}-arrow)`);
         path.append(svgEl("title", {}, `${relationLabel(edge)}. ${edge.evidence.map(item => item.observed_at || item.fetched_at || "Observation time unknown").join("; ")}`));
         edgeElements.push({edge, path}); edgeLayer.append(path);
@@ -759,7 +1078,7 @@
         if (gesture.type === "pan") { view = {...gesture.view, x: gesture.view.x + dx, y: gesture.view.y + dy}; transform(); }
         else if (gesture.type === "node" && gesture.moved) {
           const updated = {x: gesture.node.x + dx / view.scale, y: gesture.node.y + dy / view.scale};
-          positions.set(gesture.id, updated); manual.set(gesture.id, updated); positionNodes(); collapseButton.disabled = false;
+          positions.set(gesture.id, updated); manual.set(gesture.id, updated); positionNodes(true); collapseButton.disabled = false;
         }
       }
       event.preventDefault();
@@ -767,6 +1086,7 @@
     function finishPointer(event, cancelled) {
       if (!pointers.has(event.pointerId)) return;
       pointers.delete(event.pointerId);
+      if(gesture?.type==="node"&&gesture.moved)routeGraph();
       try { svg.releasePointerCapture(event.pointerId); } catch { /* Capture may already be released. */ }
       if (!cancelled && !gesture?.moved && gesture?.id) select(gesture.id);
       suppressClickUntil = Date.now() + 300;
@@ -814,11 +1134,11 @@
       },
       destroy() {
         if (destroyed) return;
-        destroyed = true; resizeObserver?.disconnect(); listeners.splice(0).forEach(remove => remove());
+        destroyed = true; if(routingFrame!==null)win?.cancelAnimationFrame?.(routingFrame); routingFrame=null; resizeObserver?.disconnect(); listeners.splice(0).forEach(remove => remove());
         pointers.clear(); gesture = null; wrapper.remove();
       }
     });
   }
 
-  return Object.freeze({eligibility, neighborStats, buildBranches, edgeObservation, layout, edgeGeometry, fitTransform, zoomTransform, coverageSummary, mount});
+  return Object.freeze({eligibility, neighborStats, buildBranches, edgeObservation, layout, edgeGeometry, routeEdges, fitTransform, zoomTransform, coverageSummary, mount});
 });

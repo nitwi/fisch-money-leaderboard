@@ -455,3 +455,95 @@ test('explained username patterns appear only as inspector clues and cannot intr
   assert.ok(!inspector.textContent.includes('USERNAME PATTERN WITH MAIN'));
   f.api.destroy();
 });
+
+// Geometry regressions use independent segment samples rather than matching a
+// fixed path string, so future routing improvements need not preserve coordinates.
+const routeSegments = route => route.segments.slice(1).map((p,i)=>[route.segments[i],p]);
+function intersectsSegment(a,b,c,d) {
+  const orient=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);
+  const box=(p,q,r)=>r.x>=Math.min(p.x,q.x)-1e-6&&r.x<=Math.max(p.x,q.x)+1e-6&&r.y>=Math.min(p.y,q.y)-1e-6&&r.y<=Math.max(p.y,q.y)+1e-6;
+  const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);
+  const zero=x=>Math.abs(x)<1e-6;
+  return o1*o2<0&&o3*o4<0||zero(o1)&&box(a,b,c)||zero(o2)&&box(a,b,d)||zero(o3)&&box(c,d,a)||zero(o4)&&box(c,d,b);
+}
+function crossesCard(route,center) {
+  const corners=[{x:center.x-112,y:center.y-36},{x:center.x+112,y:center.y-36},
+    {x:center.x+112,y:center.y+36},{x:center.x-112,y:center.y+36}];
+  const inside=p=>Math.abs(p.x-center.x)<112&&Math.abs(p.y-center.y)<36;
+  return routeSegments(route).some(([a,b])=>inside(a)||inside(b)||corners.some((c,i)=>intersectsSegment(a,b,c,corners[(i+1)%4])));
+}
+function routeIntersections(routes) {
+  const items=[...routes.values()];let count=0;
+  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)
+    if(routeSegments(items[i]).some(([a,b])=>routeSegments(items[j]).some(([c,d])=>intersectsSegment(a,b,c,d))))count++;
+  return count;
+}
+function assertClearCards(routes,positions) {
+  for(const [edge,route] of routes){
+    assert.ok(route.path&&route.segments.length>=2);
+    assert.ok(!route.segments.some(p=>!Number.isFinite(p.x)||!Number.isFinite(p.y)));
+    for(const [id,center] of positions) assert.equal(crossesCard(route,center),false,`route ${edge.from}→${edge.to} touches account ${id}`);
+  }
+}
+
+test('six-account reference fan keeps nested peer leaders outside the column without crossings', () => {
+  const positions=new Map([['1',{x:0,y:0}],...Array.from({length:6},(_,i)=>[String(i+2),{x:430,y:(i-2.5)*112}])]);
+  const parents=new Map(Array.from({length:6},(_,i)=>[String(i+2),'1']));
+  const fan=Array.from({length:6},(_,i)=>edge(1,i+2));
+  const short=edge(5,6),long=edge(3,6);
+  const edges=[...fan,short,long],routes=graph.routeEdges(edges,positions,parents);
+  assert.equal(routes.size,edges.length);
+  assertClearCards(routes,positions);
+  assert.equal(routeIntersections(routes),0,'neither the fan nor nested outside tracks intersect');
+  assert.equal(new Set(fan.map(e=>routes.get(e).segments[0].y)).size,fan.length,'distinct main-account ports');
+  assert.ok(Math.max(...routes.get(long).points.map(p=>p.x))>Math.max(...routes.get(short).points.map(p=>p.x)),'longer peer link goes outside shorter peer link');
+  const reordered=graph.routeEdges([...edges].reverse(),positions,parents);
+  for(const e of edges)assert.equal(reordered.get(e).path,routes.get(e).path,'input order does not change routing');
+});
+
+test('the router reroutes around an unrelated card dragged between connected accounts',()=>{
+  const positions=new Map([['1',{x:0,y:0}],['2',{x:860,y:0}],['3',{x:430,y:0}],['4',{x:430,y:112}]]);
+  const edges=[edge(1,2),edge(1,3),edge(2,4,'follow')],parents=new Map([['2','1'],['3','1'],['4','2']]);
+  const routes=graph.routeEdges(edges,positions,parents);
+  assertClearCards(routes,positions);
+  assert.equal(routeIntersections(routes),0);
+  assert.ok(routes.get(edges[0]).path.includes(' Q '),'blocked direct path takes a rounded detour');
+  const moved=new Map(positions);moved.set('3',{x:430,y:300});
+  const after=graph.routeEdges(edges,moved,parents);
+  assertClearCards(after,moved);
+  assert.notEqual(after.get(edges[0]).path,routes.get(edges[0]).path,'clearance recomputed after move');
+});
+
+test('parallel friend and reciprocal arrows in a column have separate ports and tracks',()=>{
+  const positions=new Map([['2',{x:430,y:-112}],['3',{x:430,y:0}],['4',{x:430,y:112}]]);
+  const edges=[edge(2,4),edge(2,4,'follow'),edge(4,2,'follow')];
+  const routes=graph.routeEdges(edges,positions);
+  assertClearCards(routes,positions);
+  assert.equal(routeIntersections(routes),0);
+  assert.equal(new Set(edges.map(e=>routes.get(e).path)).size,3);
+  for(const e of edges){
+    const route=routes.get(e),end=route.segments.at(-1),target=positions.get(e.to);
+    assert.ok(Math.abs(end.y-target.y)<36&&end.x>target.x+112,'path terminates on its own destination');
+  }
+});
+
+test('expanded, four-direction graph preserves every observed edge and does not route across cards',()=>{
+  const nodes=[account(1),...Array.from({length:12},(_,i)=>account(i+2)),
+    ...Array.from({length:6},(_,i)=>account(i+20,{ledger:false})),...Array.from({length:4},(_,i)=>account(i+30,{ledger:false}))];
+  const edges=[...Array.from({length:6},(_,i)=>edge(1,i+2)),
+    ...Array.from({length:6},(_,i)=>edge(i+2,i+8)),
+    ...Array.from({length:3},(_,i)=>edge(1,i+20,'follow')),
+    ...Array.from({length:3},(_,i)=>edge(i+23,1,'follow')),
+    ...Array.from({length:4},(_,i)=>edge(1,i+30)),
+    edge(2,5),edge(3,7),edge(8,13),edge(20,22,'follow'),edge(24,25),edge(30,33)];
+  const model=build(nodes,edges,{quadrant:true,includeExternal:true,expandedIds:['2','3','4','5','6','7']});
+  const positions=graph.layout(model),routes=graph.routeEdges(model.edges,positions,model.parents);
+  assert.equal(routes.size,model.edges.length);
+  assertClearCards(routes,positions);
+  assert.deepEqual(positions.get('1'),{x:0,y:0});
+  const fitted=graph.fitTransform(positions,900,500,[...routes.values()].flatMap(r=>r.points));
+  for(const r of routes.values())for(const p of r.points){
+    assert.ok(p.x*fitted.scale+fitted.x>=0&&p.x*fitted.scale+fitted.x<=900);
+    assert.ok(p.y*fitted.scale+fitted.y>=0&&p.y*fitted.scale+fitted.y<=500);
+  }
+});
