@@ -681,3 +681,36 @@ test('switching views preserves graph positions and all relationship evidence',(
   assert.deepEqual(coordinates(),initial);
   f.api.destroy();
 });
+
+test('persistent matrix traces node and line selections independently of graph filtering',()=>{
+  const nodes=[1,2,3].map(account);
+  const network=makeNetwork(nodes,[edge(1,2),edge(1,3,'follow'),edge(2,3,'follow')]);
+  const f=fixture({quadrant:true,network,accounts:nodes});
+  const svg=f.find(e=>e.tagName==='SVG'), matrix=f.find(e=>e.className==='fng-matrix-wrap');
+  const cells=()=>descendants(matrix).filter(e=>e.className.includes('fng-matrix-link'));
+  const pressed=()=>cells().filter(e=>e.getAttribute('aria-pressed')==='true');
+  const labels=()=>descendants(matrix).filter(e=>e.getAttribute('data-trace')==='name').map(e=>e.textContent);
+  assert.equal(matrix.hidden,false);
+  assert.equal(cells().length,4);
+  f.node('2').click();
+  assert.deepEqual(labels(),['@'+nodes[0].username,'@'+nodes[1].username]);
+  const before=pressed()[0];
+  f.button('All connections').click();
+  assert.equal(pressed()[0],before);
+  assert.equal(matrix.hidden,false);
+  const target=f.find(e=>e.getAttribute('data-edge-from')==='2'&&e.getAttribute('data-edge-to')==='3');
+  const point={pointerId:1,clientX:40,clientY:40,target};
+  svg.dispatch('pointerdown',point);
+  svg.dispatch('pointermove',{...point,clientX:100});
+  svg.dispatch('pointerup',point);
+  assert.equal(pressed()[0],before);
+  svg.dispatch('pointerdown',point);
+  svg.dispatch('pointerup',point);
+  assert.deepEqual(labels(),['@'+nodes[2].username,'@'+nodes[1].username]);
+  f.button('Direct connections').click();
+  assert.equal(cells().length,4);
+  assert.equal(pressed().length,1);
+  f.node('3').dispatch('keydown',{key:'Enter'});
+  assert.deepEqual(labels(),['@'+nodes[2].username,'@'+nodes[0].username]);
+  f.api.destroy();
+});
