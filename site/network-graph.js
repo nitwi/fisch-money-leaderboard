@@ -1211,7 +1211,7 @@
     }
     function setMode(next) {
       if(!model||!options.quadrant||mode===next)return;
-      mode=next;pairSelection=null;
+      clearMatrixTrace();mode=next;pairSelection=null;
       if(mode==="path"){
         pathFrom=model.focusId;
         pathTo=selectedId!==pathFrom?selectedId:model.nodes.find(n=>n.id!==pathFrom)?.id||pathFrom;
@@ -1259,24 +1259,31 @@
       drawEdges();routeGraph();highlight();
       if(fitView&&mode!=="matrix")fit();
     }
+    const tracedCells=[];
+    let pressedCell=null;
     function clearMatrixTrace() {
-      matrixScroll.querySelectorAll("[data-trace]").forEach(item=>item.removeAttribute("data-trace"));
-      matrixScroll.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed","false");
+      for(const item of tracedCells)item.removeAttribute("data-trace");
+      tracedCells.length=0;
+      if(pressedCell)pressedCell.setAttribute("aria-pressed","false");
+      pressedCell=null;
     }
-    function traceMatrixPair(cell) {
+    function traceMatrixPair(head,tbody,y,x) {
       clearMatrixTrace();
-      const target=cell.parentElement, row=target.parentElement;
-      const rows=row.parentElement.parentElement.rows, col=target.cellIndex;
-      // Follow the actual cells so sticky headers, scrolling and resizing stay aligned.
-      row.cells[0].setAttribute("data-trace","name");
-      rows[0].cells[col].setAttribute("data-trace","name");
-      for(let x=1;x<col;x++)row.cells[x].setAttribute("data-trace","across");
-      for(let y=1;y<row.rowIndex;y++)rows[y].cells[col].setAttribute("data-trace","up");
-      target.setAttribute("data-trace","turn");
-      cell.setAttribute("aria-pressed","true");
+      const mark=(item,role)=>{
+        item.setAttribute("data-trace",role);
+        tracedCells.push(item);
+      };
+      // Column zero contains row headings. The body excludes the header row.
+      const rows=tbody.children,row=rows[y].children,col=x+1;
+      mark(row[0],"name");
+      mark(head.children[col],"name");
+      for(let i=1;i<col;i++)mark(row[i],"across");
+      for(let j=0;j<y;j++)mark(rows[j].children[col],"up");
+      mark(row[col],"turn");
+      pressedCell=row[col].children[0];
+      pressedCell.setAttribute("aria-pressed","true");
     }
-    function showPair(from,to,edges,cell) {
-      traceMatrixPair(cell);
+    function showPair(from,to,edges) {
       pairSelection={from,to,edges};selectedId=from;picker.value=from;highlight();renderInspector();
       if(typeof options.onSelect==="function")options.onSelect(from,model.nodesById.get(from));
       const detail=matrixDetail;detail.replaceChildren();detail.hidden=false;
@@ -1291,6 +1298,7 @@
       }
     }
     function renderMatrix() {
+      clearMatrixTrace();
       matrixScroll.replaceChildren();matrixDetail.hidden=true;
       const rows=matrixRelations(model),ids=model.nodes.map(n=>n.id),table=el("table","fng-matrix-table");
       const thead=el("thead"),head=el("tr"),corner=el("th","fng-matrix-corner","Account");head.append(corner);
@@ -1300,6 +1308,10 @@
       }
       thead.append(head);table.append(thead);
       const tbody=el("tbody");
+      function selectPair(a,b,relations) {
+        traceMatrixPair(head,tbody,ids.indexOf(a),ids.indexOf(b));
+        showPair(a,b,relations);
+      }
       for(const a of ids){
         const row=el("tr"),th=el("th","fng-matrix-row");th.setAttribute("scope","row");
         const selectAccount=button(name(model.nodesById.get(a)),()=>select(a),"fng-matrix-rowname");
@@ -1310,7 +1322,7 @@
           const td=el("td","fng-matrix-cell"),relations=rows.get(a)?.get(b)||[];
           if(a===b){td.classList.toggle("fng-matrix-diagonal",true);td.textContent="—";}
           else if(relations.length){
-            const cell=button("",()=>showPair(a,b,relations,cell),"fng-matrix-link");
+            const cell=button("",()=>selectPair(a,b,relations),"fng-matrix-link");
             cell.setAttribute("aria-pressed","false");
             cell.setAttribute("aria-label",relations.map(relationLabel).join("; "));
             cell.setAttribute("title",relations.map(relationLabel).join("; "));
@@ -1329,7 +1341,7 @@
       table.append(tbody);matrixScroll.append(table);
       if(pairSelection){
         const {from,to}=pairSelection,edges=rows.get(from)?.get(to);
-        if(edges?.length)showPair(from,to,edges,tbody.rows[ids.indexOf(from)].cells[ids.indexOf(to)+1].firstElementChild);else pairSelection=null;
+        if(edges?.length)selectPair(from,to,edges);else pairSelection=null;
       }
     }
     listen(sourceSelect,"change",()=>{pathFrom=sourceSelect.value;updatePresentation();});
