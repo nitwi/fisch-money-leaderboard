@@ -572,6 +572,21 @@ test('dense production-shaped neighborhood has far fewer crossing leaders withou
   assert.deepEqual(graph.layout(model),positions,'automatic placement is deterministic');
   const pinned=graph.layout(model,new Map([[ids[1],{x:900,y:700}]]));
   assert.deepEqual(pinned.get(ids[1]),{x:900,y:700});
+  // The same production case as an investigation view: every direct
+  // relationship remains visible, no peer mesh until selected.
+  const focused=graph.focusedLayout(model);
+  const direct=graph.displayedEdges(model,'direct',ids[0]);
+  const fan=graph.routeEdges(direct,focused,model.parents);
+  assert.equal(direct.length,16);assert.equal(routeIntersections(fan),0);
+  assertClearCards(fan,focused);
+  assert.equal(new Set([...fan.values()].map(r=>r.path)).size,16);
+  const fit=graph.fitTransform(focused,1000,778,[...fan.values()].flatMap(r=>r.points));
+  assert.ok(fit.scale>.9,'focused cards stay readable');
+  assert.deepEqual(graph.displayedEdges(model,'all',ids[0]),model.edges);
+  const selected=graph.displayedEdges(model,'direct',ids[4]);
+  assert.ok(selected.length>direct.length&&selected.length<model.edges.length);
+  assert.ok(model.edges.filter(e=>e.from===ids[4]||e.to===ids[4]).every(e=>selected.includes(e)));
+  assert.deepEqual(graph.focusedLayout(model,focused),focused,'inspecting peers does not move cards');
 });
 
 test('Tidy retains expanded branches and Trace retains every relationship and arrow',()=>{
@@ -582,5 +597,75 @@ test('Tidy retains expanded branches and Trace retains every relationship and ar
   assert.deepEqual(edges().map(e=>e.getAttribute('data-edge-from')+':'+e.getAttribute('data-edge-to')).sort(),before);
   f.button('Tidy').click();assert.ok(f.node('3'));assert.equal(f.node('2').getAttribute('aria-pressed'),'true');
   assert.deepEqual(edges().map(e=>e.getAttribute('data-edge-from')+':'+e.getAttribute('data-edge-to')).sort(),before);
+  f.api.destroy();
+});
+
+
+test('focused layout retains existing cards while expanding and respects manual positions',()=>{
+  const nodes=[account(1),account(2),account(3),account(4),account(5),account(6)];
+  const edges=[edge(1,2),edge(1,3),edge(2,4),edge(2,5,'follow'),edge(3,6)];
+  const first=build(nodes,edges,{quadrant:true});
+  const positions=graph.focusedLayout(first);
+  const expanded=build(nodes,edges,{quadrant:true,expandedIds:['2','3']});
+  const next=graph.focusedLayout(expanded,positions);
+  for(const [id,p] of positions)assert.deepEqual(next.get(id),p);
+  assert.equal(next.size,6);
+  const visible=graph.displayedEdges(expanded,'direct','1');
+  assert.equal(visible.length,5);
+  assertClearCards(graph.routeEdges(visible,next,expanded.parents),next);
+  const pinned=graph.focusedLayout(expanded,next,new Map([['2',{x:750,y:-250}]]));
+  assert.deepEqual(pinned.get('2'),{x:750,y:-250});
+});
+
+test('shortest recorded chain preserves follow direction and both relationship types',()=>{
+  const edges=[edge(2,1,'follow'),edge(2,3,'friend'),edge(3,2,'follow'),edge(3,4,'follow')];
+  const model={nodes:[1,2,3,4,5].map(account),edges};
+  const path=graph.relationshipPath(model,'1','4');
+  assert.deepEqual(path.ids,['1','2','3','4']);
+  assert.deepEqual(path.edges,edges);
+  assert.equal(path.edges[0].from,'2');assert.equal(path.edges[0].to,'1');
+  assert.deepEqual(graph.relationshipPath(model,'1','5'),{ids:[],edges:[]});
+  assert.deepEqual(graph.relationshipPath(model,'1','1'),{ids:['1'],edges:[]});
+  assert.deepEqual(graph.displayedEdges(model,'path','1',path),edges);
+});
+
+test('matrix carries every observed edge, mirrors friends and never invents reverse follows',()=>{
+  const friend=edge(1,2),follow=edge(1,2,'follow'),reverse=edge(3,2,'follow');
+  const model={nodes:[1,2,3].map(account),edges:[friend,follow,reverse]};
+  const rows=graph.matrixRelations(model);
+  assert.deepEqual(rows.get('1').get('2'),[friend,follow]);
+  assert.deepEqual(rows.get('2').get('1'),[friend]);
+  assert.deepEqual(rows.get('3').get('2'),[reverse]);
+  assert.equal(rows.get('2').has('3'),false);
+  assert.equal(rows.get('1').has('3'),false);
+});
+
+test('switching views preserves graph positions and all relationship evidence',()=>{
+  const nodes=[1,2,3,4].map(account),network=makeNetwork(nodes,[edge(1,2),edge(1,3),edge(2,3,'follow'),edge(2,4)]);
+  const f=fixture({quadrant:true,network,accounts:nodes});
+  const paths=()=>descendants(f.container).filter(e=>e.tagName==='PATH'&&e.className.includes('fng-edge'));
+  const status=()=>f.find(e=>e.className==='fng-view-status').textContent;
+  const coordinates=()=>['1','2','3'].map(id=>f.node(id).getAttribute('transform'));
+  const initial=coordinates();
+  assert.equal(paths().length,2);assert.match(status(),/2 of 3/);
+  f.button('All connections').click();assert.equal(paths().length,3);
+  assert.equal(paths().filter(e=>e.getAttribute('marker-end')).length,1);
+  assert.deepEqual(coordinates(),initial);
+  f.button('Direct connections').click();f.node('2').click();
+  assert.equal(paths().length,3);assert.deepEqual(coordinates(),initial);
+  f.button('Relationship paths').click();assert.equal(paths().length,1);
+  const from=f.find(e=>e.getAttribute('aria-label')==='Path from');
+  const to=f.find(e=>e.getAttribute('aria-label')==='Path to');
+  from.value='3';from.dispatch('change');to.value='2';to.dispatch('change');
+  assert.equal(paths().length,1);assert.equal(paths()[0].getAttribute('data-edge-from'),'2');
+  assert.equal(paths()[0].getAttribute('data-edge-to'),'3');
+  f.button('Matrix').click();
+  assert.equal(descendants(f.container).filter(e=>e.tagName==='BUTTON'&&e.className.includes('fng-matrix-link')).length,5);
+  const cell=f.find(e=>e.tagName==='BUTTON'&&e.getAttribute('aria-label')?.includes('follows'));
+  cell.click();
+  assert.equal(f.find(e=>e.className==='fng-matrix-detail').hidden,false);
+  assert.match(f.find(e=>e.className==='fng-matrix-detail').textContent,/Saved sources/);
+  f.button('All connections').click();assert.equal(paths().length,3);
+  assert.deepEqual(coordinates(),initial);
   f.api.destroy();
 });

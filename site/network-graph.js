@@ -478,6 +478,113 @@
     return new Map(ids.map((id,i)=>[id,chosen[i]]));
   }
 
+  // Investigation-first placement: a rooted, double fan with vertically
+  // aligned cards. Peer topology orders the initial fan; classification never
+  // determines a side. Expanded branches grow outwards from their parent
+  // without moving any of the existing cards.
+  function focusedLayout(model, previous=new Map(), manual=new Map()) {
+    if(!model.root)return new Map();
+    const root=model.focusId, ids=model.nodes.map(n=>n.id), idSet=new Set(ids);
+    const positions=new Map([[root,{x:0,y:0}]]), STEP_X=350, STEP_Y=96;
+    const peers=new Map(ids.map(id=>[id,new Set()]));
+    for(const e of model.edges){peers.get(e.from)?.add(e.to);peers.get(e.to)?.add(e.from);}
+    const direct=ids.filter(id=>model.parents.get(id)===root);
+    const affinity=(a,b)=>{
+      const A=peers.get(a)||new Set(),B=peers.get(b)||new Set();
+      let shared=0;for(const x of A)if(x!==root&&B.has(x))shared++;
+      const union=new Set([...A,...B]);union.delete(root);
+      return (A.has(b)?2:0)+shared/Math.max(1,union.size);
+    };
+    // Greedy topology ordering: nearby cards have a direct or common neighbor.
+    // Deterministic ties use the stable model order, not random placement.
+    function ordered(group){
+      let rest=[...group],result=[];
+      if(!rest.length)return result;
+      rest.sort((a,b)=>(peers.get(b)?.size||0)-(peers.get(a)?.size||0)||ids.indexOf(a)-ids.indexOf(b));
+      result.push(rest.shift());
+      while(rest.length){
+        let best=0;for(let i=1;i<rest.length;i++)if(affinity(result.at(-1),rest[i])>affinity(result.at(-1),rest[best]))best=i;
+        result.push(rest.splice(best,1)[0]);
+      }
+      return result;
+    }
+    const orderedDirect=ordered(direct), fresh=!direct.some(id=>previous.has(id));
+    const half=direct.length<=6?direct.length:Math.ceil(direct.length/2);
+    const initial=new Map();
+    for(const [side,group] of [[1,orderedDirect.slice(0,half)],[-1,orderedDirect.slice(half)]]){
+      group.forEach((id,i)=>initial.set(id,{x:side*STEP_X,y:(i-(group.length-1)/2)*STEP_Y}));
+    }
+    const clear=(q)=>![...positions.values()].some(p=>Math.abs(q.x-p.x)<NODE_WIDTH+20&&Math.abs(q.y-p.y)<NODE_HEIGHT+16);
+    const placeNear=(x,y)=>{
+      for(let i=0;i<=ids.length;i++)for(const sign of i?[1,-1]:[1]){
+        const q={x,y:y+sign*i*STEP_Y};if(clear(q))return q;
+      }
+      return {x,y:y+(ids.length+1)*STEP_Y};
+    };
+    for(const [id,p] of manual)if(id!==root&&idSet.has(id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.y))positions.set(id,{...p});
+    for(const [id,p] of previous)if(id!==root&&idSet.has(id)&&!positions.has(id)&&Number.isFinite(p?.x)&&Number.isFinite(p?.y))positions.set(id,{...p});
+    if(fresh){
+      for(const id of orderedDirect)if(!positions.has(id)){
+        const p=initial.get(id);
+        positions.set(id,clear(p)?p:placeNear(p.x,p.y));
+      }
+    } else {
+      // Fill open slots or extend the shorter fan; never reflow old cards.
+      for(const id of orderedDirect)if(!positions.has(id)){
+        const left=placeNear(-STEP_X,0),right=placeNear(STEP_X,0);
+        const sideScore=q=>Math.abs(q.y)*.02-[...positions].filter(([k,p])=>k!==root&&Math.sign(p.x)===Math.sign(q.x)&&peers.get(id)?.has(k)).length*2;
+        positions.set(id,sideScore(left)<sideScore(right)?left:right);
+      }
+    }
+    for(const id of ids){
+      if(positions.has(id))continue;
+      const p=positions.get(model.parents.get(id))||{x:0,y:0};
+      const side=p.x<0?-1:1;
+      // Reserve an entire outward column for expanded children; if another
+      // branch already occupies its closest row, use the next free slot.
+      positions.set(id,placeNear(p.x+side*STEP_X,p.y));
+    }
+    return positions;
+  }
+
+  // A shortest *connection* chain in the visible observed graph. Traversal
+  // treats a follow as an adjacency, not a claim of reciprocal following;
+  // every displayed edge retains its actual source, target and direction.
+  function relationshipPath(model,from,to) {
+    const nodes=new Set(model.nodes.map(n=>n.id));
+    if(!nodes.has(from)||!nodes.has(to))return {ids:[],edges:[]};
+    if(from===to)return {ids:[from],edges:[]};
+    const neighbors=new Map([...nodes].map(id=>[id,new Set()]));
+    for(const e of model.edges){neighbors.get(e.from)?.add(e.to);neighbors.get(e.to)?.add(e.from);}
+    const queue=[from],parents=new Map([[from,null]]);
+    for(let i=0;i<queue.length&&!parents.has(to);i++){
+      const current=queue[i];
+      for(const next of [...neighbors.get(current)].sort())if(!parents.has(next)){parents.set(next,current);queue.push(next);}
+    }
+    if(!parents.has(to))return {ids:[],edges:[]};
+    const ids=[];for(let id=to;id!==null;id=parents.get(id))ids.unshift(id);
+    const pairs=new Set(ids.slice(1).map((id,i)=>[ids[i],id].sort().join(":")));
+    return {ids,edges:model.edges.filter(e=>pairs.has([e.from,e.to].sort().join(":")))};
+  }
+
+  function displayedEdges(model,mode,selectedId,path={edges:[]}) {
+    if(mode==="path")return path.edges;
+    if(mode!=="direct")return model.edges;
+    return model.edges.filter(e=>model.parents.get(e.from)===e.to||model.parents.get(e.to)===e.from||e.from===selectedId||e.to===selectedId);
+  }
+
+  // Matrix cell: symmetric friendship, strictly row-to-column follows.
+  // A cell can carry both; blank means no saved plotted observation.
+  function matrixRelations(model) {
+    const rows=new Map(model.nodes.map(n=>[n.id,new Map()]));
+    const add=(a,b,e)=>{
+      const row=rows.get(a);if(!row||!rows.has(b))return;
+      if(!row.has(b))row.set(b,[]);row.get(b).push(e);
+    };
+    for(const e of model.edges){add(e.from,e.to,e);if(e.kind==="friend")add(e.to,e.from,e);}
+    return rows;
+  }
+
   function drawingScore(routes,positions) {
     const entries=[...routes],segments=entries.map(([,r])=>r.segments.slice(1).map((p,i)=>[r.segments[i],p]));
     let score=0;
@@ -883,6 +990,8 @@
     let options = {...initialOptions}, model, positions = new Map(), manual = new Map(), routes = new Map();
     let routingFrame = null;
     let expanded = new Set(), selectedId = null, focusId = options.focusId;
+    let mode=options.quadrant?"direct":"all", pathFrom=null, pathTo=null, pairSelection=null;
+    let visibleEdges=[],activePath={ids:[],edges:[]};
     let laneLimits = options.quadrant ? {...DEFAULT_LANE_LIMITS, ...options.laneLimits} : options.laneLimits || null;
     let view = {x: 0, y: 0, scale: 1}, dimensions = {width: 900, height: 500};
     let destroyed = false, gesture = null, suppressClickUntil = 0;
@@ -938,20 +1047,38 @@
       laneControls.set(lane, {area, counts, more, less, focus});
     }
     const boundsNote = el("p", "fng-bounds"), workspace = el("div", "fng-workspace"), canvas = el("div", "fng-canvas");
+    const views=el("div","fng-viewbar"),modeButtons=new Map();
+    views.setAttribute("role","group");views.setAttribute("aria-label","Relationship view");
+    for(const [key,label] of [["direct","Direct connections"],["all","All connections"],["path","Relationship paths"],["matrix","Matrix"]]){
+      const b=button(label,()=>setMode(key),"fng-mode");
+      b.setAttribute("aria-pressed",String(key===mode));views.append(b);modeButtons.set(key,b);
+    }
+    views.hidden=!options.quadrant;
+    const viewStatus=el("p","fng-view-status");viewStatus.setAttribute("aria-live","polite");viewStatus.hidden=!options.quadrant;
+    const pathControls=el("div","fng-path-controls"),sourceSelect=el("select"),targetSelect=el("select");
+    sourceSelect.setAttribute("aria-label","Path from");targetSelect.setAttribute("aria-label","Path to");
+    for(const [label,control] of [["From",sourceSelect],["To",targetSelect]]){
+      const field=el("label","fng-path-field");field.append(el("span","",label),control);pathControls.append(field);
+    }
+    const pathNote=el("p","fng-path-note");pathControls.append(pathNote);pathControls.hidden=true;
+    const matrix=el("div","fng-matrix-wrap");matrix.hidden=true;matrix.setAttribute("aria-label","Saved relationship matrix");
+    const matrixDetail=el("div","fng-matrix-detail");matrixDetail.hidden=true;
+    const matrixScroll=el("div","fng-matrix-scroll");matrixScroll.setAttribute("tabindex","0");matrixScroll.setAttribute("aria-label","Scrollable relationship table");matrix.append(matrixDetail,matrixScroll);
+
     const controls = el("div", "fng-controls"), zoomLabel = el("output", "fng-zoom", "100%");
     zoomLabel.setAttribute("aria-label", "Graph zoom");
     const zoomOut = button("−", () => zoom(.8)); zoomOut.setAttribute("aria-label", "Zoom graph out");
     const zoomIn = button("+", () => zoom(1.25)); zoomIn.setAttribute("aria-label", "Zoom graph in");
     const fitButton = button("Fit", () => fit()); fitButton.setAttribute("aria-label", "Fit all visible accounts");
     const collapseButton = button("Reset branches", () => {
-      expanded.clear(); manual.clear(); rebuild(true); announce("Collapsed expanded branches. Direct neighbors remain visible.");
+      expanded.clear(); manual.clear(); positions.clear(); pairSelection=null; rebuild(true); announce("Collapsed expanded branches. Direct neighbors remain visible.");
     });
-    const tidyButton = button("Tidy", () => { manual.clear(); rebuild(true); announce("Rearranged visible accounts to reduce crossing connections."); });
+    const tidyButton = button("Tidy", () => { manual.clear(); positions.clear(); rebuild(true); announce("Restored the automatic layout without collapsing branches."); });
     tidyButton.setAttribute("aria-label", "Tidy layout without collapsing branches");
     let traceOnly=false;
     const traceButton=button("Trace",()=>{
       traceOnly=!traceOnly;traceButton.setAttribute("aria-pressed",String(traceOnly));highlight();
-      announce(traceOnly?"Selected account links emphasized; other saved links remain visible.":"All saved links shown at normal contrast.");
+      announce(traceOnly?"Selected account links emphasized; other saved links remain visible.":"Displayed links shown at normal contrast.");
     });
     traceButton.setAttribute("aria-pressed","false");traceButton.setAttribute("aria-label","Emphasize selected account connections");
     controls.append(zoomOut, zoomLabel, zoomIn, fitButton, tidyButton, traceButton, collapseButton);
@@ -960,14 +1087,14 @@
     marker.append(svgEl("path", {d: "M 0 0 L 10 5 L 0 10 z", fill: "#ffd166"})); defs.append(marker);
     const world = svgEl("g"), edgeLayer = svgEl("g", {class: "fng-edges"}), nodeLayer = svgEl("g", {class: "fng-nodes"});
     world.append(edgeLayer, nodeLayer); svg.append(defs, world);
-    canvas.append(controls, svg);
+    if(options.quadrant)canvas.append(views,viewStatus,pathControls,controls,svg,matrix);else canvas.append(controls,svg);
     const inspector = el("aside", "fng-inspector"); inspector.setAttribute("aria-label", "Selected account details");
     workspace.append(canvas, inspector);
     const pickerRow = el("label", "fng-picker"), picker = el("select"); picker.setAttribute("aria-label", "Inspect a visible account");
     pickerRow.append(el("span", "", "Inspect visible account"), picker);
     const legend = el("div", "fng-legend");
     legend.append(el("span", "fng-legend-friend", "Cyan solid: recorded friends"), el("span", "fng-legend-follow", "Gold arrows: following direction"), el("span", "", "Green: ledger account"), el("span", "", "Purple: external account connected to ≥2 ledger accounts (not proof of bots)"), el("span", "", "Gold node: RBI preset match"), el("span", "", "Faded: older link not seen in later complete list"));
-    const help = el("p", "fng-help", "Select a node to inspect it, then expand its saved connections. Tidy rearranges cards to reduce crossings; Trace emphasizes the selected account’s links. Drag nodes or empty space to arrange the view. Pinch or Ctrl + scroll to zoom; keyboard + / − and arrow keys work on the canvas.");
+    const help = el("p", "fng-help", "Select a node to inspect its saved connections. Expand branches to reveal more accounts, or switch views to see all relationships, a shortest recorded chain, or the matrix. Tidy restores automatic placement; Trace emphasizes the selected links. Drag to rearrange or pan; pinch or Ctrl + scroll to zoom.");
     help.id = `${uniqueId}-help`;
     const caution = el("p", "fng-help", "Every edge requires a saved friend/follow observation. External connectors link two or more ledger accounts through observed relationships; they are not proof of common ownership, automation or misconduct. Incomplete observations remain unknown.");
     const live = el("p", "fng-sr-only"); live.setAttribute("role", "status"); live.setAttribute("aria-live", "polite");
@@ -1003,7 +1130,7 @@
     function zoom(factor) { view = zoomTransform(view, factor, {x: dimensions.width / 2, y: dimensions.height / 2}); transform(); }
     function routeGraph(preview=false) {
       if(routingFrame!==null){win?.cancelAnimationFrame?.(routingFrame);routingFrame=null;}
-      routes=routeEdges(model.edges,positions,model.parents,{preview,free:model.quadrant});
+      routes=routeEdges(visibleEdges,positions,model.parents,{preview,free:false});
       for(const item of edgeElements){
         const d=routes.get(item.edge)?.path||"";item.path.setAttribute("d",d);item.underlay.setAttribute("d",d);
       }
@@ -1012,6 +1139,7 @@
       for (const [id, group] of nodeElements) {
         const position = positions.get(id); group.setAttribute("transform", `translate(${position.x} ${position.y})`);
       }
+      if(mode==="matrix")return;
       // Coalesce rapid pointer events. Recompute all routes on drop; paths
       // that are not incident to the dragged card can also be obstructed.
       if(dragging&&win?.requestAnimationFrame){
@@ -1022,9 +1150,9 @@
       const from = name(model.nodesById.get(edge.from)), to = name(model.nodesById.get(edge.to));
       return edge.kind === "friend" ? `${from} ↔ ${to} · friends` : `${from} → ${to} · follows`;
     }
-    function draw() {
-      nodeElements.clear(); edgeElements.length = 0; edgeLayer.replaceChildren(); nodeLayer.replaceChildren();
-      for (const edge of model.edges) {
+    function drawEdges() {
+      edgeElements.length=0;edgeLayer.replaceChildren();
+      for (const edge of visibleEdges) {
         const path = svgEl("path", {class: `fng-edge fng-edge-${edge.kind} fng-edge-${edge.status}${edge.crossLink ? " fng-edge-cross" : ""}`, "vector-effect": "non-scaling-stroke", "data-edge-from":edge.from, "data-edge-to":edge.to, "data-edge-kind":edge.kind});
         if (edge.kind === "follow") path.setAttribute("marker-end", `url(#${uniqueId}-arrow)`);
         path.append(svgEl("title", {}, `${relationLabel(edge)}. ${edge.evidence.map(item => item.observed_at || item.fetched_at || "Observation time unknown").join("; ")}`));
@@ -1033,6 +1161,9 @@
         group.append(underlay,path);
         edgeElements.push({edge,path,underlay,group});edgeLayer.append(group);
       }
+    }
+    function draw() {
+      nodeElements.clear();nodeLayer.replaceChildren();drawEdges();
       for (const node of model.nodes) {
         const item = model.eligibility.get(node.id), isMain = node.id === model.focusId;
         const group = svgEl("g", {class: `fng-node fng-node-${item.category}${isMain ? " fng-node-main" : ""}`,
@@ -1066,20 +1197,133 @@
     function highlight() {
       for (const [id, group] of nodeElements) {
         group.setAttribute("aria-pressed", String(id === selectedId)); group.classList.toggle("fng-selected", id === selectedId);
+        group.classList.toggle("fng-node-path-muted",mode==="path"&&!activePath.ids.includes(id));
+        group.classList.toggle("fng-node-path-active",mode==="path"&&activePath.ids.includes(id));
       }
       for (const item of edgeElements) {
         const selected=item.edge.from===selectedId||item.edge.to===selectedId;
-        item.path.classList.toggle("fng-edge-selected",selected);
-        item.group.classList.toggle("fng-link-trace-muted",traceOnly&&!selected);
+        item.path.classList.toggle("fng-edge-selected",selected||mode==="path"||(mode==="direct"&&selectedId===model.focusId));
+        item.group.classList.toggle("fng-link-trace-muted",(traceOnly||(mode==="direct"&&selectedId!==model.focusId))&&!selected&&mode!=="path");
         // Draw selected routes last so they remain traceable through crossings.
       }
       for(const item of edgeElements.filter(item=>item.edge.from!==selectedId&&item.edge.to!==selectedId))edgeLayer.append(item.group);
       for(const item of edgeElements.filter(item=>item.edge.from===selectedId||item.edge.to===selectedId))edgeLayer.append(item.group);
     }
-    function select(id) {
+    function setMode(next) {
+      if(!model||!options.quadrant||mode===next)return;
+      mode=next;pairSelection=null;
+      if(mode==="path"){
+        pathFrom=model.focusId;
+        pathTo=selectedId!==pathFrom?selectedId:model.nodes.find(n=>n.id!==pathFrom)?.id||pathFrom;
+      }
+      refreshViewControls();updatePresentation(false);announce("Showing "+modeButtons.get(mode).textContent+".");
+    }
+    function refreshViewControls() {
+      for(const [key,b] of modeButtons)b.setAttribute("aria-pressed",String(key===mode));
+      controls.hidden=svg.hidden=mode==="matrix";matrix.hidden=mode!=="matrix";pathControls.hidden=mode!=="path";
+      traceButton.disabled=mode==="path";
+      if(mode==="path")updatePathSelectors();
+    }
+    function updatePathSelectors() {
+      const ids=model.nodes.map(n=>n.id);
+      if(!ids.includes(pathFrom))pathFrom=model.focusId;
+      if(!ids.includes(pathTo)||pathTo===pathFrom)pathTo=ids.find(id=>id!==pathFrom)||pathFrom;
+      for(const [control,value] of [[sourceSelect,pathFrom],[targetSelect,pathTo]]){
+        control.replaceChildren();
+        for(const node of model.nodes){const option=el("option","",name(node));option.value=node.id;control.append(option);}
+        control.value=value||"";
+      }
+    }
+    function updateViewStatus() {
+      if(!options.quadrant)return;
+      const count=model.edges.length,shown=visibleEdges.length;
+      if(mode==="direct"){
+        const extra=count-shown;
+        viewStatus.textContent=`${shown} of ${count} saved links drawn · ${extra} additional ${extra===1?"link":"links"} in All connections. Select an account to reveal its links.`;
+      }else if(mode==="all"){
+        viewStatus.textContent=`All ${count} saved relationships among ${model.nodes.length} visible accounts. Use Matrix if links become crowded.`;
+      }else if(mode==="path"){
+        viewStatus.textContent=activePath.ids.length>1?`One shortest recorded chain · ${activePath.ids.length-1} hops · ${activePath.edges.length} saved relations`:
+          activePath.ids.length===1?"Select two different accounts.":"No saved path between these visible accounts.";
+        pathNote.textContent=activePath.ids.length>1?activePath.ids.map(id=>name(model.nodesById.get(id))).join("  •  ")+" · Arrowheads preserve actual follow directions.":"Paths use saved observations only; expand branches to include more accounts.";
+      }else viewStatus.textContent=`All ${count} saved relationships · ● friends · → row follows column · blank means no displayed observation.`;
+    }
+    function computePresentation() {
+      activePath=mode==="path"?relationshipPath(model,pathFrom,pathTo):{ids:[],edges:[]};
+      visibleEdges=displayedEdges(model,mode,selectedId,activePath);
+      updateViewStatus();
+    }
+    function updatePresentation(fitView=false) {
+      computePresentation();
+      if(mode==="matrix"){renderMatrix();highlight();return;}
+      drawEdges();routeGraph();highlight();
+      if(fitView&&mode!=="matrix")fit();
+    }
+    function showPair(from,to,edges) {
+      pairSelection={from,to,edges};selectedId=from;picker.value=from;highlight();renderInspector();
+      if(typeof options.onSelect==="function")options.onSelect(from,model.nodesById.get(from));
+      const detail=matrixDetail;detail.replaceChildren();detail.hidden=false;
+      detail.append(el("strong","",name(model.nodesById.get(from))+" · "+name(model.nodesById.get(to))));
+      for(const e of edges){
+        const entry=el("div","fng-matrix-proof");
+        entry.append(el("span",e.kind==="friend"?"fng-legend-friend":"fng-legend-follow",relationLabel(e)),
+          el("span","fng-source-time",e.status==="historical"?"Historical saved link":e.status==="undated"?"Observation date unknown":"Latest saved positive"));
+        const details=el("details");details.append(el("summary","","Saved sources"));appendEvidence(details,e.evidence,e.latest);
+        if(e.laterChecks?.length){details.append(el("p","fng-help","Later complete lists without this account:"));appendEvidence(details,e.laterChecks);}
+        entry.append(details);detail.append(entry);
+      }
+    }
+    function renderMatrix() {
+      matrixScroll.replaceChildren();matrixDetail.hidden=true;
+      const rows=matrixRelations(model),ids=model.nodes.map(n=>n.id),table=el("table","fng-matrix-table");
+      const thead=el("thead"),head=el("tr"),corner=el("th","fng-matrix-corner","Account");head.append(corner);
+      for(const id of ids){
+        const th=el("th","fng-matrix-col");th.setAttribute("scope","col");
+        const b=button(name(model.nodesById.get(id)),()=>select(id),"fng-matrix-colname");b.setAttribute("title",name(model.nodesById.get(id)));th.append(b);head.append(th);
+      }
+      thead.append(head);table.append(thead);
+      const tbody=el("tbody");
+      for(const a of ids){
+        const row=el("tr"),th=el("th","fng-matrix-row");th.setAttribute("scope","row");
+        const selectAccount=button(name(model.nodesById.get(a)),()=>select(a),"fng-matrix-rowname");
+        selectAccount.setAttribute("title",name(model.nodesById.get(a)));
+        const category=model.eligibility.get(a)?.category||"unknown";selectAccount.classList.toggle("fng-matrix-cat-"+category,true);
+        th.append(selectAccount);row.append(th);
+        for(const b of ids){
+          const td=el("td","fng-matrix-cell"),relations=rows.get(a)?.get(b)||[];
+          if(a===b){td.classList.toggle("fng-matrix-diagonal",true);td.textContent="—";}
+          else if(relations.length){
+            const cell=button("",()=>showPair(a,b,relations),"fng-matrix-link");
+            cell.setAttribute("aria-label",relations.map(relationLabel).join("; "));
+            cell.setAttribute("title",relations.map(relationLabel).join("; "));
+            for(const e of relations){
+              const symbol=el("span",e.kind==="friend"?"fng-matrix-friend":"fng-matrix-follow",e.kind==="friend"?"●":"→");
+              if(e.status==="historical")symbol.classList.toggle("fng-matrix-historical",true);
+              symbol.setAttribute("aria-hidden","true");cell.append(symbol);
+            }
+            td.append(cell);
+          }else {td.textContent="·";td.setAttribute("title","No saved displayed observation");}
+          row.append(td);
+        }
+        tbody.append(row);
+      }
+      table.append(tbody);matrixScroll.append(table);
+      if(pairSelection){
+        const {from,to}=pairSelection,edges=rows.get(from)?.get(to);
+        if(edges?.length)showPair(from,to,edges);else pairSelection=null;
+      }
+    }
+    listen(sourceSelect,"change",()=>{pathFrom=sourceSelect.value;updatePresentation();});
+    listen(targetSelect,"change",()=>{pathTo=targetSelect.value;select(pathTo,true);});
+    function select(id,fromPathPicker=false) {
       if (destroyed) return;
       if (!model.nodes.some(node => node.id === id)) return;
-      selectedId = id; picker.value = id; highlight(); renderInspector();
+      selectedId = id; picker.value = id;
+      if(mode==="path"&&!fromPathPicker){pathTo=id;targetSelect.value=id;}
+      if(mode==="matrix"){pairSelection=null;matrixDetail.hidden=true;}
+      if(mode==="direct"||mode==="path")updatePresentation();
+      else highlight();
+      renderInspector();
       if (typeof options.onSelect === "function") options.onSelect(id, model.nodesById.get(id));
       announce(`Selected ${name(model.nodesById.get(id))}. Main account remains ${name(model.root)}.`);
     }
@@ -1184,7 +1428,7 @@
         const useMain = button("Use as main account", () => {
           if (typeof options.onReference === "function" && options.onReference(node.id, node) === false) return;
           if (destroyed) return;
-          if (focusId !== node.id) { focusId = node.id; selectedId = node.id; expanded.clear(); manual.clear(); rebuild(true); }
+          if (focusId !== node.id) { focusId = node.id; selectedId = node.id; expanded.clear(); manual.clear(); positions.clear(); mode=options.quadrant?"direct":"all"; pairSelection=null; pathFrom=pathTo=null; rebuild(true); }
           announce(`Main account changed to ${name(node)}.`);
         });
         actions.append(useMain);
@@ -1250,15 +1494,22 @@
         control.focus.disabled = model.laneShown[lane] === 0;
       }
       if (!model.nodes.some(node => node.id === selectedId)) selectedId = model.focusId;
-      positions = layout(model, manual);
+      positions = options.quadrant?focusedLayout(model,positions,manual):layout(model,manual);
+      if(options.quadrant){
+        const directCount=model.nodes.filter(n=>model.parents.get(n.id)===model.focusId).length;
+        const rows=Math.max(1,directCount<=6?directCount:Math.ceil(directCount/2));
+        workspace.setAttribute("style",`--fng-graph-height:${Math.max(540,Math.min(780,rows*86+90))}px`);
+      }
+      if(mode==="path")updatePathSelectors();
+      refreshViewControls();computePresentation();
       picker.replaceChildren();
       for (const node of model.nodes) {
         const option = el("option", "", `${node.id === model.focusId ? "MAIN · " : ""}${name(node)} · ${model.eligibility.get(node.id).label}`);
         option.value = node.id; picker.append(option);
       }
-      picker.value = selectedId || ""; draw(); renderSummary(); renderInspector();
+      picker.value = selectedId || ""; draw(); renderSummary(); renderInspector(); if(mode==="matrix")renderMatrix();
       if (typeof options.onSelect === "function" && model.nodesById.has(selectedId)) options.onSelect(selectedId, model.nodesById.get(selectedId));
-      if (shouldFit) fit();
+      if (shouldFit && mode!=="matrix") fit();
     }
     function point(event) {
       const rect = svg.getBoundingClientRect();
@@ -1339,7 +1590,7 @@
     let resizeObserver;
     if (win?.ResizeObserver) {
       resizeObserver = new win.ResizeObserver(() => {
-        const before = dimensions; measure();
+        if(mode==="matrix")return;const before = dimensions; measure();
         view.x += (dimensions.width - before.width) / 2; view.y += (dimensions.height - before.height) / 2; transform();
       }); resizeObserver.observe(svg);
     }
@@ -1350,7 +1601,7 @@
         const nextFocus = nextOptions.focusId === undefined ? focusId : nextOptions.focusId;
         const changed = options.core.normalizeId(nextFocus) !== options.core.normalizeId(focusId);
         options = {...options, ...nextOptions}; focusId = nextFocus;
-        if (changed) { expanded.clear(); manual.clear(); selectedId = focusId; pointers.clear(); gesture = null;
+        if (changed) { expanded.clear(); manual.clear(); positions.clear(); mode=options.quadrant?"direct":"all"; pathFrom=pathTo=null; pairSelection=null; selectedId = focusId; pointers.clear(); gesture = null;
           laneLimits = options.quadrant ? {...DEFAULT_LANE_LIMITS, ...options.laneLimits} : options.laneLimits || null; }
         rebuild(changed);
       },
@@ -1362,5 +1613,5 @@
     });
   }
 
-  return Object.freeze({eligibility, neighborStats, buildBranches, edgeObservation, layout, edgeGeometry, routeEdges, fitTransform, zoomTransform, coverageSummary, mount});
+  return Object.freeze({eligibility, neighborStats, buildBranches, edgeObservation, layout, focusedLayout, displayedEdges, relationshipPath, matrixRelations, edgeGeometry, routeEdges, fitTransform, zoomTransform, coverageSummary, mount});
 });
