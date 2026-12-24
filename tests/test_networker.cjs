@@ -473,7 +473,16 @@ test('published avatar observations reproduce independently audited all-history 
   if (newcomer && checkpoint === '2026-11-26_0010') {
     assert.equal(newcomer.latest_rank, null, 'newcomer rank belongs to the ledger overlay, not this historical snapshot');
     assert.equal(network.reviewAvatar(newcomer.avatar).status, 'unknown');
-    assert.equal(newcomer.friends.status, 'complete');
+    const check = newcomer.friend_evidence.latest_website;
+    if (check.observed_at.startsWith('2026-12-24T06:44:27')) {
+      assert.equal(check.displayed_total_count, 60);
+      assert.equal(check.observed_id_count, 0);
+      assert.equal(check.coverage.status, 'unavailable');
+      assert.equal(newcomer.friends.status, 'partial');
+      assert.ok(newcomer.friend_evidence.website_observation_ids.includes('web_ab4914cded210b921d3b1b3eefd04e64'));
+    } else {
+      assert.equal(newcomer.friends.status, 'complete');
+    }
     assert.equal(new Set(newcomer.friends.items.map(item => item.id)).size, 11);
     assert.ok(newcomer.friend_evidence.website_observation_ids.includes('web_47544e9617d3b15f2026e9f92bc14c52'), 'preserve the earlier partial Friends observation');
     for (const relation of ['followers', 'following']) {
