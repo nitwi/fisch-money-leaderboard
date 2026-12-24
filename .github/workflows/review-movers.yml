@@ -1,0 +1,41 @@
+name: Review December 23 mover connections
+on:
+  push:
+    branches: [networker/movers-20261223]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          PYTHONPATH=tools python - <<'PY'
+          from scan_networker import ApiClient,collect_social,SOCIAL_PATHS
+          import json
+          data=json.load(open('site/network-data.json'))
+          known={str(a['id']):a for a in data['accounts']}
+          ledger={str(a['id']):a['name'] for a in json.load(open('data/roblox.json')).values() if a.get('id')}
+          client=ApiClient(attempts=2,max_retry_wait=30)
+          out={}
+          for uid in ['3561615442','11863369122']:
+              print('TARGET',uid,ledger[uid],uid in known)
+              out[uid]={}
+              for rel in SOCIAL_PATHS:
+                  row=collect_social(client,uid,rel,known,12)
+                  out[uid][rel]=row
+                  print('COVERAGE',uid,rel,row['status'],len(row['items']),row.get('http_status'),str(row.get('error'))[:120],row.get('checked_at'))
+                  print('PEERS',uid,rel,[ledger[x['id']] for x in row['items'] if x['id'] in ledger])
+          for rel in SOCIAL_PATHS:
+              a,b=[{x['id'] for x in row[rel]['items']} for row in out.values()]
+              print('SHARED',rel,len(a&b))
+          json.dump(out,open('movers.json','w'))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mover-review
+          path: movers.json
+          retention-days: 2
