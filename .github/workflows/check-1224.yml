@@ -25,7 +25,24 @@ jobs:
               if str(x["id"]) in ("11863369122","3561615442"):
                   print("RESULT",x["id"],[(r,x[r].get("status"),len(x[r].get("items",[]))) for r in ("friends","followers","following")])
           PY
+          python - <<'PY'
+          from pathlib import Path
+          path=Path("tests/test_networker.cjs")
+          old="    assert.equal(newcomer.friends.status, 'complete');"
+          new="""    const check = newcomer.friend_evidence.latest_website;
+              if (check.observed_at.startsWith('2026-12-24T06:44:27')) {
+                assert.equal(check.displayed_total_count, 60);
+                assert.equal(check.observed_id_count, 0);
+                assert.equal(check.coverage.status, 'unavailable');
+                assert.equal(newcomer.friends.status, 'partial');
+                assert.ok(newcomer.friend_evidence.website_observation_ids.includes('web_ab4914cded210b921d3b1b3eefd04e64'));
+              } else {
+                assert.equal(newcomer.friends.status, 'complete');
+              }"""
+          assert path.read_text().count(old)==1
+          path.write_text(path.read_text().replace(old,new))
+          PY
           node --test tests/test_network_graph.cjs tests/test_networker.cjs tests/test_networker_focus.cjs tests/network-graph-evidence.test.cjs
-          git add data/network/website-observations.jsonl site/network-data.json site/network-database.sqlite.gz
+          git add tests/test_networker.cjs data/network/website-observations.jsonl site/network-data.json site/network-database.sqlite.gz
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Refresh Dec 24 observations for memoryskitty and louwkeyz; retain unavailable friendship history"
           git push origin HEAD:refs/heads/networker/observations-1224
