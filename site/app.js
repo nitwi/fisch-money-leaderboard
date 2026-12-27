@@ -14,7 +14,7 @@ const chartExcludedKeys = new Set(["id:8144154137","id:9579548886","id:120262342
 // Match username until the Roblox numeric account identity is independently resolved.
 const chartExcludedNames = new Set(["holladayyyyyyy"]);
 const isChartExcluded = (key) => chartExcludedKeys.has(key) || [player(key).roblox_name,player(key).name,...(player(key).aliases||[])].some(name=>chartExcludedNames.has(String(name).toLowerCase()));
-const state = {goldCoin:false,data:null, index:0, selected:null, metaEvent:null, chartRevision:0, view:"all", filter:"all", highlightPage:0, standoutSeverity:"all", standoutSearch:"", rangeStart:null, rangeEnd:null, byCapture:new Map(), byPlayer:new Map(), playerMeta:new Map(), proofs:new Map(), profileUpdates:new Map(), chartBound:false};
+const state = {goldCoin:false,data:null, index:0, selected:null, metaEvent:null, chartRevision:0, view:"all", filter:"all", highlightPage:0, standoutSeverity:"all", standoutSearch:"", standoutPattern:"all", standoutFlags:null, rangeStart:null, rangeEnd:null, byCapture:new Map(), byPlayer:new Map(), playerMeta:new Map(), proofs:new Map(), profileUpdates:new Map(), chartBound:false};
 const byId = (id) => state.proofs.get(id);
 const compact = (amount) => {
   if (amount === null || amount === undefined) return "—";
@@ -478,29 +478,37 @@ function appearanceBeforeProof(item){
 function appearanceCard(item){
   const {index,cp,previous,row,lowerBound,previousFloor,severity}=item;
   const firstSeen=!memberHistory(row.key).some(reading=>new Date(reading.at)<new Date(row.at));
-  return `<article class="highlight-card appearance ${state.index===index?"active":""}" data-severity="${severity}" data-flag-kind="appearance" data-highlight-day="${safe(cp.day_key)}" data-highlight-player="${safe(row.key)}"><button class="highlight-open" type="button" data-highlight-open="${index}" data-player="${safe(row.key)}" aria-label="Open ${safe(playerName(row))} top-50 entry on ${safe(dayLabel(cp.day_key))}"><span class="highlight-head"><span class="highlight-player">${avatar(player(row.key))}${safe(playerName(row))}</span><span class="highlight-badges"><b class="severity-badge">${severity.toUpperCase()}</b>${weekendSettlement(cp)?'<b class="settlement-badge">WEEKEND SELL CONTEXT</b>':""}<b>${firstSeen?"FIRST SEEN":"RETURNED"} · TOP 50</b></span></span><p><strong>${safe(dayLabel(previous.day_key))} outside pictured Top 50 → ${safe(dayLabel(cp.day_key))} #${row.rank}</strong></p><p class="highlight-amounts">Previous exact balance unknown · pictured #50 floor ${safe(exact(boardAmount(previousFloor)))}<br>Current ${safe(exact(row.balance))} · <strong>floor-derived minimum net increase ≥${safe(exact(lowerBound))}</strong></p><p>${weekendSettlement(cp)?"Weekend settlement entry · new held-balance baseline.":"Ranked entry from a complete previous board."} Neither the exact prior balance nor an hourly rate is known.</p></button><div class="highlight-proof-links">${appearanceBeforeProof(item)}${standoutProof(row,"Current rank proof")}</div></article>`;
+  return `<article class="highlight-card appearance ${state.index===index&&state.selected===row.key?"active":""}" data-severity="${severity}" data-flag-kind="appearance" data-highlight-day="${safe(cp.day_key)}" data-highlight-player="${safe(row.key)}"><button class="highlight-open" type="button" data-highlight-open="${index}" data-player="${safe(row.key)}" aria-label="Open ${safe(playerName(row))} top-50 entry on ${safe(dayLabel(cp.day_key))}"><span class="highlight-head"><span class="highlight-player">${avatar(player(row.key))}${safe(playerName(row))}</span><span class="highlight-badges"><b class="severity-badge">${severity.toUpperCase()}</b>${weekendSettlement(cp)?'<b class="settlement-badge">WEEKEND SELL CONTEXT</b>':""}<b>${firstSeen?"FIRST SEEN":"RETURNED"} · TOP 50</b></span></span><p><strong>${safe(dayLabel(previous.day_key))} outside pictured Top 50 → ${safe(dayLabel(cp.day_key))} #${row.rank}</strong></p><p class="highlight-amounts">Previous exact balance unknown · pictured #50 floor ${safe(exact(boardAmount(previousFloor)))}<br>Current ${safe(exact(row.balance))} · <strong>floor-derived minimum net increase ≥${safe(exact(lowerBound))}</strong></p><p>${weekendSettlement(cp)?"Weekend settlement entry · new held-balance baseline.":"Ranked entry from a complete previous board."} Neither the exact prior balance nor an hourly rate is known.</p></button><div class="highlight-proof-links">${appearanceBeforeProof(item)}${standoutProof(row,"Current rank proof")}</div></article>`;
+}
+function visibleStandoutRows() {
+  return (state.standoutFlags || standoutRows()).filter(item=>
+    (state.standoutPattern==="all" || (state.standoutPattern==="weekly" ? item.gains?.repeat?.weekly : item.gains?.repeat)) &&
+    (state.standoutSeverity==="all" || item.severity===state.standoutSeverity) &&
+    matchesPlayerSearch(player(item.row.key),state.standoutSearch,item.row.username));
 }
 function renderHighlights() {
-  const flags=standoutRows().filter(item=>(state.standoutSeverity==="all"||item.severity===state.standoutSeverity) && matchesPlayerSearch(player(item.row.key),state.standoutSearch,item.row.username)), pageSize=8, lastPage=Math.max(0,Math.ceil(flags.length/pageSize)-1);
+  const flags=visibleStandoutRows(), pageSize=8, lastPage=Math.max(0,Math.ceil(flags.length/pageSize)-1);
   state.highlightPage=Math.max(0,Math.min(state.highlightPage,lastPage));
   const start=state.highlightPage*pageSize;
   $("highlight-count").textContent=`${flags.length} FLAG${flags.length===1?"":"S"}`;
   const cards=flags.slice(start,start+pageSize).map(item=>{
     if(item.kind==="appearance")return appearanceCard(item);
     const {index,cp,previous,row,change,climb,bigGain,repeatWith,severity}=item;
+    const repeat=item.gains?.repeat;
     return `
-    <article class="highlight-card ${state.index===index?"active":""}" data-severity="${severity}" data-highlight-day="${safe(cp.day_key)}" data-highlight-player="${safe(row.key)}">
+    <article class="highlight-card ${state.index===index&&state.selected===row.key?"active":""}" data-severity="${severity}" data-highlight-day="${safe(cp.day_key)}" data-highlight-player="${safe(row.key)}">
       <button class="highlight-open" type="button" data-highlight-open="${index}" data-player="${safe(row.key)}" aria-label="Open ${safe(playerName(row))} on ${safe(dayLabel(cp.day_key))}">
         <span class="highlight-head"><span class="highlight-player">${avatar(player(row.key))}${safe(playerName(row))}</span>
-          <span class="highlight-badges"><b class="severity-badge">${severity.toUpperCase()}</b>${weekendSettlement(cp)?'<b class="settlement-badge">WEEKEND SELL CONTEXT</b>':""}${bigGain?'<b>+8B NET</b>':""}${climb>=5?'<b>↑5+ RANKS</b>':""}</span></span>
+          <span class="highlight-badges"><b class="severity-badge">${severity.toUpperCase()}</b>${weekendSettlement(cp)?'<b class="settlement-badge">WEEKEND SELL CONTEXT</b>':""}${repeat?`<b class="pattern-badge">${repeat.weekly?"WEEKLY-SIZED REPEAT":"REPEAT ≥8B"} · ${repeat.gap}D GAP</b>`:bigGain?'<b>+8B NET</b>':""}${climb>=5?'<b>↑5+ RANKS</b>':""}</span></span>
         <p><strong>${safe(dayLabel(previous.day_key))} #${change.old.rank} → ${safe(dayLabel(cp.day_key))} #${row.rank}</strong> · ${signed(change.delta)} observed net C$${climb>0?` · ↑${climb} ranks`:""}</p>
         <p class="highlight-amounts">${safe(exact(change.old.balance))} → ${safe(exact(row.balance))}<br>Photos ${safe(labelDate(change.old.at))} → ${safe(labelDate(row.at))} · ${elapsedLabel(change.elapsed)} elapsed${weekendSettlement(cp)?' · Saturday settlement baseline; no hourly earning rate inferred':""}</p>
+        ${repeat?`<p class="pattern-note">Previous jump on ${safe(dayLabel(repeat.events.at(-2).cp.day_key))} · ${signed(repeat.events.at(-2).change.delta)} C$ · ${repeat.events.length} jumps in this run</p>`:""}
         ${repeatedGainNote({row,cp,change,repeatWith})}
       </button>
       <div class="highlight-proof-links">${standoutProof(change.old,"Before proof")}${standoutProof(row,"After proof")}</div>
     </article>`;
   }).join("");
-  $("highlight-list").innerHTML=cards||'<p class="highlight-empty">No photo-verified changes match this filter. Try another severity or player name.</p>';
+  $("highlight-list").innerHTML=cards||'<p class="highlight-empty">No photo-verified changes match this filter. Try another pattern, severity or player name.</p>';
   $("highlight-pages").hidden=flags.length<=pageSize;
   $("highlight-prev").disabled=state.highlightPage===0;
   $("highlight-next").disabled=state.highlightPage===lastPage;
