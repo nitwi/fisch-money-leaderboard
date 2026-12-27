@@ -117,3 +117,32 @@
 .daily-note{margin:0;padding:12px;border-left:3px solid #ffd166;background:rgba(255,209,102,.08);font-size:12px;line-height:1.5;color:var(--muted)}
 @media(max-width:1050px){.daily-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.daily-three{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.analysis-tabs{width:100%}.analysis-tabs button{flex:1;padding:10px 4px}.daily-three,.daily-two,.daily-week-metrics{grid-template-columns:1fr}.daily-metric,.daily-panel{padding:12px}.daily-review-head label{width:100%}.standout-teaser-actions{justify-content:flex-start}}
+
+/* Repeated balance changes are a separate review filter, independent of severity. */
+.pattern-guide{color:var(--muted);font-size:12px;line-height:1.55;margin:-4px 0 17px;padding:11px 14px;border-left:3px solid #c9a7ff;background:rgba(201,167,255,.06)}
+.pattern-guide strong,.highlight-card .pattern-note,.gain-review h3{color:#d7baff}
+.pattern-guide summary,.gain-history summary{cursor:pointer;color:var(--cyan);font-weight:700;margin:5px 0}
+.pattern-guide p{margin:6px 0}
+.highlight-badges .pattern-badge{color:#decbff;background:rgba(201,167,255,.13);border-color:rgba(201,167,255,.5)}
+.gain-review{border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin:15px 0;padding:14px 0;font-size:12px;line-height:1.5;min-width:0}
+.gain-review h3,.gain-review h4{margin:0 0 6px}
+.gain-review h3{font-size:16px}
+.gain-review p{margin:7px 0 11px}
+.gain-review strong,.gain-review b{color:var(--text)}
+.gain-table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums;line-height:1.4}
+.gain-table th,.gain-table td{text-align:right;padding:5px 3px;overflow-wrap:anywhere;border:0}
+.gain-table th:first-child,.gain-table .gain-span td{text-align:left}
+.gain-table thead th,.gain-span td{font-size:11px;color:var(--muted);font-weight:500}
+.gain-table thead th,.gain-table .gain-span td,.gain-history td,.gain-history tbody th{border-bottom:1px solid var(--border)}
+.gain-table tbody td:nth-child(3){color:#8eeff7}
+.gain-table tbody td:nth-child(4){color:var(--gold)}
+.gain-table .gain-span td{padding:0 3px 7px}
+.gain-history>div{overflow:auto;max-height:320px}
+.gain-history table{font-size:11px;white-space:nowrap}
+.gain-history thead th{position:sticky;top:0;background:var(--panel2)}
+.gain-copy{font:inherit;font-weight:800;cursor:pointer;color:var(--cyan);border:1px solid var(--cyan);border-radius:9px;padding:8px 12px;background:var(--panel2);margin:10px 8px 0 0}
+.gain-copy:hover,.gain-copy:focus-visible{color:var(--panel);background:var(--cyan)}
+.gain-review textarea{display:block;max-width:100%;width:100%;margin-top:8px;background:var(--panel2);color:var(--text)}
+.gain-review textarea[hidden]{display:none}
+@media (min-width:901px){.standout-overview{top:90px;max-height:calc(100vh - 110px);overflow-y:auto;scroll-margin-top:100px}}
+@media (max-width:900px){.standout-overview{scroll-margin-top:100px}}

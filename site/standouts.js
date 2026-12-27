@@ -2,6 +2,167 @@
 
 let focusedFlag=null;
 
+// Ledger days select the photos. Only the actual player timestamps measure hours.
+function gainWindow(index,key,days){
+  const result={days,delta:null,elapsed:null,rainbow:null,gold:null,settlement:false};
+  if(index<days || !key.startsWith("id:"))return result;
+  const cps=state.data.checkpoints;
+  let first,last;
+  for(let i=index-days;i<=index;i++){
+    const cp=cps[i],row=point(cp,key);
+    if(!confirmed(row)||!Number.isFinite(Date.parse(row.at)))return result;
+    if(last){
+      if(Date.parse(cp.day_key)-Date.parse(cps[i-1].day_key)!==86400000 || !(hours(last.at,row.at)>0))return result;
+      if(weekendSettlement(cp))result.settlement=true;
+    }else first=row;
+    last=row;
+  }
+  result.start=first.day_key;
+  result.end=last.day_key;
+  result.elapsed=hours(first.at,last.at);
+  result.delta=BigInt(last.balance)-BigInt(first.balance);
+  const rate=timeRate(result.delta,result.elapsed);
+  if(rate>0){
+    result.rainbow=rate/1.5;
+    result.gold=rate/1.75;
+  }
+  return result;
+}
+
+// Freeze the reference before the first jump so the run cannot raise its own benchmark.
+function priorWeeklyMedian(first){
+  const weeks=[1,8,15].map(offset=>gainWindow(first.index-offset,first.row.key,7).delta);
+  if(weeks.includes(null))return null;
+  const median=weeks.sort((a,b)=>a<b?-1:a>b?1:0)[1];
+  return median>0n?median:null;
+}
+
+function buildGainReviews(flags){
+  const runs=new Map();
+  // Standout flags arrive newest first. Never use later evidence for an earlier flag.
+  for(const item of flags.slice().reverse()){
+    if(item.kind!=="movement")continue;
+    const {row,index,change,cp}=item;
+    const key=row.key;
+    item.gains={windows:[3,7].map(days=>gainWindow(index,key,days)),repeat:null};
+    if(!item.bigGain || gainWindow(index,key,1).delta!==change.delta)continue;
+    const event={index,cp,row,change};
+    const run=runs.get(key),prior=run?.events.at(-1);
+    const gap=prior && index-prior.index;
+    // Require every date between the two jumps. Entry bounds and missing rows never qualify.
+    if(!prior || gap<1 || gap>4 || gainWindow(index,key,gap).delta===null){
+      runs.set(key,{events:[event],baseline:priorWeeklyMedian(event)});
+      continue;
+    }
+    run.events.push(event);
+    const baseline=run.baseline;
+    item.gains.repeat={
+      events:run.events.slice(),gap,baseline,
+      weekly:baseline!==null && prior.change.delta>=baseline && change.delta>=baseline
+    };
+  }
+  return flags;
+}
+
+function gainLink(item){
+  const url=new URL("standouts.html",location.href);
+  url.searchParams.set("day",item.cp.day_key);
+  url.searchParams.set("player",item.row.key);
+  url.searchParams.set("snapshot",item.cp.id);
+  url.hash="standout-overview";
+  return url.href;
+}
+function gainAmount(delta){
+  if(delta===0n)return "0";
+  if(delta<1000000n && delta> -1000000n)return signed(delta);
+  return (delta>0n?"+":"")+(Number(delta)/1e9).toFixed(3)+"B";
+}
+const gainRate=value=>value===null?"—":(value/1e6).toFixed(2);
+const gainDay=day=>new Date(day+"T12:00:00Z").toLocaleDateString("en-US",{month:"short",day:"numeric",timeZone:"UTC"});
+
+function gainReport(item){
+  const {repeat,windows}=item.gains;
+  const events=repeat?.events || [item];
+  const lines=[
+    "**Moosewood Top C$ · "+playerName(item.row).replace(/[^A-Za-z0-9_]/g,"")+" · "+item.cp.day_key+"**",
+    repeat?`**${repeat.weekly?"Weekly-sized repeat":"Repeated gains ≥8B"}** · ${events.length} jumps, last two ${repeat.gap} ledger day${repeat.gap===1?"":"s"} apart`:"Observed change",
+    (events.length>6?"Last six jumps · ":"")+events.slice(-6).map(e=>`${gainDay(e.cp.day_key)} ${gainAmount(e.change.delta)}${weekendSettlement(e.cp)?" (Sat settlement)":""}`).join(" · ")+" C$"
+  ];
+  if(repeat)lines.push(repeat.baseline===null?"Weekly comparison unavailable.":"Median weekly net before this run (3 weeks) "+gainAmount(repeat.baseline)+" C$.");
+  lines.push("**Hypothetical base M C$/h** · Rainbow 1.50× / Rainbow + Gold Coin 1.75×");
+  for(const w of windows){
+    lines.push(w.delta===null?`${w.days}d · insufficient verified history`:
+      `${w.days}d · ${gainAmount(w.delta)} C$ over ${w.elapsed.toFixed(2)}h · ${w.rainbow===null?"no positive rate":gainRate(w.rainbow)+" / "+gainRate(w.gold)}${w.settlement?" · includes settlement":""}`);
+  }
+  lines.push("Photo-to-photo net balances only. Stored inventory, spending and playtime are unknown. These estimates cannot establish sales, boosts, farming speed or misconduct.",
+    "<"+gainLink(item)+">");
+  return lines.join("\n");
+}
+
+function rollingTable(windows){
+  return `<table class="gain-table">
+    <thead><tr><th scope="col">Window</th><th scope="col">Net C$</th><th scope="col">Rainbow<br>1.50×</th><th scope="col">+ GCoin<br>1.75×</th></tr></thead>
+    <tbody>${windows.map(w=>`<tr><th scope="row">${w.days}d</th>${w.delta===null?
+      '<td colspan="3">Insufficient verified history</td>':
+      `<td title="${safe(exact(w.delta))}">${gainAmount(w.delta)}</td><td>${gainRate(w.rainbow)}</td><td>${gainRate(w.gold)}</td>`}</tr>${w.delta===null?"":`<tr class="gain-span"><td colspan="4">${gainDay(w.start)} → ${gainDay(w.end)} · ${w.elapsed.toFixed(2)}h${w.settlement?" · Includes Saturday settlement":""}</td></tr>`}`).join("")}</tbody>
+  </table>`;
+}
+
+function gainHistory(item){
+  const rows=[];
+  for(let i=item.index;i>=0;i--){
+    const cp=state.data.checkpoints[i];
+    if(Date.parse(item.cp.day_key)-Date.parse(cp.day_key)>=30*86400000)break;
+    if(!confirmed(point(cp,item.row.key)))continue;
+    const net=gainWindow(i,item.row.key,1).delta;
+    const cells=[3,7].map(days=>{
+      const w=gainWindow(i,item.row.key,days);
+      return `<td>${w.delta===null?"N/A":w.rainbow===null?"—":gainRate(w.rainbow)+" / "+gainRate(w.gold)}</td>`;
+    });
+    rows.push(`<tr><th scope="row">${gainDay(cp.day_key)}${weekendSettlement(cp)?" *":""}</th><td>${net===null?"N/A":gainAmount(net)}</td>${cells.join("")}</tr>`);
+  }
+  return `<details class="gain-history"><summary>Daily rates · 30 days through this flag</summary>
+    <p>Verified days only. Each pair shows Rainbow / Rainbow + Gold Coin in M C$/h. * Saturday settlement. N/A means incomplete history.</p>
+    <div tabindex="0" role="region" aria-label="Rolling rates by ledger day"><table class="gain-table"><thead><tr><th scope="col">Day</th><th scope="col">1d C$</th><th scope="col">3d</th><th scope="col">7d</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></details>`;
+}
+
+function renderGainReview(item){
+  if(!item.gains)return;
+  const {repeat,windows}=item.gains;
+  const title=repeat?.weekly?"Weekly-sized repeat":repeat?"Repeated gains ≥8B":"Rolling rates";
+  const jumps=repeat?repeat.events.map(e=>{
+    const label=gainDay(e.cp.day_key)+" "+gainAmount(e.change.delta)+(weekendSettlement(e.cp)?" (Sat)":"");
+    return e.index===item.index?`<strong>${label}</strong>`:`<a href="${safe(gainLink(e))}">${label}</a>`;
+  }).join(" · "):"";
+  const section=document.createElement("section");
+  section.className="gain-review";
+  section.innerHTML=`<h3>${title}</h3>
+    ${repeat?`<p>${jumps}</p><p>Latest pair · ${repeat.gap} ledger day${repeat.gap===1?"":"s"} apart.
+      ${repeat.baseline===null?"Weekly comparison needs three complete prior weeks with a positive median.":`Median weekly change before the run was <b>${gainAmount(repeat.baseline)} C$</b> over three weeks.`}</p>`:""}
+    <h4>Hypothetical base M C$/hour · through ${gainDay(item.cp.day_key)}</h4>
+    ${rollingTable(windows)}
+    <p>Positive net change ÷ photo hours ÷ multiplier. Gold Coin stacks with Rainbow. A dash means no positive rate. Selling stored inventory can make these figures overstate the rate earned during the window.</p>
+    ${gainHistory(item)}
+    <button type="button" class="gain-copy">Copy Discord report</button>
+    <span role="status"></span><textarea readonly hidden aria-label="Discord report" rows="7"></textarea>`;
+  $("overview-content").querySelector(".overview-links").before(section);
+  section.querySelector("button").addEventListener("click",async()=>{
+    const message=gainReport(item),status=section.querySelector('[role="status"]'),field=section.querySelector("textarea");
+    try{
+      await navigator.clipboard.writeText(message);
+      field.hidden=true;
+      status.textContent="Copied to clipboard.";
+    }catch{
+      field.value=message;
+      field.hidden=false;
+      field.focus();
+      field.select();
+      status.textContent="Copy the selected text below.";
+    }
+  });
+}
+
+
 function sinceWeekendHtml(key){
   const result=weekendAverages(key);
   const detail=result.reason||`${labelDate(result.first.at)} → ${labelDate(result.last.at)} · ${elapsedLabel(result.elapsed)} · ${signed(result.delta)} observed net held C$${result.latest?` · includes ${dayLabel(result.latest.day_key)} weekend sell`:" · no weekend sell in this date range"}`;
@@ -94,6 +255,7 @@ function renderOverview(){
     rateMetric.querySelector("b").textContent="Not inferred";
     $("overview-content").querySelector(".overview-metrics").insertAdjacentHTML("afterend",'<p class="settlement-context"><strong>WEEKEND SELL CONTEXT · SATURDAY BASELINE</strong> · The full net held-balance change and rank movement are flagged. The settlement window is not an hourly earning rate or proof of an individual sale.</p>');
   }
+  renderGainReview(item);
   renderOverviewTimestamp(item);
   overviewRate();
   bindOverviewRange(first,last);
@@ -101,13 +263,36 @@ function renderOverview(){
 }
 
 window.focusStandout=(index,key)=>{
-  const flag=standoutRows().find(item=>item.index===index && item.row.key===key);
+  const flag=state.standoutFlags.find(item=>item.index===index && item.row.key===key);
   if(!flag)return;
   focusedFlag=flag;state.index=index;state.selected=key;
+  $("standout-overview").scrollTop=0;
   const u=new URL(location.href);u.searchParams.set("day",flag.cp.day_key);u.searchParams.set("snapshot",flag.cp.id);u.searchParams.set("player",key);history.replaceState(null,"",u);
   renderOverview();renderHighlights();
   if(window.innerWidth<901)$("standout-overview").scrollIntoView({behavior:"smooth",block:"start"});
 };
+
+function updateStandoutFilter(){
+  const u=new URL(location.href);
+  if(state.standoutPattern==="all")u.searchParams.delete("pattern");
+  else u.searchParams.set("pattern",state.standoutPattern);
+  $("standout-overview").scrollTop=0;
+  const first=visibleStandoutRows()[0];
+  focusedFlag=first||null;
+  state.selected=first?.row.key??null;
+  if(first){
+    state.index=first.index;
+    u.searchParams.set("day",first.cp.day_key);
+    u.searchParams.set("player",first.row.key);
+    u.searchParams.set("snapshot",first.cp.id);
+    renderOverview();
+  }else{
+    for(const field of ["day","player","snapshot"])u.searchParams.delete(field);
+    $("overview-content").textContent="No selected flag. Adjust the filters to see player details.";
+  }
+  history.replaceState(null,"",u);
+  renderHighlights();
+}
 
 async function initStandouts(){
   try{
@@ -126,17 +311,29 @@ async function initStandouts(){
     state.rangeStart=valid(u.searchParams.get("from"))?u.searchParams.get("from"):first;
     state.rangeEnd=valid(u.searchParams.get("to"))?u.searchParams.get("to"):last;
     if(state.rangeStart>state.rangeEnd){state.rangeStart=first;state.rangeEnd=last;}
-    const flags=standoutRows();
+    state.standoutFlags=buildGainReviews(standoutRows());
+    const pattern=u.searchParams.get("pattern");
+    if(pattern==="repeat"||pattern==="weekly")state.standoutPattern=pattern;
+    $("flag-pattern").value=state.standoutPattern;
+    const flags=visibleStandoutRows();
     const chosen=flags.find(item=>item.cp.id===u.searchParams.get("snapshot")&&item.row.key===u.searchParams.get("player"))||flags.find(item=>item.cp.day_key===u.searchParams.get("day")&&item.row.key===u.searchParams.get("player"))||flags[0];
     state.index=chosen?.index??data.checkpoints.length-1;
     state.selected=chosen?.row.key??null;
     if(chosen){focusedFlag=chosen;state.highlightPage=Math.floor(flags.indexOf(chosen)/8);renderOverview();}
     renderHighlights();
+    if(chosen && u.hash==="#standout-overview" && u.searchParams.get("view")!=="daily"){
+      $("standout-overview").scrollIntoView({block:"start"});
+    }
     $("highlight-prev").addEventListener("click",()=>{state.highlightPage--;renderHighlights();});
     $("highlight-next").addEventListener("click",()=>{state.highlightPage++;renderHighlights();});
-    $("flag-search").addEventListener("input",event=>{state.standoutSearch=event.target.value.trim().toLocaleLowerCase();state.highlightPage=0;renderHighlights();});
-    $("flag-severity").addEventListener("change",event=>{state.standoutSeverity=event.target.value;state.highlightPage=0;renderHighlights();});
-    try{initDailyAnalysis(data,flags);}catch(error){$("daily-review-status").textContent=`Could not load Daily Analysis: ${error.message}`;$("daily-review-body").hidden=true;}
+    $("flag-search").addEventListener("input",event=>{state.standoutSearch=event.target.value.trim().toLocaleLowerCase();state.highlightPage=0;updateStandoutFilter();});
+    $("flag-severity").addEventListener("change",event=>{state.standoutSeverity=event.target.value;state.highlightPage=0;updateStandoutFilter();});
+    $("flag-pattern").addEventListener("change",event=>{
+      state.standoutPattern=event.target.value;
+      state.highlightPage=0;
+      updateStandoutFilter();
+    });
+    try{initDailyAnalysis(data,state.standoutFlags);}catch(error){$("daily-review-status").textContent=`Could not load Daily Analysis: ${error.message}`;$("daily-review-body").hidden=true;}
   }catch(error){$("highlight-list").textContent=`Could not load the evidence ledger: ${error.message}`;$("daily-review-status").textContent=`Could not load the analysis: ${error.message}`;}
 }
 
