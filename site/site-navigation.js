@@ -3,7 +3,7 @@
   "use strict";
   const header = document.querySelector(".site-head");
   if (!header) return;
-  const toolbar = document.querySelector(".nwf-sticky, .nw-inspection-bar");
+  const toolbar = document.querySelector(".dashboard-sticky, .nwf-sticky, .nw-inspection-bar");
   const root = document.documentElement;
   let lastHeader = -1;
   let lastToolbar = -1;

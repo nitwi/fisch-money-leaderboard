@@ -194,15 +194,39 @@ function nearbyLabel(position,current,previous) {
   const neighborNote=switched?` <span class="muted">· prior rank neighbor: ${safe(previous.name)}</span>`:"";
   return `${position} ${safe(current.name)}: <b>${current.tentative?"≈":""}${compact(current.gap)}</b>${change}${neighborNote}`;
 }
+// Save only dashboard selections; explicit links always take precedence over a saved view.
+const dashboardViewKey="fisch-ledger:dashboard-view:v1";
+const dashboardViewParams=["day","snapshot","player","from","to"];
+function dashboardURL() {
+  const url=new URL(location.href);
+  if(url.search||url.hash)return url;
+  try {
+    const saved=new URLSearchParams(window.localStorage.getItem(dashboardViewKey)||"");
+    for(const key of dashboardViewParams)if(saved.has(key))url.searchParams.set(key,saved.get(key));
+    if(url.search)window.history.replaceState(null,"",url);
+  }catch(_){}
+  return url;
+}
+function rememberDashboardView(url) {
+  try {
+    const saved=new URLSearchParams();
+    for(const key of dashboardViewParams)if(url.searchParams.has(key))saved.set(key,url.searchParams.get(key));
+    window.localStorage.setItem(dashboardViewKey,saved.toString());
+  }catch(_){}
+}
+function replaceDashboardView(url) {
+  window.history.replaceState(null,"",url);
+  rememberDashboardView(url);
+}
 function setSelected(key) {
   state.selected = key;
   $("search").value = key ? playerName(key) : "";
   const u = new URL(location.href);
   if (key) u.searchParams.set("player",key); else u.searchParams.delete("player");
-  window.history.replaceState(null,"",u);
+  replaceDashboardView(u);
   render();
 }
-function moveTo(index,{preserveMeta=false}={}) { if(!preserveMeta)clearMetaFocus();state.index=Math.max(0,Math.min(state.data.checkpoints.length-1,index)); $("capture-slider").value=state.index; const u=new URL(location.href),cp=state.data.checkpoints[state.index];if(u.searchParams.has("day"))u.searchParams.set("day",cp.day_key);if(u.searchParams.has("snapshot")||cp.day_snapshot_count>1)u.searchParams.set("snapshot",cp.id);if(u.searchParams.has("day")||u.searchParams.has("snapshot"))history.replaceState(null,"",u);render(); }
+function moveTo(index,{preserveMeta=false}={}) { if(!preserveMeta)clearMetaFocus();state.index=Math.max(0,Math.min(state.data.checkpoints.length-1,index)); $("capture-slider").value=state.index; const u=new URL(location.href),cp=state.data.checkpoints[state.index];u.searchParams.set("day",cp.day_key);u.searchParams.set("snapshot",cp.id);replaceDashboardView(u);render(); }
 function setRateRange(start,end) {
   const first=state.data.checkpoints[0].day_key, last=state.data.checkpoints.at(-1).day_key;
   const bound=(day)=>day<first?first:day>last?last:day;
@@ -215,7 +239,7 @@ function setRateRange(start,end) {
   const u=new URL(location.href);
   if(state.rangeStart===first && state.rangeEnd===last){u.searchParams.delete("from");u.searchParams.delete("to");}
   else{u.searchParams.set("from",state.rangeStart);u.searchParams.set("to",state.rangeEnd);}
-  history.replaceState(null,"",u);
+  replaceDashboardView(u);
   renderChart();renderProfile();
 }
 function metaById(id) {
@@ -257,7 +281,7 @@ function focusMeta(id,{scroll=true}={}) {
   url.searchParams.set("meta",event.id);url.searchParams.set("day",event.day);
   if(index>=0)url.searchParams.set("snapshot",cps[index].id);else url.searchParams.delete("snapshot");
   url.hash="chart";
-  history.replaceState(null,"",url);
+  replaceDashboardView(url);
   if(scroll)($("chart").closest(".chart-card")||$("chart")).scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 }
 // Keep the notice strip in chronological order, like the chart.
@@ -530,7 +554,7 @@ function renderStandoutTeaser(){
 function renderProfile() {
   const key=state.selected, wrapper=$("profile-content");
   $("profile-clear").hidden=!key;
-  $("profile-range").hidden=!key;
+  $("profile-range-note").hidden=!key;
   if(!key){$("profile-title").textContent="Select a player";$("profile-hint").textContent="Search, click a chart line, or choose a movement row.";wrapper.className="profile-empty";wrapper.textContent="Historical balances, rates and position changes appear here.";return;}
   const rows=rangedHistory(key), first=rows[0], last=rows.at(-1), meta=player(key), name=playerName(key);
   $("profile-title").textContent=name;
@@ -643,7 +667,7 @@ async function init(){
     data.evidence.forEach(proof=>state.proofs.set(proof.id,proof));
     data.profile_updates.forEach(update=>state.profileUpdates.set(update.id,update));
     for(const [key,rows] of state.byPlayer)rows.sort((a,b)=>new Date(data.checkpoints.find(cp=>cp.id===a.checkpoint).at)-new Date(data.checkpoints.find(cp=>cp.id===b.checkpoint).at));
-    const url=new URL(location.href), requestedDay=url.searchParams.get("day"), requestedSnapshot=url.searchParams.get("snapshot"), requestedById=data.checkpoints.findIndex(cp=>cp.id===requestedSnapshot), requestedIndex=data.checkpoints.findLastIndex(cp=>cp.day_key===requestedDay);
+    const url=dashboardURL(), requestedDay=url.searchParams.get("day"), requestedSnapshot=url.searchParams.get("snapshot"), requestedById=data.checkpoints.findIndex(cp=>cp.id===requestedSnapshot), requestedIndex=data.checkpoints.findLastIndex(cp=>cp.day_key===requestedDay);
     const firstDay=data.checkpoints[0].day_key, lastDay=data.checkpoints.at(-1).day_key;
     const validDay=(value)=>/^\d{4}-\d{2}-\d{2}$/.test(value||"") && value>=firstDay && value<=lastDay;
     state.rangeStart=validDay(url.searchParams.get("from"))?url.searchParams.get("from"):firstDay;
@@ -659,19 +683,20 @@ async function init(){
     renderEvents();
     bindEventScroller();
     state.index=requestedById>=0?requestedById:requestedIndex>=0?requestedIndex:data.checkpoints.length-1;
-    const requested=url.searchParams.get("player");if(requested && state.playerMeta.has(requested))state.selected=requested;
+    const requested=url.searchParams.get("player");if(requested && state.playerMeta.has(requested)){state.selected=requested;$("search").value=playerName(requested);}
     $("capture-slider").max=String(data.checkpoints.length-1);$("capture-slider").addEventListener("input",(ev)=>moveTo(Number(ev.target.value)));
     $("prev").addEventListener("click",()=>moveTo(state.index-1));$("next").addEventListener("click",()=>moveTo(state.index+1));
     $("clear").addEventListener("click",()=>{clearMetaFocus();setRateRange(firstDay,lastDay);setSelected(null);});$("profile-clear").addEventListener("click",()=>setSelected(null));
     $("top-filter").addEventListener("change",(ev)=>{state.filter=ev.target.value;renderChart();});
     let resizeTimer;
     window.addEventListener("resize",()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.data&&window.Plotly)renderChart();},120);});
-    $("search").addEventListener("input",(ev)=>{const term=ev.target.value.trim().toLocaleLowerCase();if(!term){setSelected(null);return;}const meta=findPlayerMatch(data.players,term);if(meta){state.selected=meta.key;const u=new URL(location.href);u.searchParams.set("player",meta.key);history.replaceState(null,"",u);render();$("search").focus();$("search").setSelectionRange(ev.target.value.length,ev.target.value.length);}});
+    $("search").addEventListener("input",(ev)=>{const term=ev.target.value.trim().toLocaleLowerCase();if(!term){setSelected(null);return;}const meta=findPlayerMatch(data.players,term);if(meta){state.selected=meta.key;const u=new URL(location.href);u.searchParams.set("player",meta.key);replaceDashboardView(u);render();$("search").focus();$("search").setSelectionRange(ev.target.value.length,ev.target.value.length);}});
     document.querySelectorAll("[data-view]").forEach(el=>el.addEventListener("click",()=>{state.view=el.dataset.view;document.querySelectorAll("[data-view]").forEach(btn=>btn.classList.toggle("active",btn===el));renderMovement();}));
     $("lightbox").addEventListener("click",(ev)=>{if(ev.target===$("lightbox"))$("lightbox").close();});
     render();
     if(metaById(url.searchParams.get("meta")))focusMeta(url.searchParams.get("meta"),{scroll:true});
     else if(url.searchParams.has("meta"))clearMetaFocus();
+    rememberDashboardView(new URL(location.href));
     if (location.hash === "#point-timestamp") $("point-timestamp")?.scrollIntoView({block:"start",behavior:"instant"});
   }catch(error){$("notice").hidden=false;$("notice").textContent=`Could not load the evidence ledger: ${error.message}`;$("capture-date").textContent="Data unavailable";}
 }
