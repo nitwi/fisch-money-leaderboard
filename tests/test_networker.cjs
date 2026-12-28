@@ -517,7 +517,20 @@ test('published avatar observations reproduce independently audited all-history 
       assert.deepEqual(memoryskitty[relation].items.map(item => item.id).sort(), ids);
     }
   }
-  const postCheckpointIds = new Set(['11863369122', '4988814182', '41686539', '3561615442']);
+  const green = snapshot.accounts.find(item => item.id === '1375325205');
+  if (green && checkpoint === '2026-11-26_0010') {
+    assert.equal(green.latest_rank, null, 'rank belongs to the live ledger overlay');
+    assert.equal(network.reviewAvatar(green.avatar).status, 'unknown');
+    assert.equal(green.friends.status, 'partial');
+    assert.equal(green.friend_evidence.latest_website.displayed_total_count, 87);
+    assert.equal(new Set(green.friends.items.map(item => item.id)).size, 83);
+    assert.deepEqual(green.friend_evidence.latest_website.coverage.pages_observed, [1, 2, 3, 4, 5]);
+    assert.equal(green.followers.status, 'complete');
+    assert.equal(green.followers.items.length, 21);
+    assert.equal(green.following.status, 'complete');
+    assert.deepEqual(green.following.items.map(item => item.id).sort(), ['1217510625', '60226364']);
+  }
+  const postCheckpointIds = new Set(['11863369122', '4988814182', '41686539', '3561615442', '1375325205']);
   const archivedCohort = checkpoint === '2026-11-26_0010'
     ? snapshot.accounts.filter(item => !postCheckpointIds.has(item.id)) : snapshot.accounts;
   const batman = snapshot.accounts.find(item => item.id === '4988814182');
