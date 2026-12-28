@@ -121,3 +121,21 @@ test("Meta timeline contains game patches only, while weekend ledger analysis re
   assert.ok(data.daily_analysis.reviews.some(r=>r.weekend_settlement));
   assert.equal(vm.runInContext('metaById("fischmas-3").major',x.context),true);
 });
+
+
+test("December 19 Frozen Furnace patch appears independently of Saturday settlement",()=>{
+  const review=data.daily_analysis.reviews.find(r=>r.day==="2026-12-19");
+  assert.ok(review?.weekend_settlement);
+  const x=setup("https://example.test/standouts.html?view=daily&review="+review.checkpoint);
+  const event=vm.runInContext('metaById("fischmas-3-part-2")',x.context);
+  assert.equal(event.version,"v2.15");
+  assert.equal(event.at,"2026-12-19T17:00:00Z");
+  assert.equal(event.major,true);
+  assert.match(x.element("daily-meta").innerHTML,/Sub-Zero Relics/);
+  assert.match(x.element("daily-meta").innerHTML,/During this photo interval/);
+  assert.equal(x.element("daily-settlement").hidden,false);
+  vm.runInContext("renderEvents()",x.context);
+  const rendered=x.element("event-list").innerHTML;
+  assert.match(rendered,/data-event="fischmas-3-part-2"/);
+  assert.match(rendered,/Sub-Zero Relic effects and quest/);
+});
