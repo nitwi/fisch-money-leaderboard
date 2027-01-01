@@ -6,3 +6,4 @@ checkpoint_id,day_key,reason
 2026-12-09_0002,2026-12-08,Owner confirmed EV0284-EV0287 photographed December 9 at 00:02 CST represent the December 8 leaderboard cycle; preserve original capture timestamps and hashes
 2026-12-20_0229,2026-12-19,Owner confirmed one-time exception to 02:00 CST rollover; December 20 02:29:11 CST capture closes December 19 Saturday weekly settlement; original capture timestamps and hashes preserved
 2026-12-30_0222,2026-12-29,The owner requested the previous cycle for this capture at 02:22 CST on December 30. Keep the actual timestamps and assign only this checkpoint to December 29.
+2027-01-01_0452,2026-12-31,"The owner requested the December 31, 2026 close for this January 1, 2027 capture. Preserve the 04:52:11 CST timestamp and apply the exception to this checkpoint only."
